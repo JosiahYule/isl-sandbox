@@ -5,8 +5,6 @@
 //   roles       the roles ISL fills most often (industries.js)
 //   open jobs   the jobs whose title matches the industry (industryOf in industries.js)
 //   contacts    who an employer talks to in each province (routing.js, as on the Contract page)
-//   market      the industry in Atlantic Canada from Statistics Canada's Labour Force Survey (src/lib/lfs.js),
-//               so it updates with the jobs report each month; pay on our open jobs in the industry
 //   services    both ways to hire (either service covers any industry)
 //   reading     related blog posts, and links to the other industry pages
 import Base from '../../../layouts/Base.astro';
@@ -18,8 +16,6 @@ import ServiceBlocks from '../../../components/ServiceBlocks.astro';
 import { industryPages } from '../../../data/industries.js';
 import { posts } from '../../../data/posts.js';
 import { stat, showFigure } from '../../../data/site.js';
-import { lfs, GEOS, SHORT, read, monthName, people, num, signed } from '../../../lib/lfs.js';
-import { readPay, perHour } from '../../../lib/jobpay.js';
 import { jobs } from '../../../data/jobs.js';
 import { url } from '../../../lib/url.js';
 import { route, provinceName } from '../../../../assistant/supabase/functions/_shared/routing.js';
@@ -39,25 +35,6 @@ const local = [['NS', 'Halifax', 'halifax'], ['NB', 'Moncton', 'moncton'], ['PE'
 local.push({ key: 'direct', label: 'Permanent, all of Canada', ...route({ audience: 'employer', service: 'direct', place: null }) });
 const tel = (n) => `tel:+1${n.replace(/\D/g, '')}`;
 
-// ---- The market: this industry across the four Atlantic provinces (or the whole job market where the
-// survey has no matching industry), latest month and a year earlier
-const M = lfs?.month;
-const sum = (series) => {
-  const rows = GEOS.map((g) => read(series(g), M));
-  return rows.some((r) => r.now == null || r.year == null) ? null : { now: rows.reduce((n, r) => n + r.now, 0), year: rows.reduce((n, r) => n + r.year, 0) };
-};
-const series = (g) => (ind.lfs ? lfs.industries[g]?.[ind.lfs] : lfs.industries[g]?.Total);
-const total = lfs ? sum(series) : null;
-const market = total && {
-  label: ind.lfs ? ind.lfs : 'All industries',
-  now: people(total.now), change: people(total.now) - people(total.year), pct: ((total.now - total.year) / total.year) * 100,
-  provinces: GEOS.map((g) => { const r = read(series(g), M); return { g, name: SHORT[g], now: people(r.now), y: people(r.now) - people(r.year) }; }),
-};
-const maxP = market ? Math.max(...market.provinces.map((p) => p.now)) : 1;
-// Middle pay on our open jobs in this industry (hourly, or a salary as its hourly equivalent; as on Pay on our open jobs), shown once there are three
-const paid = open.map((j) => readPay(j.pay)).filter(Boolean).map((p) => p.hourly).sort((a, b) => a - b);
-const mid = paid.length % 2 ? paid[(paid.length - 1) / 2] : (paid[paid.length / 2 - 1] + paid[paid.length / 2]) / 2;
-const payFig = paid.length >= 3 ? [perHour(Math.round(mid * 4) / 4), `middle pay on our open ${shortName} jobs`] : null;
 
 // ---- Both ways to hire: the same blocks as the homepage
 const fill = stat('timeToFill');
@@ -90,33 +67,6 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </div>
   </section>
 
-  {market && (
-    <section class="section section--rule market">
-      <div class="wrap mk-grid">
-        <div>
-          <div class="section-head">
-            <h2>{ind.lfs ? `${ind.name.split(',')[0]} in Atlantic Canada` : 'The Atlantic job market'}</h2>
-          </div>
-          <ul class="figs">
-            <li><span class="figure">{num(market.now)}</span><span class="fd">people working{ind.lfs ? '' : ' across all industries'}, {monthName(M)}</span></li>
-            <li><span class="figure">{signed(market.change)}</span><span class="fd">over the year ({market.pct >= 0 ? '+' : '−'}{Math.abs(market.pct).toFixed(1)}%)</span></li>
-            {payFig && <li><span class="figure">{payFig[0]}</span><span class="fd">{payFig[1]}</span></li>}
-          </ul>
-          <p class="src">{ind.lfs ? `“${market.label}”, ` : ''}Statistics Canada Labour Force Survey. <a href={url('/learn/tools/jobs-report/')}>Atlantic jobs report</a></p>
-        </div>
-        <ul class="prov" aria-label="People working, by province">
-          {market.provinces.map((p) => (
-            <li>
-              <span class="p-name">{p.name}</span>
-              <span class="p-bar"><span style={`width:${(p.now / maxP) * 100}%`}></span></span>
-              <span class="p-now">{num(p.now)}</span>
-              <span class:list={['p-y', p.y > 0 && 'up', p.y < 0 && 'down']}>{p.y === 0 ? '0' : signed(p.y)}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
 
   <section class="section section--tint">
     <div class="wrap">
@@ -172,21 +122,6 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .h { font-size: var(--fs-h3); margin-bottom: var(--s4); }
   .roles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s5); border-top: 1.5px solid var(--ink); } /* the full width now: three columns */
   .roles li { padding: var(--s3) var(--s3) var(--s3) 0; border-bottom: 1px solid var(--line); font-weight: var(--fw-bold); }
-  /* The market: figures on the left, people working by province on the right */
-  .mk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: end; }
-  .figs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: var(--s5); }
-  .figs li { border-top: 1.5px solid var(--ink); padding-top: var(--s4); }
-  .figs .figure { display: block; font-size: var(--fs-figure); margin-bottom: var(--s2); }
-  .figs .fd { display: block; color: var(--ink-soft); font-size: var(--fs-small); max-width: 24ch; }
-  .src { margin-top: var(--s5); font-size: var(--fs-small); color: var(--ink-soft); }
-  .prov { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
-  .prov li { display: grid; grid-template-columns: 3rem 1fr 5.5rem 4.5rem; gap: var(--s3); align-items: center; padding-block: var(--s3); border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-  .p-name { font-weight: var(--fw-bold); }
-  .p-bar { height: 8px; background: var(--mist); }
-  .p-bar span { display: block; height: 100%; background: var(--ink); }
-  .p-now { text-align: right; font-weight: var(--fw-bold); }
-  .p-y { text-align: right; font-size: var(--fs-small); color: var(--ink-soft); }
-  .p-y.up { color: var(--accent); }
   .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
   .links { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
   .links li { border-bottom: 1px solid var(--line); }
@@ -201,7 +136,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .l-name { margin: 0; font-weight: var(--fw-bold); }
   .l-tel { font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
   @media (max-width: 900px) {
-    .mk-grid, .more-grid { grid-template-columns: 1fr; }
+    .more-grid { grid-template-columns: 1fr; }
     .local { grid-template-columns: 1fr 1fr; }
     .roles { grid-template-columns: 1fr 1fr; }
     .jh .lead { justify-self: start; }
