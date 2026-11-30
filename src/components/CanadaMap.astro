@@ -8,7 +8,28 @@ import { placements } from '../data/placements.js';
 import { project } from '../lib/canada.js';
 const { tone = 'light' } = Astro.props;
 
-const markers = placements.map((p) => ({ ...project(p.lon, p.lat), label: p.city }));
+// Places this close together (Halifax and Dartmouth project a third of a unit apart) would hide one
+// another, so markers that overlap are nudged apart, a little at a time, until each one shows with a
+// hairline gap. Each also keeps a light pull back to its true spot, so the cluster stays where it belongs.
+const R = 4;
+const GAP = 2 * R + 0.6;
+const markers = placements.map((p) => {
+  const at = project(p.lon, p.lat);
+  return { ...at, home: at, label: p.city };
+});
+for (let step = 0; step < 300; step++) {
+  for (let i = 0; i < markers.length; i++) {
+    for (let j = i + 1; j < markers.length; j++) {
+      const a = markers[i], b = markers[j];
+      let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d >= GAP) continue;
+      if (d < 0.01) { dx = Math.cos(i + j); dy = Math.sin(i + j); d = 1; } // same spot: any direction
+      const push = (GAP - d) / 2 / d;
+      a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push;
+    }
+  }
+  for (const m of markers) { m.x += (m.home.x - m.x) * 0.02; m.y += (m.home.y - m.y) * 0.02; }
+}
 // They appear east to west, "coast to coast"
 const eastOrder = [...markers].sort((a, b) => b.x - a.x);
 ---
@@ -16,7 +37,7 @@ const eastOrder = [...markers].sort((a, b) => b.x - a.x);
   <svg viewBox="146 3 718 612" role="img" aria-labelledby="cmap-title">
     <title id="cmap-title">Map of Canada showing where we’ve placed permanent hires, from British Columbia to Newfoundland and Labrador.</title>
     {map.provinces.map((p) => <path d={p.d} class="land" />)}
-    {markers.map((m) => <circle cx={m.x.toFixed(1)} cy={m.y.toFixed(1)} r="4.6" style={`--o:${eastOrder.indexOf(m)}`}><title>{m.label}</title></circle>)}
+    {markers.map((m) => <circle cx={m.x.toFixed(1)} cy={m.y.toFixed(1)} r={R} style={`--o:${eastOrder.indexOf(m)}`}><title>{m.label}</title></circle>)}
   </svg>
   <figcaption><span class="key">Placements</span></figcaption>
 </figure>
