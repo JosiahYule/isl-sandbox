@@ -1,6 +1,7 @@
 // WHERE WE'VE PLACED PERMANENT HIRES: the markers on the Direct hire page's Canada map.
 // From the direct hire team's "Perm Placement By Location" list (September 2018 to November 2026),
-// counted by community. Company names stay out: the site shows places only.
+// counted by community (the counts are kept here; the map shows places only, all one size, and no
+// company names or numbers).
 //
 // Each row: [community, province, longitude, latitude, placements]
 // To add a placement: add 1 to its community's count, or add a row for a new community

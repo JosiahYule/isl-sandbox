@@ -1,43 +1,20 @@
 ---
-// CANADA MAP: every province and territory, with a marker wherever we've placed a permanent hire
-// (src/data/placements.js). Places close enough to overlap at this size share one marker (the
-// Halifax area, Moncton and Dieppe), sized by how many placements it holds. Hovering a marker names
-// its places and count.
+// CANADA MAP: every province and territory, with a marker for each community where we've placed a
+// permanent hire (src/data/placements.js). Every marker is the same size; hovering one names it.
 import { canadaMap as map } from '../data/maps.js';
 import { placements } from '../data/placements.js';
 import { project } from '../lib/canada.js';
 const { tone = 'light' } = Astro.props;
 
-// Group places within NEAR map units of a bigger one, so markers don't pile on top of each other.
-// Biggest first; each group sits at the placements-weighted middle of its places.
-const NEAR = 7;
-const points = placements.map((p) => ({ ...p, ...project(p.lon, p.lat) })).sort((a, b) => b.count - a.count);
-const groups = [];
-for (const p of points) {
-  const g = groups.find((g) => Math.hypot(g.places[0].x - p.x, g.places[0].y - p.y) < NEAR);
-  if (g) g.places.push(p); else groups.push({ places: [p] });
-}
-const markers = groups.map(({ places }) => {
-  const n = places.reduce((t, p) => t + p.count, 0);
-  return {
-    n,
-    x: places.reduce((t, p) => t + p.x * p.count, 0) / n,
-    y: places.reduce((t, p) => t + p.y * p.count, 0) / n,
-    r: 3.8 + 1.1 * Math.sqrt(n), // area grows with the count
-    label: `${places.map((p) => p.city).join(', ')}: ${n} ${n === 1 ? 'placement' : 'placements'}`,
-  };
-}).sort((a, b) => b.r - a.r); // small markers drawn last, on top
+const markers = placements.map((p) => ({ ...project(p.lon, p.lat), label: p.city }));
 // They appear east to west, "coast to coast"
 const eastOrder = [...markers].sort((a, b) => b.x - a.x);
-const provinces = new Set(placements.map((p) => p.province)).size;
-const NAMES = { NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland and Labrador', QC: 'Quebec', ON: 'Ontario', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia' };
-const provinceList = [...new Set(placements.map((p) => p.province))].map((c) => NAMES[c] ?? c);
 ---
 <figure class:list={['cmap', `cmap--${tone}`]} data-animate>
   <svg viewBox="146 3 718 612" role="img" aria-labelledby="cmap-title">
-    <title id="cmap-title">{`Map of Canada showing where we’ve placed permanent hires: ${placements.length} communities in ${provinces} provinces (${provinceList.join(', ')}).`}</title>
+    <title id="cmap-title">Map of Canada showing where we’ve placed permanent hires, from British Columbia to Newfoundland and Labrador.</title>
     {map.provinces.map((p) => <path d={p.d} class="land" />)}
-    {markers.map((m) => <circle cx={m.x.toFixed(1)} cy={m.y.toFixed(1)} r={m.r.toFixed(1)} style={`--o:${eastOrder.indexOf(m)}`}><title>{m.label}</title></circle>)}
+    {markers.map((m) => <circle cx={m.x.toFixed(1)} cy={m.y.toFixed(1)} r="4.6" style={`--o:${eastOrder.indexOf(m)}`}><title>{m.label}</title></circle>)}
   </svg>
   <figcaption><span class="key">Placements</span></figcaption>
 </figure>
@@ -46,14 +23,14 @@ const provinceList = [...new Set(placements.map((p) => p.province))].map((c) => 
   .cmap { margin: 0; }
   svg { width: 100%; height: auto; overflow: visible; }
   .land { fill: var(--mist-deep); stroke: var(--paper); stroke-width: 1.2; stroke-linejoin: round; }
-  circle { fill: var(--accent); fill-opacity: 0.88; stroke: var(--paper); stroke-width: 1.5; }
-  circle:hover { fill-opacity: 1; }
+  circle { fill: var(--accent); stroke: var(--paper); stroke-width: 1.2; }
+  circle:hover { fill: var(--accent-deep); }
   .cmap--dark .land { fill: rgb(255 255 255 / 0.1); stroke: var(--dark); }
   .cmap--dark circle { fill: var(--accent-on-dark); stroke: var(--dark); }
   /* Motion: the land fades in, then the markers appear from east to west */
   circle { transform-box: fill-box; transform-origin: center; }
   :global(.motion) .cmap .land { opacity: 0; transition: opacity 0.7s var(--ease); }
-  :global(.motion) .cmap circle { transform: scale(0); transition: transform 0.45s var(--ease); transition-delay: calc(0.3s + var(--o) * 45ms); }
+  :global(.motion) .cmap circle { transform: scale(0); transition: transform 0.45s var(--ease); transition-delay: calc(0.3s + var(--o) * 25ms); }
   :global(.motion) .cmap.is-in .land { opacity: 1; }
   :global(.motion) .cmap.is-in circle { transform: none; }
 
