@@ -1,6 +1,8 @@
 ---
 // CANADA MAP: every province and territory, with a marker for each community where we've placed a
 // permanent hire (src/data/placements.js). Every marker is the same size; hovering one names it.
+// While the map is on screen, a ring ripples out from one real marker at a time, so the map feels
+// alive without adding places we haven't filled (none when the visitor prefers reduced motion).
 import { canadaMap as map } from '../data/maps.js';
 import { placements } from '../data/placements.js';
 import { project } from '../lib/canada.js';
@@ -10,7 +12,7 @@ const markers = placements.map((p) => ({ ...project(p.lon, p.lat), label: p.city
 // They appear east to west, "coast to coast"
 const eastOrder = [...markers].sort((a, b) => b.x - a.x);
 ---
-<figure class:list={['cmap', `cmap--${tone}`]} data-animate>
+<figure class:list={['cmap', `cmap--${tone}`]} data-animate data-cmap>
   <svg viewBox="146 3 718 612" role="img" aria-labelledby="cmap-title">
     <title id="cmap-title">Map of Canada showing where we’ve placed permanent hires, from British Columbia to Newfoundland and Labrador.</title>
     {map.provinces.map((p) => <path d={p.d} class="land" />)}
@@ -34,8 +36,47 @@ const eastOrder = [...markers].sort((a, b) => b.x - a.x);
   :global(.motion) .cmap.is-in .land { opacity: 1; }
   :global(.motion) .cmap.is-in circle { transform: none; }
 
+  /* The ripple: a ring that grows from a marker and fades */
+  .cmap :global(.ripple) { fill: none; stroke: var(--accent); stroke-width: 1.5; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: ripple 1.6s var(--ease) forwards; }
+  .cmap--dark :global(.ripple) { stroke: var(--accent-on-dark); }
+  .cmap :global(circle.ping) { animation: ping 0.6s var(--ease); }
+  @keyframes ripple { from { transform: scale(1); opacity: 0.7; } to { transform: scale(4.5); opacity: 0; } }
+  @keyframes ping { 50% { transform: scale(1.35); } }
+
   figcaption { margin-top: var(--s3); font-size: var(--fs-small); font-weight: var(--fw-text); }
   .key { display: inline-flex; align-items: center; gap: var(--s2); }
   .key::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
   .cmap--dark .key::before { background: var(--accent-on-dark); }
 </style>
+
+<script>
+  // One ripple at a time, from a random real marker, every few seconds while the map is in view
+  const SVG = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-cmap]').forEach((fig) => {
+    const svg = fig.querySelector('svg');
+    const dots = [...fig.querySelectorAll<SVGCircleElement>('circle:not(.ripple)')];
+    if (!svg || !dots.length) return;
+    let timer = 0, pending = 0, last = -1;
+    const ripple = () => {
+      if (reduce.matches || document.hidden) return;
+      let i = Math.floor(Math.random() * dots.length);
+      if (i === last) i = (i + 1) % dots.length;
+      last = i;
+      const dot = dots[i];
+      const ring = document.createElementNS(SVG, 'circle');
+      ring.setAttribute('class', 'ripple');
+      ['cx', 'cy', 'r'].forEach((a) => ring.setAttribute(a, dot.getAttribute(a) || '0'));
+      svg.append(ring);
+      ring.addEventListener('animationend', () => ring.remove());
+      dot.classList.remove('ping'); void dot.getBBox(); dot.classList.add('ping');
+    };
+    const start = () => { if (!timer) timer = window.setInterval(ripple, 2200); };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    // Starts once the markers have appeared, and pauses while the map is scrolled away
+    new IntersectionObserver(([e]) => {
+      clearTimeout(pending);
+      if (e.isIntersecting) pending = window.setTimeout(start, 2000); else stop();
+    }).observe(fig);
+  });
+</script>
