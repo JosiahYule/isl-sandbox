@@ -52,11 +52,6 @@ export const PEOPLE = {
     handles: "New client requests, all of PEI and outside Atlantic Canada",
     phone: "902-393-3217", email: "chance@integratedstaffing.ca", photo: cdn("ed563cb9-3419-44a3-a7e5-59589393f3c7/Headshot+-+Chance+Skauge.jpg"),
   },
-  crystal: {
-    name: "Crystal Murphy", first: "Crystal", office: "st-johns", slug: "crystal-murphy",
-    handles: "New client requests, all of Newfoundland and Labrador",
-    phone: "709-689-0847", email: "crystal@integratedstaffing.ca", photo: cdn("e921f8f3-efa2-46ca-908d-7c0466f5cb6e/3.png"),
-  },
   skylar: {
     name: "Skylar Hardwick", first: "Skylar", office: "halifax", slug: "skylar-hardwick",
     handles: "Job seeker questions, Halifax office",
@@ -73,9 +68,8 @@ export const RULES = [
   { audience: "employer", office: "moncton", person: "kelli" },        // New Brunswick
   { audience: "employer", office: "saint-john", person: "kelli" },
   { audience: "employer", office: "charlottetown", person: "chance" }, // PEI
-  { audience: "employer", office: "st-johns", person: "crystal" },     // Newfoundland and Labrador
   { audience: "seeker", office: "halifax", person: "skylar" },
-  // Anything else falls through to the office's main line.
+  // Anything else (including Newfoundland and Labrador) falls through to the office's main line.
 ];
 
 // ---- Who looks after what inside ISL ----------------------------------

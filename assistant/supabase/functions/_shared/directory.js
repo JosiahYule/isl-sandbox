@@ -182,16 +182,6 @@ export const DIRECTORY = [
   "photo": "https://images.squarespace-cdn.com/content/v1/691490c94119776708e69bbe/2dfb87e4-d375-4b85-8268-aa46002c892e/Marine-migliore.jpg?format=300w"
  },
  {
-  "slug": "crystal-murphy",
-  "name": "Crystal Murphy",
-  "first": "Crystal",
-  "title": "Client Services Manager",
-  "province": "NL",
-  "email": "crystal@integratedstaffing.ca",
-  "phone": "709-689-0847",
-  "photo": "https://images.squarespace-cdn.com/content/v1/691490c94119776708e69bbe/e921f8f3-efa2-46ca-908d-7c0466f5cb6e/3.png?format=300w"
- },
- {
   "slug": "ashton-murray",
   "name": "Ashton Murray",
   "first": "Ashton",

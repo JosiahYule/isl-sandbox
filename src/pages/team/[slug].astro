@@ -60,7 +60,7 @@ const hireHref = isDirect || slug === 'zowie-tucker'
 
         {(contact || isDirect) && (
           <div class="hiring">
-            <p class="h-text">{contact ? `${contact.handles}.` : 'Permanent placement, direct hire team.'} {first} can help you find the right people.</p>
+            <p class="h-text">{contact ? `${contact.handles}.` : 'Permanent placement, direct hire team.'}</p>
             <a class="h-go" href={url(hireHref)}>{isDirect || slug === 'zowie-tucker' ? 'Start a search' : 'Request workers'}</a>
           </div>
         )}

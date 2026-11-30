@@ -46,7 +46,7 @@ const openJobs = sayCount ? `${jobs.length} open jobs` : 'our open jobs';
           </div>
           {near.length > 1 && <p class="near">Or browse {near.map((a, i) => <>{i > 0 && ' '}<a href={url(`/find-work/?province=${a.code}`)}>{a.label} <span>{a.n}</span></a></>)}</p>}
         </form>
-        <p class="employer">Hiring? <a class="employer-go" href={url('/hire/')} data-cta-placement="home_hero">Request talent <span aria-hidden="true">→</span></a></p>
+        <p class="employer">Hiring? <a class="employer-go" href={url('/hire/')} data-cta-placement="home_hero">Request talent</a></p>
       </div>
     </div>
 
@@ -58,10 +58,10 @@ const openJobs = sayCount ? `${jobs.length} open jobs` : 'our open jobs';
         <p class="latest-label">Latest openings</p>
         <ul class="latest-list">
           {latest.slice(0, 3).map((j) => (
-            <li><a href={j.url}><strong>{shortTitle(j.title)}</strong><span>{[[j.city, j.province].filter(Boolean).join(', '), j.pay || (j.payStatus === 'conflict' ? j.payLabel : '')].filter(Boolean).join(' · ')}</span></a></li>
+            <li><a href={j.url}><strong>{shortTitle(j.title)}</strong><span>{[[j.city, j.province].filter(Boolean).join(', '), j.pay].filter(Boolean).join(' · ')}</span></a></li>
           ))}
         </ul>
-        <a class="latest-all" href={url('/find-work/')}>{sayCount ? `All ${jobs.length} jobs` : 'All jobs'} <span aria-hidden="true">→</span></a>
+        <a class="latest-all" href={url('/find-work/')}>{sayCount ? `All ${jobs.length} jobs` : 'All jobs'}</a>
       </div>
     </div>}
   </section>
@@ -120,8 +120,6 @@ const openJobs = sayCount ? `${jobs.length} open jobs` : 'our open jobs';
   .near span { font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 0.66); }
   .employer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); margin-top: var(--s5); font-weight: var(--fw-text); color: rgb(255 255 255 / 0.86); }
   .employer-go { color: #fff; font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1.5px; }
-  .employer-go span { display: inline-block; transition: transform 0.2s var(--ease); }
-  .employer-go:hover span { transform: translateX(3px); }
 
   /* The photo settles slowly from slightly enlarged */
   :global(.motion) .hero-bg :global(img) { transform: scale(1.08); transition: transform 2.6s var(--ease); }
@@ -141,8 +139,6 @@ const openJobs = sayCount ? `${jobs.length} open jobs` : 'our open jobs';
   .latest-list a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
   .latest-all { justify-self: end; font-size: var(--fs-small); font-weight: var(--fw-bold); color: #fff; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: rgb(255 255 255 / 0.4); white-space: nowrap; }
   .latest-all:hover { text-decoration-color: #fff; }
-  .latest-all span { display: inline-block; transition: transform 0.2s var(--ease); }
-  .latest-all:hover span { transform: translateX(3px); }
   @media (max-width: 1100px) { .latest-list li:nth-child(3) { display: none; } .latest-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   @media (max-width: 900px) {

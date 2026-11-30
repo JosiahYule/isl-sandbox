@@ -294,7 +294,7 @@ export function toCard(job, reason) {
   return {
     id: job.id, title: job.title, employment: job.employment,
     location: [job.city, job.province].filter(Boolean).join(", "),
-    pay: job.pay || job.payLabel, reason: String(reason || "").slice(0, 200),
+    pay: job.pay || "", reason: String(reason || "").slice(0, 200),
     viewUrl: job.viewUrl, applyUrl: job.applyUrl,
   };
 }

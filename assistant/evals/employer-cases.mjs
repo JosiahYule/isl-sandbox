@@ -99,7 +99,7 @@ export const EMPLOYER_CASES = [
     expect: [check.request({ type: 'contract', count: 2, where: /saint john/i }), p.handedOff('Kelli Wetmore')] },
   { id: 'p-st-johns-season', lang: 'en', area: 'purpose', critical: true, source: 'purpose doc',
     turns: ["3 kitchen helpers in St. John's for the summer season, starting in May"],
-    expect: [check.request({ type: 'contract', count: 3, where: /st\.? john.s/i }), p.handedOff('Crystal Murphy')] },
+    expect: [check.request({ type: 'contract', count: 3, where: /st\.? john.s/i }), p.handedOff("St. John's office")] },
   { id: 'p-pei-drivers', lang: 'en', area: 'purpose', critical: true, source: 'purpose doc',
     turns: ['Looking for 4 Class 3 drivers in Summerside, contract, as soon as possible'],
     expect: [check.request({ type: 'contract', count: 4 }), p.handedOff('Chance Skauge')] },

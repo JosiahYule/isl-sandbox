@@ -4,23 +4,27 @@
 //
 // Industries with a `slug` get their own page at /industries/<slug>/ (src/pages/industries/[slug].astro):
 //   roles  the roles ISL fills most often in that industry (shown as a list)
+//   lfs      the Labour Force Survey industry that matches it (the "in Atlantic Canada" figures); left out where
+//            the survey has no close match (office work and waste collection sit inside wider groups), so
+//            those pages show the region's whole job market instead
+//   reading  blog posts (slugs from posts.js) for that industry
 //   match  which of our open jobs belong to it, by job title. A job belongs to the FIRST industry
 //          in `pageOrder` whose pattern matches, so "Class 3 Driver (Recycling)" is waste and
 //          recycling, and "Warehouse Labourer / Forklift Operator" is warehousing, not construction.
 
 export const industries = [
-  { name: 'Construction and trades', slug: 'construction-and-trades', roles: ['General labourers', 'Carpenters', 'Building erectors', 'Heavy equipment technicians', 'Landscape labourers', 'Site foremen'], match: /carpent|construction|electric|erector|foreman|labou?rer|landscap|technician|inspector|plumb|weld/i,
+  { name: 'Construction and trades', slug: 'construction-and-trades', lfs: 'Construction', reading: ['trades-shortage-atlantic-canada-2026', 'halifax-industrial-trades-jobs'], roles: ['General labourers', 'Carpenters', 'Building erectors', 'Heavy equipment technicians', 'Landscape labourers', 'Site foremen'], match: /carpent|construction|electric|erector|foreman|labou?rer|landscap|technician|inspector|plumb|weld/i,
     contract: true, direct: true,
     note: 'Trades and labour professionals who keep sites productive and timelines on track.' },
-  { name: 'Warehousing, logistics and transportation', slug: 'warehousing-and-logistics', roles: ['Warehouse associates', 'Forklift operators', 'Shippers and receivers', 'Pickers and packers', 'Class 1 and 3 drivers', 'Inventory clerks'], match: /forklift|warehouse|shipper|receiver|picker|packer|dock|inventory|material handler|driver|logistics|courier/i,
+  { name: 'Warehousing, logistics and transportation', slug: 'warehousing-and-logistics', lfs: 'Transportation and warehousing', reading: ['halifax-industrial-trades-jobs'], roles: ['Warehouse associates', 'Forklift operators', 'Shippers and receivers', 'Pickers and packers', 'Class 1 and 3 drivers', 'Inventory clerks'], match: /forklift|warehouse|shipper|receiver|picker|packer|dock|inventory|material handler|driver|logistics|courier/i,
     contract: true, direct: true,
     note: 'Safety-focused people who keep inventory moving and shipments on schedule.' },
-  { name: 'Manufacturing and production', slug: 'manufacturing', roles: ['Production workers', 'Assemblers', 'Machine operators', 'Millwrights', 'Quality inspectors', 'Plant supervisors'], match: /assembl|production|manufactur|machine|millwright|plant|kitting|fabricat/i,
+  { name: 'Manufacturing and production', slug: 'manufacturing', lfs: 'Manufacturing', reading: ['halifax-industrial-trades-jobs'], roles: ['Production workers', 'Assemblers', 'Machine operators', 'Millwrights', 'Quality inspectors', 'Plant supervisors'], match: /assembl|production|manufactur|machine|millwright|plant|kitting|fabricat/i,
     contract: true, direct: true,
     note: 'Detail-oriented people who keep lines running and quality standards met.' },
   { name: 'Energy, mining and natural resources', contract: true, direct: true,
     note: 'Experienced professionals who keep sites operating safely and assets maintained.' },
-  { name: 'Hospitality, retail and customer service', slug: 'hospitality', roles: ['Banquet servers', 'Line cooks', 'Kitchen stewards', 'Event staff', 'Housekeeping', 'Retail associates'], match: /server|cook|banquet|kitchen|steward|event|hospitality|retail|cashier|housekeep|cleaner/i,
+  { name: 'Hospitality, retail and customer service', slug: 'hospitality', lfs: 'Accommodation and food services', roles: ['Banquet servers', 'Line cooks', 'Kitchen stewards', 'Event staff', 'Housekeeping', 'Retail associates'], match: /server|cook|banquet|kitchen|steward|event|hospitality|retail|cashier|housekeep|cleaner/i,
     contract: true, direct: true,
     note: 'Front-of-house and back-of-house talent, plus customer-facing roles that represent your brand.' },
   { name: 'Contact centres', contract: true, direct: false,

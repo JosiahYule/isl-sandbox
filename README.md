@@ -182,7 +182,7 @@ All photos are ISL's own, already on the live site: the team photos from the Abo
 
 - **Where they're listed:** `src/data/photos.js` (team and banner photos) and the `photo` field in `src/data/team.js` (headshots).
 - **How they're placed:** the `Photo` component puts each photo in a fixed-shape frame and crops to fit, so layouts never jump. If a crop cuts off the wrong part, change its `position` (for example `position="70% center"` keeps more of the right side).
-- **Missing headshots:** Ross, Chance, Erika, Natacha, Michaila, Crystal and Kelli have no headshot on the live site yet, so their cards show initials.
+- **Missing headshots:** Ross, Chance, Erika, Natacha, Michaila and Kelli have no headshot on the live site yet, so their cards show initials.
 
 ## Job assistant (chatbot)
 

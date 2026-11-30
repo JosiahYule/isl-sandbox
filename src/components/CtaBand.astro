@@ -7,7 +7,7 @@ import { url } from '../lib/url.js';
 import { asset, sized } from '../lib/img.js';
 import { team } from '../data/team.js';
 // The people who answer requests, so the promise has faces (ISL only for now: AS and ADS show the
-// promise without faces until their team is in the site). service="contract" shows the four provincial
+// promise without faces until their team is in the site). service="contract" shows the provincial
 // contacts, service="direct" the direct hire team, and no service everyone who takes new requests.
 const {
   title = cta.title ?? 'Tell us who you need.',
@@ -16,7 +16,7 @@ const {
   label = 'Request talent',
   service,
 } = Astro.props;
-const provincial = ['meg', 'kelli', 'chance', 'crystal'].map((k) => PEOPLE[k]).filter(Boolean)
+const provincial = ['meg', 'kelli', 'chance'].map((k) => PEOPLE[k]).filter(Boolean)
   .map((p) => ({ name: p.name, first: p.first, photo: asset(p.photo) }));
 const directTeam = team.filter((p) => p.team === 'Direct Hire').map((p) => ({ name: p.name, first: p.name.split(' ')[0], photo: p.photo && sized(p.photo, 500) }));
 const repliers = !cta.faces ? []
@@ -39,7 +39,7 @@ const tel = `tel:+1${brand.mainPhone.replaceAll('-', '')}`;
       </div>}
       <div class="actions">
         <Button href={href} variant="light" size="lg">{label}</Button>
-        {cta.candidateLink && !Astro.props.href && <a class="candidate" href={url('/find-work/')}>Find your next job →</a>}
+        {cta.candidateLink && !Astro.props.href && <a class="candidate" href={url('/find-work/')}>Find your next job</a>}
         <a class="phone" href={tel}>Or call {brand.mainPhone}</a>
       </div>
     </div>

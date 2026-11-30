@@ -78,8 +78,7 @@ export const jobs = snapshot
       pay: tidyPay(j.pay),
       payNote: payNoteFor(tidyPay(j.pay), j.province, j.description, j.note),
       slug,
-      // No pay: ISL says it's discussed at interview (JobRow, the job page); AS and ADS postings from
-      // Tracker carry none yet, so their rows leave the cell empty (the posting has none to point to)
+      // No pay: the board and the job page show nothing (payLabel is kept for the chat's own notes)
       payLabel: j.payLabel || '',
       url: url(`/find-work/${slug}/`),
       area: areaFor(j.city),

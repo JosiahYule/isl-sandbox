@@ -72,8 +72,8 @@
   const LAUNCHER_FR = { ask: "Demandez à ISL", seeker: "Trouver un emploi", employer: "Vous embauchez?", job: "Questions sur cet emploi" };
   const UI = {
     en: { contract: "Contract", tempToPerm: "Temp to perm", view: "View job", apply: "Apply", request: "Your request", office: (c) => `About the ${c} office`, open: "Open the ISL assistant",
-      panel: "ISL assistant", subtitle: "Automated assistant", reset: "Start over", resetLabel: "Start a new conversation", close: "Close", typing: "Typing", message: "Your message", send: "Send",
-      fine: "Automated assistant. Check the full posting before you apply.", fallback: "Here's what I found.", error: "Something went wrong. Please try again.", other: "Français", otherLabel: "Continuer en français", undo: "Undo start over", call: "Call", directions: "Directions",
+      panel: "ISL assistant", reset: "Start over", resetLabel: "Start a new conversation", close: "Close", typing: "Typing", message: "Your message", send: "Send",
+      fallback: "Here's what I found.", error: "Something went wrong. Please try again.", other: "Français", otherLabel: "Continuer en français", undo: "Undo start over", call: "Call", directions: "Directions",
       alertsKicker: "Job alerts", alertsLead: (what) => `New ${what} by email, at most once a day.`, email: "Your email",
       consent: (b) => `Yes, email me new jobs from ${b} that match this search. I can unsubscribe at any time.`, signUp: "Email me new jobs", later: "Not now",
       privacy: "How we use your email", badEmail: "Please check the email address.", needConsent: "Please tick the box so we can email you.",
@@ -81,8 +81,8 @@
       alertsPreview: "Preview only: nothing was sent. When job alerts are switched on, this sends a confirmation email.",
       alertsFail: "That didn’t go through. Please try again in a minute." },
     fr: { contract: "Contrat", tempToPerm: "Temporaire à permanent", view: "Voir l’offre", apply: "Postuler", request: "Votre demande", office: (c) => `À propos du bureau de ${c}`, open: "Ouvrir l’assistant ISL",
-      panel: "Assistant ISL", subtitle: "Assistant automatisé", reset: "Recommencer", resetLabel: "Commencer une nouvelle conversation", close: "Fermer", typing: "En train d’écrire", message: "Votre message", send: "Envoyer",
-      fine: "Assistant automatisé. Lisez l’offre complète avant de postuler.", fallback: "Voici ce que j’ai trouvé.", error: "Un problème est survenu. Veuillez réessayer.", other: "English", otherLabel: "Continue in English", undo: "Annuler", call: "Appeler", directions: "Itinéraire",
+      panel: "Assistant ISL", reset: "Recommencer", resetLabel: "Commencer une nouvelle conversation", close: "Fermer", typing: "En train d’écrire", message: "Votre message", send: "Envoyer",
+      fallback: "Voici ce que j’ai trouvé.", error: "Un problème est survenu. Veuillez réessayer.", other: "English", otherLabel: "Continue in English", undo: "Annuler", call: "Appeler", directions: "Itinéraire",
       alertsKicker: "Alertes emploi", alertsLead: (what) => `Les nouveaux ${what} par courriel, au plus une fois par jour.`, email: "Votre courriel",
       consent: (b) => `Oui, envoyez-moi par courriel les nouveaux emplois d’${b} qui correspondent à cette recherche. Je peux me désabonner en tout temps.`, signUp: "M’envoyer les nouveaux emplois", later: "Pas maintenant",
       privacy: "Comment nous utilisons votre courriel", badEmail: "Veuillez vérifier l’adresse courriel.", needConsent: "Veuillez cocher la case pour que nous puissions vous écrire.",
@@ -565,8 +565,7 @@
       const head = el("div", "head");
       head.append(el("div", "mark", brand.mark));
       const t = el("div", "t");
-      // Says plainly that it's automated, so nobody waits for a person to type back
-      t.append(el("strong", null, brand.name), el("span", null, ui().subtitle));
+      t.append(el("strong", null, brand.name));
       const reset = el("button", "icon-btn"); reset.type = "button"; reset.innerHTML = ICON.reset; reset.title = ui().reset; reset.setAttribute("aria-label", ui().resetLabel);
       reset.onclick = () => {
         if (busy) return;
@@ -598,9 +597,9 @@
       showChoices();
       if (busy) setBusy(true); else btn.disabled = false;
 
-      // opts.fine === false: no small print under the chat box
+      // Small print under the chat box only for a demo or pilot note (opts.note); opts.fine === false hides even that
       const note = fr() ? opts.noteFr || opts.note : opts.note;
-      const fine = opts.fine === false ? null : note ? el("p", "fine demo", note) : el("p", "fine", ui().fine);
+      const fine = opts.fine === false || !note ? null : el("p", "fine demo", note);
       panel.append(head, log, live, form);
       if (fine) panel.append(fine);
       root.append(panel);

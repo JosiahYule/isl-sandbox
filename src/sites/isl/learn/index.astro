@@ -33,7 +33,7 @@ const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit');
       <a class="featured" href={featured.url} data-reveal>
         <span class="eyebrow"><span class="aud">{audienceLabel[featured.audience]}</span><time datetime={featured.date}>{fmt(featured.date)}</time></span>
         <span class="f-title">{featured.title}</span>
-        <span class="read">Read the post <span aria-hidden="true">→</span></span>
+        <span class="read">Read the post</span>
       </a>
 
       <div class="filters" role="group" aria-label="Filter posts">
@@ -47,7 +47,6 @@ const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit');
               <time datetime={p.date}>{fmt(p.date)}</time>
               <span class="title">{p.title}</span>
               <span class="aud">{audienceLabel[p.audience]}</span>
-              <span class="arrow" aria-hidden="true">→</span>
             </a>
           </li>
         ))}
@@ -77,8 +76,6 @@ const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit');
   .featured .aud { color: var(--accent); font-weight: var(--fw-bold); }
   .f-title { font-weight: var(--fw-bold); letter-spacing: -0.025em; line-height: 1.05; font-size: var(--fs-h2); max-width: 20ch; }
   .read { font-weight: var(--fw-bold); color: var(--accent); }
-  .read span { display: inline-block; transition: transform 0.3s var(--ease); }
-  .featured:hover .read span { transform: translateX(4px); }
 
   .filters { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); }
   .filters button {
@@ -90,12 +87,10 @@ const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit');
   .list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
   .list li[hidden] { display: none; }
   .list a {
-    display: grid; grid-template-columns: 11rem 1fr 10rem 1.5rem; gap: var(--s5); align-items: baseline;
+    display: grid; grid-template-columns: 11rem 1fr 10rem; gap: var(--s5); align-items: baseline;
     padding-block: var(--s5); border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none;
   }
   .list a:hover .title { text-decoration: underline; text-decoration-thickness: 2px; }
-  .arrow { color: var(--accent); font-weight: var(--fw-bold); opacity: 0; transform: translateX(-8px); transition: opacity 0.25s, transform 0.3s var(--ease); }
-  .list a:hover .arrow, .list a:focus-visible .arrow { opacity: 1; transform: none; }
   time { font-size: var(--fs-small); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
   .title { font-weight: var(--fw-bold); font-size: var(--fs-h3); letter-spacing: -0.01em; line-height: 1.25; }
   .aud { font-size: var(--fs-small); font-weight: var(--fw-text); color: var(--ink-soft); }
@@ -104,6 +99,5 @@ const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit');
   @media (max-width: 760px) {
     .list a { grid-template-columns: 1fr; gap: var(--s1); }
     .list .aud { text-align: left; }
-    .arrow { display: none; }
-  }
+    }
 </style>
