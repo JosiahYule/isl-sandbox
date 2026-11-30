@@ -39,7 +39,7 @@ const provinceList = [...new Set(placements.map((p) => p.province))].map((c) => 
     {map.provinces.map((p) => <path d={p.d} class="land" />)}
     {markers.map((m) => <circle cx={m.x.toFixed(1)} cy={m.y.toFixed(1)} r={m.r.toFixed(1)} style={`--o:${eastOrder.indexOf(m)}`}><title>{m.label}</title></circle>)}
   </svg>
-  <figcaption><span class="key">Where we’ve placed permanent hires</span></figcaption>
+  <figcaption><span class="key">Placements</span></figcaption>
 </figure>
 
 <style>
