@@ -71,7 +71,7 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
         <label class="o-field"><span>Pay</span>
           <span class="o-money"><span aria-hidden="true">$</span><input name="offer" type="number" inputmode="decimal" min="0" step="0.25" placeholder="per hour, or a salary" /></span>
         </label>
-        <p class="o-out" aria-live="polite" data-offer-out>Enter a figure to see where it sits.</p>
+        <p class="o-out" aria-live="polite" data-offer-out></p>
       </form>
 
       <!-- A figure, not role="img": its dots are links, and an image can't contain links -->
@@ -210,7 +210,7 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
     if (type) q.set('type', type);
     if (v > 0) { q.set('family', fam); q.set('offer', String(v)); }
     history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
-    if (!(v > 0)) { offerOut.textContent = 'Enter a figure to see where it sits.'; return; }
+    if (!(v > 0)) { offerOut.textContent = ''; return; }
     const salary = v >= 1000;
     const typed = v;
     if (salary) v = v / 2080; // a yearly salary, compared per hour like the chart
@@ -294,7 +294,7 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
   .o-money { position: relative; display: block; }
   .o-money > span { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: var(--ink-soft); font-weight: var(--fw-text); }
   .o-money input { padding-left: 1.5rem; }
-  .o-out { margin: 0 0 0.6rem; font-weight: var(--fw-bold); }
+  .o-out { margin: 0 0 0.6rem; min-height: 1.5em; font-weight: var(--fw-bold); }
   .offer-line { position: absolute; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: var(--accent); z-index: 3; pointer-events: none; }
   .offer-line[hidden] { display: none; }
   /* The province's minimum wage: a dark line through every row, labelled once on the first */

@@ -62,7 +62,6 @@ const afterSteps = [
             <label class="opt opt--unsure">
               <input type="radio" name="service" value="unsure" />
               <span class="opt-name">Not sure yet</span>
-              <span class="opt-meta">Three quick questions will help</span>
             </label>
           </div>
 
@@ -157,7 +156,7 @@ const afterSteps = [
           <span class="r-face"><img alt="" hidden /><span class="r-ini"></span></span>
           <div>
             <p class="r-name">The office nearest the work</p>
-            <p class="r-role">Choose where the work is to see who it goes to.</p>
+            <p class="r-role"></p>
           </div>
         </div>
         <p class="r-reach"><a class="r-tel" href={tel}>{brand.mainPhone}</a><a class="r-mail" hidden></a></p>
@@ -209,7 +208,7 @@ const afterSteps = [
     const place = outside ? { outside: true, province: '', city: '' } : CODES[choice] ? { province: CODES[choice], city: '', outside: false } : null;
     if (!place && svc !== 'direct') {
       $('.r-name').textContent = 'The office nearest the work';
-      $('.r-role').textContent = 'Choose where the work is to see who it goes to.';
+      $('.r-role').textContent = '';
       $('.r-ini').textContent = said.short; (card.querySelector('.r-face img') as HTMLImageElement).hidden = true;
       $('.r-mail').hidden = true; $('.r-note').hidden = true;
       toLine.textContent = ''; replier = 'A recruiter';

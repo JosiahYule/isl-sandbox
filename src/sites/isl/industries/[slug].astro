@@ -5,12 +5,17 @@
 //   roles       the roles ISL fills most often (industries.js)
 //   open jobs   the jobs whose title matches the industry (industryOf in industries.js)
 //   contacts    who an employer talks to in each province (routing.js, as on the Contract page)
+//   services    both ways to hire (either service covers any industry)
+//   reading     related blog posts, and links to the other industry pages
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import Button from '../../../components/Button.astro';
 import JobRow from '../../../components/JobRow.astro';
 import CtaBand from '../../../components/CtaBand.astro';
+import ServiceBlocks from '../../../components/ServiceBlocks.astro';
 import { industryPages } from '../../../data/industries.js';
+import { posts } from '../../../data/posts.js';
+import { stat, showFigure } from '../../../data/site.js';
 import { jobs } from '../../../data/jobs.js';
 import { url } from '../../../lib/url.js';
 import { route, provinceName } from '../../../../assistant/supabase/functions/_shared/routing.js';
@@ -29,7 +34,20 @@ const local = [['NS', 'Halifax', 'halifax'], ['NB', 'Moncton', 'moncton'], ['PE'
 // Permanent searches in any industry: Zowie's team, anywhere in Canada
 local.push({ key: 'direct', label: 'Permanent, all of Canada', ...route({ audience: 'employer', service: 'direct', place: null }) });
 const tel = (n) => `tel:+1${n.replace(/\D/g, '')}`;
-const services = [['Contract staffing', '/contract/'], ['Direct hire', '/direct-hire/']];
+
+
+// ---- Both ways to hire: the same blocks as the homepage
+const fill = stat('timeToFill');
+const svcBlocks = [
+  { key: 'contract', name: 'Contract staffing', href: '/contract/', go: 'How contract staffing works',
+    figs: [['One rate', 'per worker, payroll included'], ['Temp to perm', 'try someone, then hire them']] },
+  { key: 'direct', name: 'Direct hire', href: '/direct-hire/', go: 'How direct hire works',
+    figs: [showFigure(fill) ? [`${fill.value} days`, 'average search, brief to hire'] : ['Nationwide', 'permanent searches across Canada'], ['90 days', 'replacement guarantee']] },
+];
+
+// ---- Reading: this industry's posts, then the wage guide; and the other industry pages
+const reading = [...(ind.reading || []), 'wage-guide-atlantic-canada-2026'].map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean);
+const others = industryPages.filter((i) => i.slug !== ind.slug);
 // Search results show about 160 characters: three example roles, or two when the industry's name is long
 const describe = (n) => `${ind.name} staffing: ${ind.roles.slice(0, n).join(', ').toLowerCase()} and more, on contract and permanently, anywhere in Canada.`;
 const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
@@ -45,13 +63,20 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
       <div>
         <h2 class="h">Roles we fill</h2>
         <ul class="roles">{ind.roles.map((r) => <li>{r}</li>)}</ul>
-        <p class="svc-line">{services.map(([label, href], i) => <>{i > 0 && ' · '}<a href={url(href)}>{label}</a></>)}</p>
       </div>
     </div>
   </section>
 
+
+  <section class="section section--tint">
+    <div class="wrap">
+      <div class="section-head"><h2>Two ways to hire</h2></div>
+      <ServiceBlocks services={svcBlocks} />
+    </div>
+  </section>
+
   {open.length > 0 && (
-    <section class="section section--tint" data-isl-live="open">
+    <section class="section" data-isl-live="open">
       <div class="wrap">
         <div class="section-head section-head--split jh">
           <h2>Open now</h2>
@@ -62,7 +87,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </section>
   )}
 
-  <section class="section">
+  <section class="section section--rule">
     <div class="wrap">
       <div class="section-head"><h2>Who you’ll talk to</h2></div>
       <ul class="local" style={`--n:${local.length}`}>
@@ -77,6 +102,19 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </div>
   </section>
 
+  <section class="section section--rule more-sec">
+    <div class="wrap more-grid">
+      {reading.length > 0 && <div>
+        <h2 class="h">Reading</h2>
+        <ul class="links">{reading.map((p) => <li><a href={p.url}>{p.title}</a></li>)}</ul>
+      </div>}
+      <div>
+        <h2 class="h">Other industries</h2>
+        <ul class="links">{others.map((i) => <li><a href={url(`/industries/${i.slug}/`)}>{i.name}</a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
   <CtaBand title={`Need ${shortName} staff?`} href={hireHref} label="Request workers" />
 </Base>
 
@@ -84,7 +122,11 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .h { font-size: var(--fs-h3); margin-bottom: var(--s4); }
   .roles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s5); border-top: 1.5px solid var(--ink); } /* the full width now: three columns */
   .roles li { padding: var(--s3) var(--s3) var(--s3) 0; border-bottom: 1px solid var(--line); font-weight: var(--fw-bold); }
-  .svc-line { margin-top: var(--s5); font-weight: var(--fw-bold); color: var(--ink-soft); }
+  .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
+  .links { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+  .links li { border-bottom: 1px solid var(--line); }
+  .links a { display: block; padding-block: var(--s3); font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; }
+  .links a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
   .more { display: inline-block; margin-top: var(--s4); font-weight: var(--fw-bold); }
   .jh .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
   .list { border-top: 1.5px solid var(--ink); background: var(--paper); }
@@ -94,6 +136,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .l-name { margin: 0; font-weight: var(--fw-bold); }
   .l-tel { font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
   @media (max-width: 900px) {
+    .more-grid { grid-template-columns: 1fr; }
     .local { grid-template-columns: 1fr 1fr; }
     .roles { grid-template-columns: 1fr 1fr; }
     .jh .lead { justify-self: start; }

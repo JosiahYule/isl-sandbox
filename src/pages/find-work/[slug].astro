@@ -36,8 +36,8 @@ const blocks = !fromText ? parsed : parsed
   .map((b) => (b.type === 'details' ? { ...b, items: b.items.filter((i) => !PAY_LABEL.test(i.label)) } : b))
   .filter((b) => b.type !== 'details' || b.items.length);
 const where = [job.city, job.province].filter(Boolean).join(', ');
-// AS and ADS: no pay line unless the posting has one (Tracker postings don't carry pay yet)
-const payText = pay || job.payLabel || (brand.key === 'isl' ? 'Discussed at interview' : '');
+// No pay line unless the posting has a rate
+const payText = pay || '';
 const longDate = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' });
 const area = areas.find((a) => a.key === job.area);
 
@@ -141,7 +141,6 @@ const schema = {
         ))}
         <div class="end">
           <Button href={job.applyUrl}>Apply for this job</Button>
-          <p class="fine">You’ll finish applying on our job board. It’s always free.</p>
         </div>
       </div>
     </div>
@@ -149,7 +148,7 @@ const schema = {
 
   <!-- Phones: once the summary's Apply button scrolls away, a bar keeps Apply one tap away -->
   <div class="applybar" data-applybar aria-hidden="true">
-    <p><span class="ab-title">{job.title}</span>{payText && <span class="ab-pay">{payText === 'Discussed at interview' ? 'Pay discussed at interview' : payText}</span>}</p>
+    <p><span class="ab-title">{job.title}</span>{payText && <span class="ab-pay">{payText}</span>}</p>
     <a class="ab-go" href={job.applyUrl} tabindex="-1">Apply</a>
   </div>
 
@@ -247,7 +246,6 @@ const schema = {
   .end { margin-top: var(--s7); padding-top: var(--s5); border-top: 1.5px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); }
   .nodesc p { font-size: var(--fs-lead); font-weight: var(--fw-light); }
   .nodesc a { font-weight: var(--fw-bold); font-size: var(--fs-body); }
-  .fine { margin: 0; color: var(--ink-soft); font-size: var(--fs-small); max-width: 36ch; }
 
   .more-head .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
   .list { border-top: 1.5px solid var(--ink); background: var(--paper); }

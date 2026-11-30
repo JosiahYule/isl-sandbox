@@ -12,7 +12,7 @@ const { services = [] } = Astro.props;
           <a class:list={['sb', `sb--${s.key}`]} href={url(s.href)}>
             <span class="sb-name">{s.name}</span>
             <span class="sb-figs">{s.figs.map(([f, d]) => <span class="sb-fig"><span class="figure">{f}</span><span class="fd">{d}</span></span>)}</span>
-            <span class="sb-go">{s.go} <span aria-hidden="true">→</span></span>
+            <span class="sb-go">{s.go}</span>
           </a>
         </li>
       ))}
@@ -31,7 +31,7 @@ const { services = [] } = Astro.props;
   .sb--direct .figure { color: var(--direct); }
   .fd { color: var(--ink-soft); font-size: var(--fs-small); }
   .sb-go { font-weight: var(--fw-bold); color: var(--accent); }
-  .sb-go span { display: inline-block; transition: transform 0.3s var(--ease); }
-  .sb:hover .sb-go span { transform: translateX(4px); }
+  .sb-go { justify-self: start; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.25em; text-decoration-thickness: 1.5px; transition: text-decoration-color 0.2s; }
+  .sb:hover .sb-go { text-decoration-color: currentColor; }
   @media (max-width: 900px) { .svcs { grid-template-columns: 1fr; } }
 </style>

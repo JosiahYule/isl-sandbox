@@ -81,7 +81,7 @@ numbers, taken from the team data (anyone whose title is Response Coordinator), 
 | Contract, Nova Scotia | Meg Antonick (Halifax office) |
 | Contract, New Brunswick | Kelli Wetmore (Moncton line; Saint John line for Saint John, Quispamsis, Rothesay, Sussex, Fredericton) |
 | Contract, PEI | Chance Skauge (Charlottetown office) |
-| Contract, Newfoundland and Labrador | Crystal Murphy (St. John's office) |
+| Contract, Newfoundland and Labrador | St. John's office main line |
 | Contract outside Atlantic Canada | Chance Skauge (`OUTSIDE_PERSON` in routing.js) |
 | Job seeker questions, Halifax | Skylar Hardwick |
 

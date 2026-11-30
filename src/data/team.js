@@ -32,7 +32,6 @@ const people = [
   { name: 'Shelley Lewis', slug: 'shelley-lewis', role: '', photo: cdn('89e129a9-cf97-4f47-b10a-665fb96c2d83/Screenshot+2025-08-05+111222_0.png') },
   { name: 'James Locke', slug: 'james-locke', role: '', photo: cdn('a4eaa1f0-9a60-49d6-b2d2-d6693431e772/2.png') },
   { name: 'Marine Migliore', slug: 'marine-migliore', role: '', photo: cdn('2dfb87e4-d375-4b85-8268-aa46002c892e/Marine-migliore.jpg') },
-  { name: 'Crystal Murphy', slug: 'crystal-murphy', role: '', photo: cdn('e921f8f3-efa2-46ca-908d-7c0466f5cb6e/3.png') },
   { name: 'Ashton Murray', slug: 'ashton-murray', role: '', photo: cdn('bc129d0d-4d81-47c9-8810-c693e282707d/Ashton-murray.jpg') },
   { name: 'Jessica Nash', slug: 'jessica-nash', role: '', photo: cdn('27e2cd83-1b6e-44f9-8a78-cc9a28b9b6e7/Screenshot+2025-08-05+110436.png') },
   { name: 'Julia Parker', slug: 'julia-parker', role: '', photo: cdn('9f67fad0-959f-486b-84f1-76073eed3d9f/Julia+P+Headshot.png') },

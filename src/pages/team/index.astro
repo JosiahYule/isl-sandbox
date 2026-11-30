@@ -1,7 +1,7 @@
 ---
 // TEAM  →  /team/
 // Everyone from src/data/team.js. Each card opens that person's page (/team/<slug>/).
-// Filters: leadership, direct hire, and each province (from where each bio says they're based).
+// Filters: direct hire, and each province (from where each bio says they're based).
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import PersonCard from '../../components/PersonCard.astro';
@@ -10,13 +10,13 @@ import { team } from '../../data/team.js';
 import { brand, offices } from '../../data/site.js';
 
 const PROVINCES = [['NS', 'Nova Scotia'], ['NB', 'New Brunswick'], ['PE', 'PEI'], ['NL', 'Newfoundland and Labrador']];
-// Leadership first, then everyone else in the order of the data file.
-const people = [...team.filter((p) => p.team === 'Leadership'), ...team.filter((p) => p.team !== 'Leadership')];
+// Everyone in alphabetical order by last name (then first name)
+const last = (p) => p.name.trim().split(/\s+/).at(-1);
+const people = [...team].sort((a, b) => last(a).localeCompare(last(b), 'en-CA') || a.name.localeCompare(b.name, 'en-CA'));
 const provinceNames = Object.fromEntries(PROVINCES);
 const tel = (n) => `tel:+1${n.replace(/\D/g, '')}`;
 const filters = [
   { key: '', label: 'Everyone', n: team.length },
-  { key: 'Leadership', label: 'Leadership', n: team.filter((p) => p.team === 'Leadership').length },
   { key: 'Direct Hire', label: 'Direct hire', n: team.filter((p) => p.team === 'Direct Hire').length },
   ...PROVINCES.map(([code, label]) => ({ key: code, label, n: team.filter((p) => p.province === code).length })),
 ].filter((f) => f.key === '' || f.n > 0); // no empty filters
