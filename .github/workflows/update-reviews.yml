@@ -1,0 +1,47 @@
+# UPDATE THE GOOGLE REVIEWS
+# Every morning, reads the reviews on ISL's Google Business Profile (scripts/fetch-reviews.mjs), saves the
+# five-star ones to src/data/reviews.json and, when something changed, commits it and starts a deploy.
+# Does nothing until the GBP_ secrets are set (see scripts/fetch-reviews.mjs and the README).
+name: Update Google reviews
+
+on:
+  schedule:
+    - cron: '23 10 * * *' # 6:23 am Atlantic (summer), 7:23 am in winter
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: google-reviews
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: node scripts/fetch-reviews.mjs
+        env:
+          GBP_CLIENT_ID: ${{ secrets.GBP_CLIENT_ID }}
+          GBP_CLIENT_SECRET: ${{ secrets.GBP_CLIENT_SECRET }}
+          GBP_REFRESH_TOKEN: ${{ secrets.GBP_REFRESH_TOKEN }}
+          GBP_ACCOUNT: ${{ secrets.GBP_ACCOUNT }}
+          GBP_LOCATIONS: ${{ secrets.GBP_LOCATIONS }}
+      - name: Commit and deploy new reviews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- src/data/reviews.json)" ]; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add src/data/reviews.json
+          git commit -m "Google reviews: $(node -p "require('./src/data/reviews.json').updated")"
+          git pull --rebase origin main
+          git push
+          gh workflow run "Deploy to GitHub Pages"

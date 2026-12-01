@@ -26,6 +26,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/copy-stock.mjs
+        env:
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       - name: Commit the photos
         run: |
           if [ -z "$(git status --porcelain -- public/images/stock)" ]; then echo "Nothing new."; exit 0; fi

@@ -3,6 +3,8 @@
 // and saves it in public/images/stock/ as a light WebP at each width the pages use:
 // <key>-500w.webp ... <key>-2500w.webp. src/lib/img.js picks the right width (sized, srcset).
 // Runs on GitHub (.github/workflows/copy-stock.yml): this sandbox can't reach Unsplash.
+// It uses Unsplash's API, so it needs a free access key (unsplash.com/developers, "New Application")
+// saved as the repository secret UNSPLASH_ACCESS_KEY. Without one it does nothing.
 // Photos already saved are skipped, and files for photos no longer listed are deleted.
 import sharp from 'sharp';
 import { readFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
@@ -12,14 +14,22 @@ const OUT = 'public/images/stock';
 const WIDTHS = [500, 750, 1000, 1500, 2500];
 const { photos } = JSON.parse(readFileSync('src/data/stock.json', 'utf8'));
 mkdirSync(OUT, { recursive: true });
+const KEY = process.env.UNSPLASH_ACCESS_KEY;
+if (!KEY) { console.log('::notice::Stock photos: no UNSPLASH_ACCESS_KEY secret yet, so nothing was downloaded.'); process.exit(0); }
 
 let saved = 0, failed = 0;
 for (const p of photos) {
   if (WIDTHS.every((w) => existsSync(join(OUT, `${p.key}-${w}w.webp`)))) continue;
   try {
-    // The photo page's download link redirects to the full-size image
-    const res = await fetch(`https://unsplash.com/photos/${encodeURIComponent(p.id)}/download?force=true&w=2500`, { redirect: 'follow', headers: { 'User-Agent': 'isl-sandbox stock copy (github.com/JosiahYule/isl-sandbox)' } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    // Unsplash's API (a free access key): the photo's file address, and the "download" it asks every
+    // app to register (part of its API guidelines)
+    const api = (u) => fetch(u, { headers: { Authorization: `Client-ID ${KEY}`, 'Accept-Version': 'v1' } });
+    const info = await api(`https://api.unsplash.com/photos/${encodeURIComponent(p.id)}`);
+    if (!info.ok) throw new Error(`API HTTP ${info.status}`);
+    const photo = await info.json();
+    await api(photo.links.download_location).catch(() => {});
+    const res = await fetch(`${photo.urls.raw}&w=2500&q=85&fm=jpg`);
+    if (!res.ok) throw new Error(`image HTTP ${res.status}`);
     const original = Buffer.from(await res.arrayBuffer());
     for (const w of WIDTHS) {
       await sharp(original).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 78, effort: 6, smartSubsample: true }).toFile(join(OUT, `${p.key}-${w}w.webp`));
