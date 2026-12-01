@@ -8,6 +8,8 @@
 // isl-request function (assistant/supabase/functions/isl-request), which emails the recruiter
 // the card names. With no endpoint (the sandbox), it shows the confirmation and says nothing was sent.
 // Links can pre-fill it: ?service=contract|direct, ?details=... (the textarea), ?where=Nova Scotia
+// The service is optional (someone unsure just leaves it; the provincial recruiter sorts it out);
+// where the work is, the role, a name and an email are required.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Steps from '../components/Steps.astro';
@@ -17,6 +19,9 @@ import { asset } from '../lib/img.js';
 import { PEOPLE } from '../../assistant/supabase/functions/_shared/routing.js';
 
 const locations = hire.locations;
+// The example in the empty role box
+const example = brand.key === 'isl' ? 'e.g. 3 general labourers in Dartmouth, starting Monday' : 'e.g. An accounts payable clerk in Halifax, starting next month';
+const short = (l) => ({ 'Prince Edward Island': 'PEI', 'Newfoundland and Labrador': 'Newfoundland and Labrador' })[l] || l;
 // What the script needs from the brand: how it names things, and (AS, ADS) which office answers each province
 const said = {
   short: brand.short,
@@ -59,54 +64,22 @@ const afterSteps = [
               <span class="opt-name">{services.direct.ask}</span>
               <span class="opt-meta">{services.direct.askMeta}</span>
             </label>
-            <label class="opt opt--unsure">
-              <input type="radio" name="service" value="unsure" />
-              <span class="opt-name">Not sure yet</span>
-            </label>
-          </div>
-
-          <!-- Shown only for "Not sure yet" -->
-          <div class="helper" hidden>
-            <div class="q" data-q="length">
-              <p class="q-label" id="q1">How long do you need them?</p>
-              <div class="seg" role="group" aria-labelledby="q1">
-                <button type="button" data-v="temp" aria-pressed="false">Days to months</button>
-                <button type="button" data-v="perm" aria-pressed="false">Permanently</button>
-              </div>
-            </div>
-            <div class="q" data-q="start">
-              <p class="q-label" id="q2">When do they need to start?</p>
-              <div class="seg" role="group" aria-labelledby="q2">
-                <button type="button" data-v="now" aria-pressed="false">This week</button>
-                <button type="button" data-v="later" aria-pressed="false">In a few weeks or more</button>
-              </div>
-            </div>
-            <div class="q" data-q="trial">
-              <p class="q-label" id="q3">Would you like to see them on the job first?</p>
-              <div class="seg" role="group" aria-labelledby="q3">
-                <button type="button" data-v="yes" aria-pressed="false">Yes</button>
-                <button type="button" data-v="no" aria-pressed="false">No</button>
-              </div>
-            </div>
-            <p class="result" aria-live="polite" hidden></p>
           </div>
         </fieldset>
 
         <div class="fields">
           <!-- Each field: label, optional hint, the control, then its error (linked with aria-describedby) -->
+          <fieldset class="field field--wide where">
+            <legend>Where's the work?</legend>
+            <div class="chips">
+              {locations.map((l) => <label class="chip"><input type="radio" name="location" value={l} required aria-describedby="e-location" /><span>{short(l)}</span></label>)}
+            </div>
+            <span class="err" id="e-location" hidden>Choose where the work is.</span>
+          </fieldset>
           <div class="field field--wide">
             <label for="f-role">What are you hiring for?</label>
-            <span class="hint" id="h-role">The role, how many people, and when you need them to start</span>
-            <textarea id="f-role" name="role" rows="3" required aria-describedby="h-role e-role"></textarea>
+            <textarea id="f-role" name="role" rows="3" required placeholder={example} aria-describedby="e-role"></textarea>
             <span class="err" id="e-role" hidden>Tell us the role, even roughly.</span>
-          </div>
-          <div class="field field--wide">
-            <label for="f-location">Where's the work?</label>
-            <select id="f-location" name="location" required aria-describedby="e-location">
-              <option value="" selected disabled>Choose a province</option>
-              {locations.map((l) => <option>{l}</option>)}
-            </select>
-            <span class="err" id="e-location" hidden>Choose where the work is.</span>
           </div>
 
           <!-- 2. Then the person -->
@@ -181,8 +154,8 @@ const afterSteps = [
   const form = document.getElementById('request') as HTMLFormElement;
   const said = JSON.parse(form.dataset.said!); // the brand's words and routing (set in the page's frontmatter)
   const radios = [...form.querySelectorAll<HTMLInputElement>('input[name="service"]')];
-  const loc = form.querySelector<HTMLSelectElement>('[name="location"]')!;
-  const helper = form.querySelector<HTMLElement>('.helper')!;
+  const places = [...form.querySelectorAll<HTMLInputElement>('input[name="location"]')];
+  const loc = { get value() { return places.find((p) => p.checked)?.value || ''; } };
   const select = (v: string) => radios.forEach((r) => (r.checked = r.value === v));
   const service = () => radios.find((r) => r.checked)?.value || 'unsure';
 
@@ -192,7 +165,7 @@ const afterSteps = [
   if (fromUrl === 'contract' || fromUrl === 'direct') select(fromUrl);
   if (params.get('details')) form.querySelector<HTMLTextAreaElement>('[name="role"]')!.value = params.get('details')!;
   const where = params.get('where');
-  if (where && [...loc.options].some((o) => o.text === where)) loc.value = where;
+  places.forEach((p) => (p.checked = p.value === where));
 
   // ---- Who'll reply ----
   const CODES: Record<string, string> = { 'Nova Scotia': 'NS', 'New Brunswick': 'NB', 'Prince Edward Island': 'PE', 'Newfoundland and Labrador': 'NL' };
@@ -248,41 +221,12 @@ const afterSteps = [
     toLine.textContent = `This goes to ${p ? p.name : `our ${r.office.city} office`}, who'll reply within one business day.`;
   }
 
-  // ---- "Not sure yet": three questions that choose for them ----
-  const answers: Record<string, string> = {};
-  const result = helper.querySelector<HTMLElement>('.result')!;
-  function recommend() {
-    const { length, start, trial } = answers;
-    if (!length || !start || !trial) return;
-    let svc: string, text: string;
-    const temp = said.temp.replace(/^A /, 'a ');
-    if (length === 'temp') { svc = 'contract'; text = `${said.temp} fits a set stretch of work.`.replace('workers fits', 'workers fit'); }
-    else if (trial === 'yes') { svc = 'contract'; text = 'Start on contract, then hire them when you’re sure.'; }
-    else { svc = 'direct'; text = start === 'now' ? `A permanent search. If the seat can’t wait, ${temp.toLowerCase().replace('contract workers', 'a contract worker')} can cover it meanwhile.` : `A permanent search, with a ${said.guarantee} guarantee.`; }
-    result.textContent = `${text} We’ve selected it above.`;
-    result.hidden = false;
-    helperChose = true;
-    select(svc);
-    const chosen = form.querySelector(`input[value="${svc}"]`)?.closest('.opt');
-    if (chosen) { chosen.classList.remove('flash'); void (chosen as HTMLElement).offsetWidth; chosen.classList.add('flash'); }
-    updateReply();
-  }
-  helper.querySelectorAll('.q').forEach((q) => {
-    const buttons = q.querySelectorAll('button');
-    buttons.forEach((b) => b.addEventListener('click', () => {
-      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      answers[(q as HTMLElement).dataset.q!] = b.dataset.v!;
-      recommend();
-    }));
-  });
-  // The questions show for "Not sure yet", and stay open once they've picked a service for the visitor
-  let helperChose = false;
-  radios.forEach((r) => r.addEventListener('change', () => {
-    if (service() === 'unsure') helper.hidden = false;
-    else if (!helperChose) helper.hidden = true;
+  radios.forEach((r) => r.addEventListener('change', updateReply));
+  places.forEach((p) => p.addEventListener('change', () => {
+    places.forEach((x) => x.removeAttribute('aria-invalid'));
+    const e = document.getElementById('e-location'); if (e) e.hidden = true;
     updateReply();
   }));
-  loc.addEventListener('change', updateReply);
   updateReply();
 
   // ---- Validation: say what's missing, right under the field ----
@@ -375,7 +319,7 @@ const afterSteps = [
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   legend, .field { font-weight: var(--fw-text); font-size: var(--fs-small); }
   legend { margin-bottom: var(--s3); }
-  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); }
   .opt {
     position: relative; display: grid; gap: 2px; align-content: start; cursor: pointer;
     padding: var(--s4); padding-top: calc(var(--s4) + 6px);
@@ -385,7 +329,6 @@ const afterSteps = [
   .opt::before { content: ''; position: absolute; left: -1.5px; right: -1.5px; top: -1.5px; height: 6px; }
   .opt--contract::before { background: var(--contract); }
   .opt--direct::before { background: var(--direct); }
-  .opt--unsure::before { background: var(--line); }
   .opt input { position: absolute; opacity: 0; pointer-events: none; }
   .opt-name { font-weight: var(--fw-bold); font-size: var(--fs-body); }
   .opt-meta { font-weight: var(--fw-text); color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.4; }
@@ -393,25 +336,23 @@ const afterSteps = [
   .opt:has(input:checked) { border-color: var(--ink); background: var(--mist); }
   .opt--direct:has(input:checked) { border-color: var(--direct); background: var(--accent-tint); }
   .opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .opt.flash { animation: flash 1.2s var(--ease); }
-  @keyframes flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
 
-  .helper { margin-top: var(--s3); padding: var(--s4) var(--s5) var(--s5); background: var(--mist); display: grid; gap: var(--s4); }
-  .helper[hidden] { display: none; }
-  .helper:not([hidden]) { animation: rise 0.35s var(--ease); }
-  @keyframes rise { from { opacity: 0; transform: translateY(-6px); } }
-  .q-label { font-weight: var(--fw-text); font-size: var(--fs-small); margin-bottom: var(--s2); }
-  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
-  .seg button { font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); cursor: pointer; padding: 0.6rem 0.5rem; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); }
-  .seg button:hover { border-color: var(--ink); }
-  .seg button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .result { font-weight: var(--fw-bold); margin: 0; }
+  /* Where's the work: one tap */
+  .where legend { margin-bottom: var(--s2); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { display: block; padding: 0.6rem 1rem; border: 1.5px solid var(--line); font-weight: var(--fw-bold); font-size: var(--fs-small); transition: border-color 150ms var(--ease), background-color 150ms var(--ease); }
+  .chip:hover span { border-color: var(--ink-soft); }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip input[aria-invalid] + span { border-color: #b3261e; }
 
   .fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s5); margin-top: var(--s6); }
   .field { display: grid; gap: var(--s1); align-content: start; }
   .field--wide { grid-column: 1 / -1; }
   .opt-tag { font-weight: var(--fw-text); color: var(--ink-soft); }
-  .hint { font-weight: var(--fw-text); color: var(--ink-soft); }
+  textarea::placeholder { color: var(--ink-soft); opacity: 0.75; }
   input:not([type='radio']), select, textarea {
     font: inherit; font-size: var(--fs-body); font-weight: var(--fw-text); color: var(--ink);
     padding: 0.75rem 0.85rem; border: 1.5px solid var(--line); background: var(--paper); width: 100%;

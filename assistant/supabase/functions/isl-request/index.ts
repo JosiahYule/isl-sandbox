@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
     ["Company", f.company || "Not given"],
     ["Phone", f.phone || "Not given"],
     ["Routed to", who],
-    ["Sent from", f.page || "/hire/"],
+    ["Sent from", (clean(body.via, 10) === "chat" ? "The chat, on " : "") + (f.page || "/hire/")],
     ...attributionRows(attribution) as [string, string][],
     ...(measurement ? [['Analytics consent', 'Granted'], ['Analytics client ID', measurement.client_id],
       ...(measurement.session_id ? [['Analytics session ID', measurement.session_id]] : [])] as [string, string][] : []),

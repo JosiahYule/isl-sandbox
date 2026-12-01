@@ -21,7 +21,10 @@
 //    remembers nothing between messages. The backend answers with:
 //      reply     the text of the next message
 //      jobs      job cards (title, pay, Apply; the card itself opens the job)
-//      contact   the right person to talk to (photo, phone, email, button)
+//      contact   the right person to talk to (photo, phone, email, button). For an employer's request, the
+//                button sits under a short name / email / phone form, so a request never reaches a
+//                recruiter without someone to reply to (sent to opts.requestEndpoint, the same function as
+//                the website's request form; without one it runs as a preview and says nothing was sent)
 //      summary   what the visitor asked for, as label/value rows
 //      insight   a figure worked out from ISL's data (pay on open jobs, true cost): kicker, figure, sub, rows, link
 //      offices   the offices as a list: city, phone, address (shown with Call and Directions)
@@ -79,7 +82,10 @@
       privacy: "How we use your email", badEmail: "Please check the email address.", needConsent: "Please tick the box so we can email you.",
       alertsDone: "Almost done: check your inbox and confirm your email. After that, new matches arrive at most once a day.",
       alertsPreview: "Preview only: nothing was sent. When job alerts are switched on, this sends a confirmation email.",
-      alertsFail: "That didn’t go through. Please try again in a minute." },
+      alertsFail: "That didn’t go through. Please try again in a minute.",
+      yourName: "Your name", workEmail: "Work email", phoneOpt: "Phone (optional)", needName: "Please add your name.", detailsUse: "How we use your details",
+      sent: (who) => `Sent. ${who} will reply within one business day.`, sentPreview: (who) => `Preview only: nothing was sent. On the live site, this goes straight to ${who}.`,
+      sendFail: (phone) => `That didn’t send. Please try again, or call ${phone}.`, useForm: "Use the request form", ourOffice: (c) => `Our ${c} office` },
     fr: { contract: "Contrat", tempToPerm: "Temporaire à permanent", view: "Voir l’offre", apply: "Postuler", request: "Votre demande", office: (c) => `À propos du bureau de ${c}`, open: "Ouvrir l’assistant ISL",
       panel: "Assistant ISL", reset: "Recommencer", resetLabel: "Commencer une nouvelle conversation", close: "Fermer", typing: "En train d’écrire", message: "Votre message", send: "Envoyer",
       fallback: "Voici ce que j’ai trouvé.", error: "Un problème est survenu. Veuillez réessayer.", other: "English", otherLabel: "Continue in English", undo: "Annuler", call: "Appeler", directions: "Itinéraire",
@@ -88,7 +94,10 @@
       privacy: "Comment nous utilisons votre courriel", badEmail: "Veuillez vérifier l’adresse courriel.", needConsent: "Veuillez cocher la case pour que nous puissions vous écrire.",
       alertsDone: "Presque terminé : vérifiez votre boîte de réception et confirmez votre courriel. Ensuite, les nouveaux emplois arrivent au plus une fois par jour.",
       alertsPreview: "Aperçu seulement : rien n’a été envoyé. Quand les alertes seront activées, ceci enverra un courriel de confirmation.",
-      alertsFail: "L’envoi n’a pas fonctionné. Veuillez réessayer dans une minute." },
+      alertsFail: "L’envoi n’a pas fonctionné. Veuillez réessayer dans une minute.",
+      yourName: "Votre nom", workEmail: "Courriel professionnel", phoneOpt: "Téléphone (facultatif)", needName: "Veuillez indiquer votre nom.", detailsUse: "Comment nous utilisons vos coordonnées",
+      sent: (who) => `Envoyé. ${who} vous répondra d’ici un jour ouvrable.`, sentPreview: (who) => `Aperçu seulement : rien n’a été envoyé. Sur le site, ceci va directement à ${who}.`,
+      sendFail: (phone) => `L’envoi n’a pas fonctionné. Veuillez réessayer ou appeler le ${phone}.`, useForm: "Utiliser le formulaire de demande", ourOffice: (c) => `Notre bureau de ${c}` },
   };
 
   const CSS = `
@@ -225,6 +234,19 @@
     .alertform .why { font-size: 12px; color: var(--muted); }
     .alertform .why a { color: inherit; }
     .alertform .bad { margin: 0; font-size: 12.5px; color: #8a2d1c; }
+    /* An employer's request: name, email and phone, then the send button (inside the contact card) */
+    .reqform { display: grid; gap: 8px; }
+    .reqform input { width: 100%; border: 1.5px solid var(--line); padding: 10px 12px; font: inherit; font-size: 16px; color: var(--ink); background: var(--white); }
+    .reqform input:focus { outline: none; border-color: var(--dark); }
+    .reqform input[aria-invalid=true] { border-color: #8a2d1c; }
+    .reqform .go { border: 0; width: 100%; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .reqform .go:hover { background: var(--blue-deep); }
+    .reqform .go:disabled { opacity: .5; cursor: default; }
+    .reqform .bad { margin: 0; font-size: 12.5px; color: #8a2d1c; }
+    .reqform .bad:empty { display: none; }
+    .reqform .bad a { color: inherit; }
+    .reqform .why { margin: 0; font-size: 12px; color: var(--muted); }
+    .reqform .why a { color: inherit; }
 
     /* Quick replies */
     .choices { display: flex; flex-wrap: wrap; gap: 6px; align-self: stretch; padding-top: 2px; }
@@ -350,7 +372,7 @@
       return c;
     }
 
-    function contactCard(p) {
+    function contactCard(p, turn) {
       const c = el("div", "contact");
       const who = el("div", "who");
       const face = el("div", "face");
@@ -363,10 +385,74 @@
       if (p.phone) { const a = el("a"); a.href = tel(p.phone); a.innerHTML = ICON.phone; a.append(p.phone); reach.append(a); }
       if (p.email) { const a = el("a"); a.href = "mailto:" + p.email; a.innerHTML = ICON.mail; a.append(p.email); reach.append(a); }
       c.append(who, reach);
-      if (p.action?.href) { const go = el("a", "go", p.action.label); go.href = p.action.href; c.append(go); }
+      const request = p.action?.href && requestOf(p.action.href);
+      if (request) { if (!turn?.sent) c.append(requestForm(p, request, turn)); }
+      else if (p.action?.href) { const go = el("a", "go", p.action.label); go.href = p.action.href; c.append(go); }
       if (p.officeUrl && p.office) { const o = el("a", "office-link", ui().office(p.office)); o.href = p.officeUrl; c.append(o); }
       return c;
     }
+    // The request the card's button carries (the link to the request form, with service, details and where)
+    function requestOf(href) {
+      try {
+        const q = new URL(href, location.href).searchParams;
+        return q.get("details") ? { service: q.get("service") || "unsure", role: q.get("details"), location: q.get("where") || "Not given" } : null;
+      } catch { return null; }
+    }
+
+    // ---- An employer's request: who they are, then send it from the chat ----
+    function requestForm(p, request, turn) {
+      const u = ui();
+      const isOffice = !p.email && /office$/i.test(p.name);
+      const city = isOffice ? p.name.replace(/^our\s+|\s+office$/gi, "") : "";
+      const who = isOffice ? u.ourOffice(city) : String(p.name).split(/\s+/)[0];
+      const f = el("form", "reqform"); f.noValidate = true;
+      const field = (type, auto, label, req) => { const i = el("input"); i.type = type; i.autocomplete = auto; i.placeholder = label; i.setAttribute("aria-label", label); i.required = !!req; return i; };
+      const name = field("text", "name", u.yourName, true), email = field("email", "email", u.workEmail, true), phone = field("tel", "tel", u.phoneOpt);
+      const bad = el("p", "bad"); bad.setAttribute("role", "alert");
+      const go = el("button", "go", p.action.label); go.type = "submit";
+      f.append(name, email, phone, bad, go);
+      if (opts.privacyUrl) { const w = el("p", "why"); const a = el("a", null, u.detailsUse); a.href = opts.privacyUrl; w.append(a); f.append(w); }
+      let leadId = "";
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        bad.textContent = "";
+        [name, email].forEach((i) => i.removeAttribute("aria-invalid"));
+        if (!name.value.trim()) { bad.textContent = u.needName; name.setAttribute("aria-invalid", "true"); name.focus(); return; }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) { bad.textContent = u.badEmail; email.setAttribute("aria-invalid", "true"); email.focus(); return; }
+        go.disabled = true;
+        const params = { audience: "employer", form_id: "chat_request", service: request.service };
+        let content = u.sentPreview(who);
+        if (opts.requestEndpoint) {
+          if (!leadId && crypto.randomUUID) leadId = "lead_" + crypto.randomUUID(); // the same one on a retry, so it's never sent twice
+          try {
+            const res = await fetch(opts.requestEndpoint, { method: "POST", signal: AbortSignal.timeout(15000), headers: { "content-type": "application/json" },
+              body: JSON.stringify({ ...request, name: name.value.trim(), email: email.value.trim(), phone: phone.value.trim(), brand: opts.brand || "isl", page: location.pathname, ...(leadId ? { lead_id: leadId } : {}), via: "chat" }) });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.ok !== true || data.accepted !== true) throw new Error(data.error || "");
+            content = u.sent(who);
+            track("generate_lead", { ...params, lead_id: data.lead_id || leadId });
+          } catch (err) {
+            go.disabled = false;
+            bad.textContent = u.sendFail(p.phone || "");
+            // The website's form can do the human check this can't, and carries everything over
+            if (err?.message === "human") { bad.textContent = ""; const a = el("a", null, u.useForm); a.href = p.action.href; bad.append(a); }
+            track("form_error", { ...params, error_type: err?.message === "human" ? "human_check" : "delivery" });
+            return;
+          }
+        } else track("form_preview", params);
+        if (turn) turn.sent = true;
+        f.remove();
+        const done = { role: "assistant", content, local: true, lang: state.lang };
+        state.turns.push(done); save();
+        view.log.querySelector(".choices.live")?.remove();
+        const msg = addTurn(done, true);
+        showChoices();
+        scrollToReply(null, msg);
+        announce(content);
+      };
+      return f;
+    }
+
     const initials = (n) => String(n || "").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
     function officesCard(list) {
@@ -426,7 +512,7 @@
       view.log.append(msg);
       if (turn.summary?.length) view.log.append(summaryCard(turn.summary));
       if (turn.insight?.figure) view.log.append(insightCard(turn.insight));
-      if (turn.contact) view.log.append(contactCard(turn.contact));
+      if (turn.contact) { view.log.querySelectorAll(".reqform").forEach((x) => x.remove()); view.log.append(contactCard(turn.contact, turn)); }
       if (turn.offices?.length) view.log.append(officesCard(turn.offices));
       if (turn.jobs?.length) { const s = el("div", "stack"); turn.jobs.forEach((j) => s.append(jobCard(j))); view.log.append(s); }
       return msg;

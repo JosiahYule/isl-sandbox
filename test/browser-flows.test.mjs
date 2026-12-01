@@ -104,8 +104,9 @@ test('mobile menu starts compact, exposes hiring first and opens one submenu at 
 function fillRequest(w) {
   const doc = w.document;
   doc.querySelector('[name="role"]').value = 'Two warehouse workers next week';
-  doc.querySelector('[name="location"]').value = 'Nova Scotia';
-  doc.querySelector('[name="location"]').dispatchEvent(new w.Event('change', { bubbles: true }));
+  const ns = doc.querySelector('[name="location"][value="Nova Scotia"]');
+  ns.checked = true;
+  ns.dispatchEvent(new w.Event('change', { bubbles: true }));
   doc.querySelector('[name="name"]').value = 'Test Employer';
   doc.querySelector('[name="email"]').value = 'employer@example.test';
 }
