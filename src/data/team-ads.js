@@ -124,7 +124,7 @@ export const adsTeam = [
   "slug": "sarah-morin",
   "role": "Senior Recruitment Consultant",
   "team": "",
-  "province": "NS",
+  "province": "NB",
   "email": "sarah@accountantstaffing.com",
   "phone": "782-446-8500",
   "linkedin": "https://www.linkedin.com/in/sarahemorin/",

@@ -388,7 +388,7 @@ export const DIRECTORY_AS = [
   "name": "Sarah Morin",
   "first": "Sarah",
   "title": "Senior Recruitment Consultant",
-  "province": "NS",
+  "province": "NB",
   "email": "sarah@accountantstaffing.com",
   "phone": "782-446-8500",
   "photo": "https://images.squarespace-cdn.com/content/v1/69777a61171eae1f3b4946ce/8f43141b-44b6-4d95-bda6-8df93f70fb86/integrated_sept2026_0043.jpg?format=300w"
@@ -520,7 +520,7 @@ export const DIRECTORY_ADS = [
   "name": "Sarah Morin",
   "first": "Sarah",
   "title": "Senior Recruitment Consultant",
-  "province": "NS",
+  "province": "NB",
   "email": "sarah@accountantstaffing.com",
   "phone": "782-446-8500",
   "photo": "https://images.squarespace-cdn.com/content/v1/69777a61171eae1f3b4946ce/8f43141b-44b6-4d95-bda6-8df93f70fb86/integrated_sept2026_0043.jpg?format=300w"

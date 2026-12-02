@@ -13,16 +13,16 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Steps from '../components/Steps.astro';
-import { brand, forms, hire, services, offices, provinceOffice } from '../data/site.js';
+import { brand, forms, hire, services } from '../data/site.js';
 import { url } from '../lib/url.js';
 import { asset } from '../lib/img.js';
-import { PEOPLE } from '../../assistant/supabase/functions/_shared/routing.js';
+import { PEOPLE, SPECIALIST_PEOPLE } from '../../assistant/supabase/functions/_shared/routing.js';
 
 const locations = hire.locations;
 // The example in the empty role box
 const example = brand.key === 'isl' ? 'e.g. 3 general labourers in Dartmouth, starting Monday' : 'e.g. An accounts payable clerk in Halifax, starting next month';
 const short = (l) => ({ 'Prince Edward Island': 'PEI', 'Newfoundland and Labrador': 'Newfoundland and Labrador' })[l] || l;
-// What the script needs from the brand: how it names things, and (AS, ADS) which office answers each province
+// What the script needs from the brand: how it names things, and how it routes (ISL by service and place, AS and ADS by province)
 const said = {
   short: brand.short,
   brand: brand.key, // AS and ADS share one sending function, which needs to know whose form this is
@@ -30,8 +30,7 @@ const said = {
   temp: services.contract.ask,
   guarantee: brand.key === 'isl' ? '90-day' : 'six-month',
   // Recruiters' headshots: the copies saved in this repo, once there are some (src/lib/img.js)
-  photos: Object.fromEntries(Object.values(PEOPLE).filter((p) => p.photo).map((p) => [p.photo, asset(p.photo)])),
-  offices: provinceOffice ? Object.fromEntries(Object.entries(provinceOffice).map(([code, city]) => [code, offices.find((o) => o.city === city)])) : null,
+  photos: Object.fromEntries([...Object.values(PEOPLE), ...Object.values(SPECIALIST_PEOPLE)].filter((p) => p.photo).map((p) => [p.photo, asset(p.photo)])),
 };
 const tel = `tel:+1${brand.mainPhone.replaceAll('-', '')}`;
 // From the live /hire page: the four steps from request to filled position.
@@ -147,7 +146,7 @@ const afterSteps = [
 </Base>
 
 <script>
-  import { route, provinceName } from '../../assistant/supabase/functions/_shared/routing.js';
+  import { route, provinceName, specialistRecruiter, SPECIALIST_OFFICES } from '../../assistant/supabase/functions/_shared/routing.js';
   import { getAttribution, getMeasurementContext, track } from '../scripts/analytics.js';
 
   const form = document.getElementById('request') as HTMLFormElement;
@@ -178,7 +177,7 @@ const afterSteps = [
     const svc = service();
     const outside = choice.startsWith('Elsewhere');
     const place = outside ? { outside: true, province: '', city: '' } : CODES[choice] ? { province: CODES[choice], city: '', outside: false } : null;
-    if (!place && svc !== 'direct') {
+    if (!place && (svc !== 'direct' || said.routing === 'province')) {
       $('.r-name').textContent = 'The office nearest the work';
       $('.r-role').textContent = '';
       $('.r-ini').textContent = said.short; (card.querySelector('.r-face img') as HTMLImageElement).hidden = true;
@@ -186,19 +185,10 @@ const afterSteps = [
       toLine.textContent = ''; replier = 'A recruiter';
       return;
     }
-    // AS and ADS: the office that covers the province (elsewhere in Canada, the head office)
-    if (said.routing === 'office') {
-      const o = (place && place.province && said.offices[place.province]) || Object.values(said.offices)[0];
-      $('.r-name').textContent = `Our ${o.city} office`;
-      $('.r-role').textContent = o.address;
-      $('.r-ini').textContent = said.short; (card.querySelector('.r-face img') as HTMLImageElement).hidden = true;
-      const telA = $('.r-tel') as HTMLAnchorElement; telA.textContent = o.phone; telA.href = 'tel:+1' + o.phone.replace(/\D/g, '');
-      $('.r-mail').hidden = true;
-      replier = `Our ${o.city} office`;
-      toLine.textContent = `This goes to our ${o.city} office.`;
-      return;
-    }
-    const r = route({ audience: 'employer', service: svc === 'direct' ? 'direct' : svc === 'unsure' ? 'unsure' : 'contract', place });
+    // AS and ADS: the recruiter who covers the province (anywhere else in Canada, Ellen in Halifax)
+    const r = said.routing === 'province'
+      ? (() => { const p = specialistRecruiter(place && !place.outside ? place.province : ''); return { person: p, office: SPECIALIST_OFFICES[p.office] }; })()
+      : route({ audience: 'employer', service: svc === 'direct' ? 'direct' : svc === 'unsure' ? 'unsure' : 'contract', place });
     const p = r.person;
     const name = p?.name || `Our ${r.office.city} office`;
     $('.r-name').textContent = name;
@@ -212,7 +202,7 @@ const afterSteps = [
     const mail = $('.r-mail') as HTMLAnchorElement;
     if (p?.email) { mail.textContent = p.email; mail.href = 'mailto:' + p.email; mail.hidden = false; } else mail.hidden = true;
     replier = p?.first || `Our ${r.office.city} office`;
-    toLine.textContent = `This goes to ${p ? p.name : `our ${r.office.city} office`}, who'll reply within one business day.`;
+    toLine.textContent = `This goes to ${p ? p.name : `our ${r.office.city} office`}` + (said.routing === 'province' ? '.' : `, who'll reply within one business day.`);
   }
 
   radios.forEach((r) => r.addEventListener('change', updateReply));
@@ -297,7 +287,7 @@ const afterSteps = [
     const sent = form.querySelector<HTMLElement>('.sent')!;
     form.querySelector('.sent-title')!.textContent = endpoint ? 'Request sent.' : 'Preview complete.';
     form.querySelector('.sent-who')!.textContent = endpoint
-      ? said.routing === 'office' ? `${replier} will be in touch.` : `${replier} will reply within one business day.`
+      ? said.routing === 'province' ? `${replier} will be in touch.` : `${replier} will reply within one business day.`
       : 'Your request is ready for ' + replier + '.';
     const reference = form.querySelector<HTMLElement>('.sent-reference')!;
     if (receivedLeadId) { reference.textContent = 'Reference: ' + receivedLeadId; reference.hidden = false; }

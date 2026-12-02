@@ -1,25 +1,25 @@
 // =====================================================================
 // specialist-request — sends the Accountant Staffing and Administrative Staffing "Request talent"
-// forms to the office that covers the work. (ISL's form has its own function, isl-request, which
-// routes to a named recruiter.)
+// forms to the recruiter who covers the work. (ISL's form has its own function, isl-request.)
 //
 // What happens when someone presses Send request on accountantstaffing.ca/hire/ or administrativestaffing.ca/hire/:
 //   1. The page posts the form here as JSON.
 //   2. We check it (required fields, a real-looking email, not a bot).
-//   3. The brand comes from the site it was sent from, and the office from the province, as the
-//      page's "Who'll reply" card showed: Nova Scotia and PEI -> Halifax, New Brunswick -> Moncton,
-//      Newfoundland and Labrador -> St. John's, anywhere else -> Halifax (head office).
-//   4. Resend emails it to that office's address, with Reply-To set to the employer.
+//   3. The brand comes from the site it was sent from, and the recruiter from the province, as the
+//      page's "Who'll reply" card showed (SPECIALIST_PEOPLE in _shared/routing.js, the same for both
+//      brands): Newfoundland and Labrador -> Lori Loveless, New Brunswick -> Sarah Morin,
+//      Nova Scotia, PEI and anywhere else in Canada -> Ellen Richards.
+//   4. Resend emails it to that recruiter, with Reply-To set to the employer.
 //
 // Secrets (Supabase > Edge Functions > Secrets, never in this file):
 //   RESEND_API_KEY    the same Resend key isl-request uses
 //   REQUEST_FROM_AS   the sender for Accountant Staffing, on a domain verified in Resend,
 //                     e.g. "Accountant Staffing website <website@accountantstaffing.ca>"
 //   REQUEST_FROM_ADS  the same for Administrative Staffing
-//   REQUEST_TO        who gets each office's requests, as JSON:
-//                     {"as":{"halifax":"…","moncton":"…","st-johns":"…"},"ads":{"halifax":"…","moncton":"…","st-johns":"…"}}
 // Optional:
-//   REQUEST_FALLBACK  where a request goes if its office has no address in REQUEST_TO
+//   REQUEST_TO        a different address for a recruiter, as JSON, e.g. {"lori":"…"} (for testing,
+//                     or if someone's requests should go to a shared inbox). Keys: ellen, sarah, lori
+//   REQUEST_FALLBACK  where a request goes if a recruiter has no address
 //   REQUEST_CC        comma-separated addresses copied on every request
 //   ALLOWED_ORIGINS   comma-separated sites allowed to post here
 //   TURNSTILE_SECRET  Cloudflare Turnstile's secret key: the form must then prove the sender is a person
@@ -31,6 +31,7 @@
 // Secrets and variables > Actions > Variables) and rebuild.
 // =====================================================================
 
+import { specialistRecruiter } from "../_shared/routing.js";
 import { isLeadId, sanitizeAttribution, attributionRows, pagePath, sanitizeMeasurement } from "../_shared/lead-context.js";
 import { readJson, BodyError } from "../_shared/http.js";
 import { createGuard, guardEnv, verifyTurnstile, clientIp } from "../_shared/guard.js";
@@ -39,7 +40,7 @@ const RESEND_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM: Record<string, string> = { as: Deno.env.get("REQUEST_FROM_AS") ?? "", ads: Deno.env.get("REQUEST_FROM_ADS") ?? "" };
 const CC = (Deno.env.get("REQUEST_CC") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const FALLBACK = Deno.env.get("REQUEST_FALLBACK") ?? "";
-let TO: Record<string, Record<string, string>> = {};
+let TO: Record<string, string> = {};
 try { TO = JSON.parse(Deno.env.get("REQUEST_TO") ?? "{}"); } catch { TO = {}; }
 
 // Which brand a site belongs to. The sandbox preview hosts both, so there the page says which.
@@ -54,10 +55,9 @@ const BRANDS: Record<string, { name: string; services: Record<string, string> }>
   as: { name: "Accountant Staffing", services: { contract: "A temporary contractor", direct: "A permanent hire", unsure: "Not sure yet" } },
   ads: { name: "Administrative Staffing", services: { contract: "A temporary contractor", direct: "A permanent hire", unsure: "Not sure yet" } },
 };
-// The offices each brand has, and which one covers each province (src/brands/specialist.js)
-const OFFICES: Record<string, string> = { halifax: "Halifax", moncton: "Moncton", "st-johns": "St. John's" };
-const PROVINCE_OFFICE: Record<string, string> = {
-  "Nova Scotia": "halifax", "Prince Edward Island": "halifax", "New Brunswick": "moncton", "Newfoundland and Labrador": "st-johns",
+// The province codes the recruiters are keyed by (anywhere else in Canada has none, so goes to Ellen)
+const PROVINCE_CODE: Record<string, string> = {
+  "Nova Scotia": "NS", "Prince Edward Island": "PE", "New Brunswick": "NB", "Newfoundland and Labrador": "NL",
 };
 const LIMITS = { role: 3000, short: 200 };
 
@@ -111,10 +111,9 @@ Deno.serve(async (req) => {
   // Turnstile (when switched on): the page's "are you a person" check, confirmed with Cloudflare
   if (!(await verifyTurnstile(body.turnstile, clientIp(req, ENV), ENV))) return new Response(JSON.stringify({ ok: false, error: "human" }), { status: 400, headers });
 
-  // The office that covers the province; anywhere outside Atlantic Canada goes to Halifax
-  const officeKey = PROVINCE_OFFICE[f.location] ?? "halifax";
-  const office = OFFICES[officeKey];
-  const to = TO[brandKey]?.[officeKey] || FALLBACK;
+  // The recruiter who covers the province; anywhere else in Canada goes to Ellen in Halifax
+  const person = specialistRecruiter(PROVINCE_CODE[f.location] ?? "");
+  const to = TO[person.key] || person.email || FALLBACK;
   if (!RESEND_KEY || !FROM[brandKey] || !to) return new Response(JSON.stringify({ ok: false, error: "not_configured" }), { status: 500, headers });
 
   const rows: [string, string][] = [
@@ -125,7 +124,7 @@ Deno.serve(async (req) => {
     ["Email", f.email],
     ["Company", f.company || "Not given"],
     ["Phone", f.phone || "Not given"],
-    ["Routed to", `${office} office`],
+    ["Routed to", person.name],
     ["Sent from", f.page],
     ...attributionRows(attribution) as [string, string][],
     ...(measurement ? [["Analytics consent", "Granted"], ["Analytics client ID", measurement.client_id],
@@ -155,5 +154,5 @@ Deno.serve(async (req) => {
   if (!res.ok) return new Response(JSON.stringify({ ok: false, error: "send" }), { status: 502, headers });
   const receipt = await res.json().catch(() => null);
   if (!receipt || typeof receipt.id !== "string" || !receipt.id) return new Response(JSON.stringify({ ok: false, error: "send" }), { status: 502, headers });
-  return new Response(JSON.stringify({ ok: true, accepted: true, lead_id: leadId, routedTo: `Our ${office} office` }), { headers });
+  return new Response(JSON.stringify({ ok: true, accepted: true, lead_id: leadId, routedTo: person.name }), { headers });
 });

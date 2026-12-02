@@ -54,7 +54,7 @@ export const sourcing = [
 
 export const hire = {
   locations: ['Nova Scotia', 'New Brunswick', 'Prince Edward Island', 'Newfoundland and Labrador', 'Elsewhere'],
-  routing: 'office', // the card names the office that covers the province
+  routing: 'province', // the card names the recruiter who covers the province (SPECIALIST_PEOPLE in routing.js)
 };
 
 export const cta = {
