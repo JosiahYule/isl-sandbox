@@ -15,7 +15,7 @@ export const copy = {
     // Shortened from the live site's paragraph (November 2026), to match ADS
     lead: 'Temporary and permanent accounting and finance professionals for employers across Canada, junior to senior.',
     findJob: 'Find your next job!',
-    whyTitle: 'Why choose Accountant Staffing?',
+    whyTitle: "Accounting and finance is all we do.", // live: "Why choose Accountant Staffing?"
     why: [
       ['Specialization', 'By focusing on our area of expertise, we know the industry, the market, and provide your organization with the most current, professional, and experienced accounting and finance candidates.'],
       ['Quick turnaround', 'We continuously meet with new candidates and build lasting relationships, allowing us to manage your search quickly and efficiently when you need it most.'],
@@ -25,16 +25,18 @@ export const copy = {
     ],
     // The homepage shows these short versions (Dec 2, 2026: lighter pages); the live site's are above
     whyShort: [
-      ['Specialization', 'Accounting and finance is all we recruit for.'],
       ['Quick turnaround', 'We already know the candidates, so searches move fast.'],
       ['Relationships', 'We get to know people beyond their resumes.'],
       ['Fit', 'The right person for the role and your culture, whether it’s a one-week contract or permanent.'],
     ],
-    rolesTitle: 'What our clients are looking for',
+    rolesTitle: "Every level of the finance team.", // live: "What our clients are looking for"
     rolesText: [
       'When employers call us for recruitment assistance, we obtain very detailed information about the skills, experience and educational requirements for the position as well as other soft skills that would result in a great match.',
       'Accountant Staffing recruits for accounting roles that are temporary or permanent at all levels including junior, intermediate and senior levels. Examples of roles include:',
     ],
+    // The live site's "Locally owned and operated" read as local-only; the new site says where we're based and how far we hire
+    localLines: ['Based in Atlantic Canada.', 'Hiring across the country.'],
+    localLead: 'Three offices, and searches anywhere in Canada.',
     localTitle: 'Locally owned and operated',
     localText: 'Owned and operated in Atlantic Canada, we believe supporting locally owned businesses builds stronger communities for us all.',
     ctaTitle: 'We’d love to hear from you.',
@@ -82,6 +84,14 @@ export const copy = {
 
   // Permanent Recruitment FAQ  (questions and answers EXACT)
   permanent: {
+    heroLead: "Clerk to CFO, anywhere in Canada.",
+    // What's checked before a hire, from the live Employers page's process
+    checks: [
+      ["References", "Checked with past employers, for your review."],
+      ["Accounting test", "Matched to their level. CPAs are exempt."],
+      ["Designations", "Verified for every designated accountant."],
+      ["Background check", "Criminal record check for the person you hire."],
+    ],
     title: 'Permanent recruitment, explained.', // live: "Permanent recruitment FAQ"
     faq: [
       ['How long does it take to fill a position?', [
@@ -101,6 +111,15 @@ export const copy = {
 
   // Temporary Recruitment FAQ  (questions and answers EXACT)
   temporary: {
+    // The new service page (Dec 2026). The situations are the live FAQ's reasons (peak periods, leaves,
+    // special projects, sudden vacancies) in this field's terms: TODO confirm with Troy and Gill.
+    heroTitle: "Contract accountants, ready to start.",
+    uses: [
+      ["Month-end and year-end", "Extra hands for the close, then back to normal."],
+      ["Leave cover", "Parental leave, vacation or a leave of absence, covered for as long as it runs."],
+      ["Special projects", "A system change, an audit or a backlog, without adding headcount."],
+      ["Sudden vacancies", "Keep the books moving while you hire for the long term."],
+    ],
     title: 'Temporary recruitment, explained.', // live: "Temporary recruitment FAQ"
     faq: [
       ['What types of temporary roles do you fill?', [
@@ -138,6 +157,13 @@ export const copy = {
       ['References and details', 'We will also gather important administrative information – references, software experience, salary expectations and the like. We want to be sure we have everything we need to help you put your strengths to work in the advancement of your career.'],
       ['When a role fits', 'Based upon the information we have gathered, if a position becomes available where your experience and goals match the specific details requested by the employer, we will contact you to see if the position may be of interest.'],
       ['Your resume on file', 'We will review your information and if there may be a suitable role available right away or likely to become available in the near future, we will schedule an immediate meeting. Otherwise, we will keep your resume on file and contact you should we require further information.'],
+    ],
+    // The steps the Job Seekers page shows: the live ones above, one short line each
+    meetShort: [
+      ["A skills test", "About 30 minutes, unless you hold an accounting designation."],
+      ["References and details", "Your references, software experience and salary expectations."],
+      ["When a role fits", "We call to see if it interests you."],
+      ["Your resume on file", "If nothing fits yet, we keep it and call when something does."],
     ],
     meetNote: 'If you have any questions about registering with us or want to find out more about accounting opportunities or careers, please contact us by calling one of our local offices.',
     faq: [

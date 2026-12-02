@@ -18,7 +18,7 @@ export const copy = {
     // Shortened from the live site's 55-word paragraph (November 2026), which filled the hero on a phone
     lead: 'Temporary and permanent administrative staff for employers across Canada, junior to senior.',
     findJob: 'Find your next job!',
-    whyTitle: 'Why choose Administrative Staffing?',
+    whyTitle: "Administrative hiring is all we do.", // live: "Why choose Administrative Staffing?"
     why: [
       ['Specialization', 'By focusing on our area of expertise, we know the industry, the market, and provide your organization with the most current, professional, and experienced administrative candidates.'],
       ['Quick turnaround', 'We continuously meet with new candidates and build lasting relationships, allowing us to manage your search quickly and efficiently when you need it most.'],
@@ -28,16 +28,18 @@ export const copy = {
     ],
     // The homepage shows these short versions (Dec 2, 2026: lighter pages); the live site's are above
     whyShort: [
-      ['Specialization', 'Administrative roles are all we recruit for.'],
       ['Quick turnaround', 'We already know the candidates, so searches move fast.'],
       ['Relationships', 'We get to know people beyond their resumes.'],
       ['Fit', 'The right person for the role and your culture, whether it’s a one-week contract or permanent.'],
     ],
-    rolesTitle: 'What our clients are looking for',
+    rolesTitle: "Every role in the office.", // live: "What our clients are looking for"
     rolesText: [
       'When employers call us for recruitment assistance, we obtain very detailed information about the skills, experience and educational requirements for the position, as well as other soft skills that would result in a great match.',
       'Administrative Staffing recruits for administrative roles that are temporary or permanent at all levels including junior, intermediate and senior levels. Examples of roles include:',
     ],
+    // The live site's "Locally owned and operated" read as local-only; the new site says where we're based and how far we hire
+    localLines: ['Based in Atlantic Canada.', 'Hiring across the country.'],
+    localLead: 'Three offices, and searches anywhere in Canada.',
     localTitle: 'Locally owned and operated',
     localText: 'Owned and operated in Atlantic Canada, we believe supporting locally owned businesses builds stronger communities for us all.',
     ctaTitle: 'We’d love to hear from you.',
@@ -85,6 +87,14 @@ export const copy = {
 
   // Permanent Recruitment FAQ  (questions and answers EXACT)
   permanent: {
+    heroLead: "Reception to executive assistant, anywhere in Canada.",
+    // What's checked before a hire, from the live Employers page's process
+    checks: [
+      ["References", "Checked with past employers, for your review."],
+      ["Skills tests", "Relevant to the role, taken when they register."],
+      ["Software", "What they know, reviewed before you meet them."],
+      ["Background check", "Criminal record check for anyone receiving an offer."],
+    ],
     title: 'Permanent recruitment, explained.', // live: "Permanent recruitment FAQ"
     faq: [
       ['How long does it take to fill a position?', [
@@ -105,6 +115,15 @@ export const copy = {
   // Temporary Recruitment FAQ  (questions and answers EXACT, except the fees answer: the live page says "contract
   // accountant", copied from Accountant Staffing's; "temporary worker" as on the ADS Permanent FAQ, Josiah's call October 30)
   temporary: {
+    // The new service page (Dec 2026). The situations are the live FAQ's reasons (peak periods, leaves,
+    // special projects, sudden vacancies) in this field's terms: TODO confirm with Troy and Gill.
+    heroTitle: "Office help, ready to start.",
+    uses: [
+      ["Busy seasons", "Extra hands for the peak, then back to normal."],
+      ["Leave cover", "Parental leave, vacation or a leave of absence, covered for as long as it runs."],
+      ["Special projects", "An office move, a records clean-up or a backlog, without adding headcount."],
+      ["Sudden vacancies", "Keep the front desk covered while you hire for the long term."],
+    ],
     title: 'Temporary recruitment, explained.', // live: "Temporary recruitment FAQ"
     faq: [
       ['What types of temporary roles do you fill?', [
@@ -141,6 +160,12 @@ export const copy = {
       ['A skills test', 'We will assess your skill level using electronic tests that take approximately 30 minutes.'],
       ['References and details', 'We will also gather important administrative information – references, software experience, salary expectations and the like. We want to be sure we have everything we need to help you put your strengths to work in the advancement of your career.'],
       ['When a role fits', 'Based upon the information we have gathered, if a position becomes available where your experience and goals match the specific details requested by the employer, we will contact you to see if the position may be of interest.'],
+    ],
+    // The steps the Job Seekers page shows: the live ones above, one short line each
+    meetShort: [
+      ["A skills test", "About 30 minutes of online tests."],
+      ["References and details", "Your references, software experience and salary expectations."],
+      ["When a role fits", "We call to see if it interests you."],
     ],
     meetNote: 'If you have any questions about registering with us or want to find out more about administrative opportunities or careers, please contact one of our local offices.',
     faq: [

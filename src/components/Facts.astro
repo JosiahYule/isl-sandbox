@@ -5,11 +5,12 @@
 // <Facts facts={[['13', 'years in Atlantic Canada'], ['Within hours', 'from request to worker on site']]} />
 // A figure counts up when it starts with a number ("13", "200+", "92%").
 // Optional third item: 'contract' or 'direct', which colours the figure by service (the site's colour key).
-const { facts = [] } = Astro.props;
+const { facts = [], dark = false, title = '' } = Astro.props; // dark: the navy band, with an optional heading above the figures
 const counts = (f) => /^\d/.test(f);
 ---
-<section class="facts-band">
+<section class:list={['facts-band', dark && 'facts-band--dark on-dark']}>
   <div class="wrap">
+    {title && <h2 class="facts-title">{title}</h2>}
     <ul class="facts" data-stagger style={`--n:${facts.length}`}>
       {facts.map(([f, d, svc]) => (
         <li><span class:list={['figure', svc && `figure--${svc}`]} data-countup={counts(f) ? '' : undefined}>{f}</span><span class="fd">{d}</span></li>
@@ -27,7 +28,16 @@ const counts = (f) => /^\d/.test(f);
   .figure--contract { color: var(--ink); } /* contract figures in the text colour (AS and ADS mark contract in orange, which isn't for text) */
   .figure--direct { color: var(--direct); }
   .fd { display: block; color: var(--ink-soft); max-width: 26ch; }
+  /* The navy band: bigger figures on the dark colour, hairlines in the dark line colour */
+  .facts-band--dark { background: var(--dark); border-bottom: 0; padding-block: clamp(3.5rem, 7vw, 5.5rem); }
+  .facts-title { font-size: var(--fs-h2); max-width: 18ch; margin: 0 0 var(--s6); }
+  .facts-band--dark .facts { border-top: 1px solid var(--line-dark); }
+  .facts-band--dark .facts li + li { border-left-color: var(--line-dark); }
+  .facts-band--dark .figure { font-size: clamp(2.6rem, 1rem + 3.6vw, 4.25rem); color: #fff; }
+  .facts-band--dark .figure--direct { color: var(--accent-on-dark); }
+  .facts-band--dark .fd { color: var(--on-dark-soft); }
   @media (max-width: 900px) {
+    .facts-band--dark .facts li, .facts-band--dark .facts li + li { border-top-color: var(--line-dark); }
     .facts { grid-template-columns: 1fr 1fr; }
     .facts li, .facts li + li { padding: var(--s5) var(--s4) var(--s5) 0; border-left: 0; border-top: 1px solid var(--line); }
   }

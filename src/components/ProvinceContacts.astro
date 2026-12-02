@@ -1,0 +1,45 @@
+---
+// AS AND ADS: WHO TAKES REQUESTS IN EACH PROVINCE, with their faces. The same three recruiters the
+// request form names (SPECIALIST_PEOPLE in assistant/supabase/functions/_shared/routing.js).
+// <ProvinceContacts />
+import { SPECIALIST_PEOPLE } from '../../assistant/supabase/functions/_shared/routing.js';
+import { asset } from '../lib/img.js';
+const { title = 'Your contact for each province' } = Astro.props;
+const people = [
+  ['Nova Scotia, PEI and the rest of Canada', SPECIALIST_PEOPLE.ellen],
+  ['New Brunswick', SPECIALIST_PEOPLE.sarah],
+  ['Newfoundland and Labrador', SPECIALIST_PEOPLE.lori],
+];
+const tel = (n) => `tel:+1${String(n).replace(/\D/g, '')}`;
+---
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2>{title}</h2></div>
+    <ul class="contacts" data-stagger>
+      {people.map(([where, p]) => (
+        <li class="item">
+          <span class="face"><span class="ini" aria-hidden="true">{p.name.split(' ').map((w) => w[0]).join('')}</span><img src={asset(p.photo)} alt="" loading="lazy" onerror="this.remove()" /></span>
+          <div>
+            <p class="where">{where}</p>
+            <h3>{p.name}</h3>
+            <a class="tel" href={tel(p.phone)}>{p.phone}</a>
+            <a class="mail" href={`mailto:${p.email}`}>{p.email}</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .contacts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6); }
+  .contacts .item { display: grid; grid-template-columns: 72px 1fr; gap: var(--s4); align-items: start; padding-top: var(--s5); border-top: 1.5px solid var(--ink); }
+  .face { position: relative; display: grid; place-items: center; width: 72px; height: 72px; background: var(--mist); overflow: hidden; }
+  .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+  .ini { font-weight: var(--fw-bold); color: var(--ink-soft); }
+  .where { font-size: var(--fs-small); color: var(--ink-soft); margin: 0 0 var(--s1); }
+  h3 { font-size: var(--fs-h3); margin: 0 0 var(--s3); }
+  .tel { display: block; font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
+  .mail { display: block; font-size: var(--fs-small); margin-top: var(--s1); overflow-wrap: anywhere; }
+  @media (max-width: 900px) { .contacts { grid-template-columns: 1fr; } }
+</style>

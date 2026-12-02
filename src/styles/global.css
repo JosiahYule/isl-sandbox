@@ -133,6 +133,7 @@ h1 .line, h2 .line { display: block; }
   padding-top: calc(var(--s4) + 1.5px);
 }
 .item--blue, .item--direct { --rule: var(--direct); }
+.item--contract { --rule: var(--contract, var(--ink)); } /* AS and ADS mark temporary work in orange; ISL has no contract colour, so ink */
 .item h3 { margin-bottom: var(--s2); }
 .item p { color: var(--ink-soft); }
 .item .more { display: inline-block; margin-top: var(--s3); font-weight: var(--fw-bold); }

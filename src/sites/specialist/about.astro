@@ -7,15 +7,16 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Facts from '../../components/Facts.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import Photo from '../../components/Photo.astro';
-import { photos, introPhoto } from '../../data/photos.js';
+import PersonCard from '../../components/PersonCard.astro';
+import { introPhoto } from '../../data/photos.js';
+import { team } from '../../data/team.js';
 import { pagePhotos } from '../../brands/specialist.js';
 import { url } from '../../lib/url.js';
 import { brand, offices, terms, copy } from '../../data/site.js';
 
 const c = copy.about;
-// The same people across all three brands: the photos from ISL's About page
-const gallery = [photos.chamberAwards, photos.megZowie, photos.evanFirstYear, photos.chamberTrio, photos.christmasTree, photos.teamMembers];
+// The recruiters themselves (this brand's team list), in place of ISL's event photos (Dec 2026)
+const recruiters = team.filter((p) => /recruit/i.test(p.role));
 const facts = [
   [String(new Date().getFullYear() - brand.since), 'years in business'],
   [String(offices.length), 'local offices'],
@@ -37,8 +38,8 @@ const facts = [
   <section class="section">
     <div class="wrap">
       <div class="section-head section-head--split gal-head"><h2>The people behind the placements</h2><p class="lead"><a href={url('/team/')}>Meet the team</a></p></div>
-      <div class="gallery" data-stagger>
-        {gallery.map((p) => <Photo src={p.src} alt={p.alt} ratio="4/3" sizes="(max-width: 900px) 50vw, 33vw" />)}
+      <div class="people" data-stagger>
+        {recruiters.map((p) => <PersonCard person={p} />)}
       </div>
     </div>
   </section>
@@ -49,9 +50,5 @@ const facts = [
 <style>
   .story { display: grid; gap: var(--s5); max-width: 62ch; }
   .story p { font-size: var(--fs-lead); font-weight: var(--fw-light); line-height: 1.55; }
-  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6) var(--s4); }
-  .gallery :global(.frame) { overflow: hidden; }
-  .gallery :global(img) { transition: transform 0.7s var(--ease); }
-  .gallery :global(.photo:hover img) { transform: scale(1.04); }
-  @media (max-width: 900px) { .gallery { grid-template-columns: 1fr 1fr; } }
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: var(--s6) var(--s4); }
 </style>

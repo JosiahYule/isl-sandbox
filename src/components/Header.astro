@@ -31,11 +31,11 @@ const menus = {
     isl ? { label: 'All tools and articles', href: url('/learn/'), meta: String(posts.length + tools.length), rule: true }
       : { label: 'All tools', href: url('/learn/'), meta: String(tools.length), rule: true },
   ],
-  // AS and ADS: Employers opens the two FAQ pages, as on their live sites
+  // AS and ADS: Employers opens the two service pages and the comparison (Dec 2026)
   ...(!isl && { '/employers/': [
-    { label: 'Permanent recruitment FAQ', href: url('/permanent-recruitment/') },
-    { label: 'Temporary recruitment FAQ', href: url('/temporary-recruitment/') },
-    { label: 'Our process', href: url('/employers/'), rule: true },
+    { label: 'Temporary recruitment', href: url('/temporary-recruitment/') },
+    { label: 'Permanent recruitment', href: url('/permanent-recruitment/') },
+    { label: 'Temporary or permanent?', href: url('/employers/'), rule: true },
   ] }),
   ...(brand.officePages && { '/contact/': [
     ...areas.map((a) => ({ label: a.label, href: url(`/offices/${a.key}/`), meta: offices.find((o) => o.city === a.label)?.phone })),
