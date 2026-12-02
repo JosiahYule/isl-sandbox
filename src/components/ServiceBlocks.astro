@@ -19,19 +19,19 @@ const { services = [] } = Astro.props;
 </ul>
 
 <style>
-  /* The two services: a coloured top edge (near-black contract, blue direct hire), two figures, a link */
-  .svcs { list-style: none; margin: clamp(3rem, 6vw, 5rem) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
-  .sb { display: grid; gap: var(--s4); height: 100%; padding: var(--s5) var(--s5) var(--s5); border-top: 4px solid var(--contract); background: var(--mist); color: var(--ink); text-decoration: none; transition: background 0.2s; }
+  /* The two services: a coloured rule across the top (near-black contract, blue direct hire), then
+     the name, two figures and a link. No card: the rule and the space do the work. */
+  .svcs { list-style: none; margin: clamp(3rem, 6vw, 5rem) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s7); }
+  .sb { display: grid; gap: var(--s4); align-content: start; height: 100%; padding-top: var(--s5); border-top: 2px solid var(--contract); color: var(--ink); text-decoration: none; }
   .sb--direct { border-top-color: var(--direct); }
-  .sb:hover { background: var(--mist-deep); }
-  .sb-name { font-weight: var(--fw-bold); font-size: var(--fs-h3); }
-  .sb-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--s4); } /* two side by side, stacked when there isn't room for "Temp to perm" */
+  .sb-name { font-weight: var(--fw-bold); font-size: clamp(1.4rem, 1.1rem + 0.8vw, 1.85rem); letter-spacing: -0.02em; line-height: 1.15; }
+  .sb-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--s4); } /* two side by side, stacked when there isn't room for "Temp to perm" */
   .sb-fig { display: grid; gap: var(--s1); }
-  .sb .figure { font-size: var(--fs-figure); } /* may wrap rather than ever spill out of the card */
+  .sb .figure { font-size: var(--fs-figure); }
   .sb--direct .figure { color: var(--direct); }
   .fd { color: var(--ink-soft); font-size: var(--fs-small); }
-  .sb-go { font-weight: var(--fw-bold); color: var(--accent); }
-  .sb-go { justify-self: start; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.25em; text-decoration-thickness: 1.5px; transition: text-decoration-color 0.2s; }
+  .sb-go { justify-self: start; margin-top: var(--s2); font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.3em; text-decoration-color: rgb(0 0 0 / 0.35); transition: text-decoration-color 0.2s, color 0.2s; }
   .sb:hover .sb-go { text-decoration-color: currentColor; }
+  .sb--direct:hover .sb-go { color: var(--direct); }
   @media (max-width: 900px) { .svcs { grid-template-columns: 1fr; } }
 </style>

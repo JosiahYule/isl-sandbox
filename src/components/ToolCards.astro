@@ -20,7 +20,8 @@ import { tools as brandTools } from '../data/site.js';
 import { lfs, GEOS, SHORT, at, monthName } from '../lib/lfs.js';
 // compact: on phones, each tool is just who it's for, its name and its link (the homepage, where
 // four tall cards made one of the longest stretches on a phone). The Learn pages keep the full cards.
-const { compact = false } = Astro.props;
+// plain: no preview panels, no audience line: a rule, the name, a line and the link (the homepage)
+const { compact = false, plain = false } = Astro.props;
 
 const dollars = (v) => perHour(v).replace('/hour', '');
 const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
@@ -62,11 +63,11 @@ const previews = {
     bar: areas.map((a) => ({ w: a.n, k: 'ink' })) },
 };
 ---
-<ul class:list={['tools', tools.length === 3 && 'tools--3', compact && 'tools--compact']} style={`--n:${tools.length}`} data-isl-live="tools">
+<ul class:list={['tools', tools.length === 3 && 'tools--3', compact && 'tools--compact', plain && 'tools--plain']} style={`--n:${tools.length}`} data-isl-live="tools">
   {tools.map((t, i) => (
     <li style={`--i:${i}`}>
       <a class="card" href={t.url}>
-        {(() => { const v = previews[t.preview]; return (
+        {!plain && (() => { const v = previews[t.preview]; return (
           <div class="vis" data-animate aria-hidden="true">
             <p class="v-label">{v.label}</p>
             <p class="v-fig">{v.figure}{v.unit && <span class="v-unit">{v.unit}</span>}</p>
@@ -75,7 +76,7 @@ const previews = {
             {v.range && <span class="v-bar v-range"><span class="r-band" style={`left:${v.range.lo};right:calc(100% - ${v.range.hi})`}></span><span class="r-mid" style={`left:${v.range.mid}`}></span></span>}
           </div>
         ); })()}
-        <p class="who">{t.who}</p>
+        {!plain && <p class="who">{t.who}</p>}
         <h3>{t.title}</h3>
         <p class="d">{t.d}</p>
         <span class="more">{t.cta}</span>
@@ -124,6 +125,15 @@ const previews = {
   :global(.motion) .tools > li:has(.is-in) { opacity: 1; transform: none; }
   :global(.motion) .v-bar { clip-path: inset(-6px 100% -6px 0); transition: clip-path 0.5s var(--ease) 0.15s; }
   :global(.motion) .is-in .v-bar { clip-path: inset(-6px 0 -6px 0); }
+
+  /* Plain: a grey rule over each tool, then its name, a line and the link */
+  .tools--plain { gap: var(--s6) var(--s5); }
+  .tools--plain .card { border-top: 1.5px solid #c8c8c8; padding-top: var(--s4); }
+  .tools--plain h3 { font-size: var(--fs-body); font-weight: var(--fw-bold); letter-spacing: -0.005em; }
+  .tools--plain .d { font-size: var(--fs-small); line-height: 1.5; }
+  .tools--plain .more { font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1.5px; }
+  .tools--plain .card:hover { border-top-color: var(--ink); }
+  :global(.motion) .tools--plain > li { opacity: 1; transform: none; }
 
   @media (max-width: 700px) { .tools { grid-template-columns: 1fr; } .vis { height: auto; } .v-bar { margin-top: var(--s5); } } /* stacked: no row to line up with */
   @media (max-width: 700px) {

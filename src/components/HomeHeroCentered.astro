@@ -1,0 +1,125 @@
+---
+// HOMEPAGE HERO, CENTRED (ISL): the photo across the full width, the promise centred over it in the
+// display face (Anton, capitals), and the job search sitting across the hero's bottom edge. The
+// newest openings follow underneath as a short table, so they read as a list, not as hero text.
+// (AS and ADS still open with HomeHero.astro.)
+//
+// <HomeHeroCentered photo={{ src, position }} lines={['Workers in hours.', 'Hires that stay.']} lead={['First sentence.', 'Second.']} latest={jobs} />
+import '@fontsource/anton/latin-400.css';
+import Photo from './Photo.astro';
+import { jobs, provinces } from '../data/jobs.js';
+import { url } from '../lib/url.js';
+const { photo, lines, lead, latest = [] } = Astro.props;
+// Postings often carry the client or a code after a dash ("Construction Manager - NB Power"): the row
+// shows the job, the posting has the rest
+const shortTitle = (t) => String(t).split(/\s+[-–—]\s*|\s*[-–—]\s+/)[0].replace(/\s*\/\s*/g, ' / ').trim();
+// The places with open jobs right now, busiest first, for the search's second box
+const places = [...new Set(jobs.map((j) => j.province).filter(Boolean))]
+  .map((code) => ({ code, label: provinces[code] || code, n: jobs.filter((j) => j.province === code).length }))
+  .sort((a, b) => b.n - a.n);
+// The count is said only when it's worth saying ("All 3 jobs" reads as an empty board)
+const sayCount = jobs.length >= 10;
+---
+<section class="hero" data-hero-under>
+  <div class="hero-bg" data-animate>
+    <Photo src={photo.src} alt="" ratio="16/9" sizes="100vw" position={photo.position} eager />
+  </div>
+  <div class="wrap hero-inner" data-stagger>
+    <h1 class="hero-title">{lines.map((l, i) => <>{i > 0 && ' '}<span class="line">{l}</span></>)}</h1>
+    <p class="hero-lead">{[lead].flat().map((t, i) => <>{i > 0 && ' '}<span>{t}</span></>)}</p>
+  </div>
+  <div class="wrap search-wrap">
+    <form class="search" action={url('/find-work/')} method="get" role="search" data-isl-live="search">
+      <label class="visually-hidden" for="hero-q">Job title or keyword</label>
+      <input id="hero-q" name="q" type="search" placeholder="Job title or keyword" autocomplete="off" />
+      <label class="visually-hidden" for="hero-where">Where</label>
+      <select id="hero-where" name="province">
+        <option value="">All of Canada</option>
+        {places.map((p) => <option value={p.code}>{p.label}</option>)}
+      </select>
+      <button type="submit">Search jobs</button>
+    </form>
+  </div>
+</section>
+
+<!-- The newest openings: title, place and pay, each in its own column so they line up row to row -->
+{latest.length > 0 && <section class="latest" data-isl-live="latest" data-isl-was="ticker" aria-labelledby="latest-title">
+  <div class="wrap">
+    <div class="latest-head">
+      <h2 id="latest-title">Latest openings</h2>
+      <a href={url('/find-work/')}>{sayCount ? `All ${jobs.length} jobs` : 'All jobs'}</a>
+    </div>
+    <ul class="latest-list">
+      {latest.map((j) => (
+        <li><a href={j.url}>
+          <strong>{shortTitle(j.title)}</strong>
+          <span class="where">{[j.city, j.province].filter(Boolean).join(', ')}</span>
+          <span class="pay">{j.pay}</span>
+        </a></li>
+      ))}
+    </ul>
+  </div>
+</section>}
+
+<style>
+  /* The hero slides up under the header (data-hero-under), which stays clear over the photo until
+     the page scrolls (Header.astro). --header-h: the header's height, 72px plus its 1px line. */
+  /* --bar: the search bar's height; half of it hangs below the photo */
+  .hero { --header-h: 73px; --bar: 72px; position: relative; isolation: isolate; color: #fff; margin-top: calc(-1 * var(--header-h)); margin-bottom: calc(var(--bar) / 2); }
+  .hero-bg { position: absolute; inset: 0; z-index: -1; background: var(--dark); overflow: hidden; }
+  .hero-bg :global(.photo), .hero-bg :global(.frame) { height: 100%; margin: 0; }
+  .hero-bg :global(.frame) { aspect-ratio: auto !important; }
+  /* An even wash: the words sit in the middle, so the whole photo is darkened, a little more at the top for the menu */
+  .hero-bg::after { content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(10 10 10 / 0.72) 0%, rgb(10 10 10 / 0.55) 35%, rgb(10 10 10 / 0.6) 100%); }
+  :global(.motion) .hero-bg :global(img) { transform: scale(1.08); transition: transform 2.6s var(--ease); }
+  :global(.motion) .hero-bg.is-in :global(img) { transform: none; }
+
+  .hero-inner { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: min(calc(78svh - var(--bar) / 2), 640px); justify-content: center; padding-block: calc(var(--s7) + var(--header-h)) calc(var(--s8) + var(--bar) / 4); }
+  .hero-title { font-family: 'Anton', var(--font); font-weight: 400; text-transform: uppercase; font-size: clamp(3rem, 1rem + 7.6vw, 8.25rem); line-height: 0.95; letter-spacing: 0.005em; color: #fff; margin: 0; }
+  .line { display: block; }
+  .line { white-space: nowrap; }
+  @media (max-width: 700px) { .hero-title { font-size: 10.6vw; } }
+  .hero-lead { margin: var(--s5) auto 0; font-size: var(--fs-lead); font-weight: var(--fw-light); line-height: 1.5; color: rgb(255 255 255 / 0.88); max-width: 34ch; text-wrap: balance; }
+  /* Each sentence on its own line where it fits */
+  @media (min-width: 701px) { .hero-lead { max-width: none; } .hero-lead span { display: block; } }
+
+  /* The search: one white bar across the hero's bottom edge, half over the photo */
+  .search-wrap { position: absolute; left: 0; right: 0; bottom: calc(var(--bar) / -2); }
+  .search { display: grid; grid-template-columns: 1.7fr 1fr auto; height: var(--bar); max-width: 52rem; margin: 0 auto; background: #fff; box-shadow: 0 14px 40px rgb(0 0 0 / 0.14); }
+  .search input, .search select { font: inherit; font-size: var(--fs-body); color: var(--ink); background: transparent; border: 0; min-width: 0; padding: 0 1.4rem; }
+  .search select { border-left: 1px solid var(--line); appearance: none; cursor: pointer; padding-right: 2.6rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23555' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 1.1rem center / 14px; }
+  .search input:focus-visible, .search select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .search button { font: inherit; font-weight: var(--fw-bold); cursor: pointer; padding: 0 2rem; border: 0; background: var(--ink); color: #fff; transition: background 0.2s; }
+  .search button:hover { background: var(--accent); }
+
+  /* Latest openings: a heading and a link over three rows, each row the same three columns */
+  .latest { padding-block: clamp(3.5rem, 7vw, 5.5rem) clamp(3rem, 6vw, 5rem); }
+  .latest-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); padding-bottom: var(--s4); border-bottom: 1.5px solid var(--ink); }
+  .latest-head h2 { font-size: var(--fs-h3); font-weight: var(--fw-bold); letter-spacing: -0.01em; margin: 0; }
+  .latest-head a { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
+  .latest-list { list-style: none; margin: 0; padding: 0; }
+  .latest-list li { border-bottom: 1px solid var(--line); }
+  .latest-list a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 15rem) minmax(9rem, 13rem); align-items: baseline; gap: var(--s5); padding-block: var(--s4); color: var(--ink); text-decoration: none; }
+  .latest-list strong { font-weight: var(--fw-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .latest-list .where, .latest-list .pay { color: var(--ink-soft); font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .latest-list .pay { text-align: right; }
+  .latest-list a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  @media (max-width: 760px) {
+    .hero { --bar: auto; margin-bottom: 0; }
+    .hero-inner { min-height: min(72svh, 600px); padding-block: calc(var(--s7) + var(--header-h)) var(--s5); }
+    /* Phones: the search sits inside the hero, under the words, its parts stacked */
+    .search-wrap { position: static; padding-bottom: var(--s7); }
+    .search { grid-template-columns: 1fr auto; height: auto; box-shadow: none; }
+    .search input { grid-column: 1 / -1; height: 56px; border-bottom: 1px solid var(--line); }
+    .search select { border-left: 0; height: 56px; }
+    .search button { padding: 0 1.3rem; }
+    .latest { padding-top: var(--s7); }
+    /* Each opening: the title, then the place and pay under it */
+    .latest-list a { grid-template-columns: 1fr auto; gap: var(--s1) var(--s4); }
+    .latest-list strong { grid-column: 1 / -1; white-space: normal; }
+    .latest-list .pay { text-align: right; }
+  }
+</style>
