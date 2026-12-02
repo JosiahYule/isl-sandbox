@@ -114,7 +114,7 @@
     /* Launcher */
     .launcher { position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(20px + var(--isl-chat-lift, 0px) + env(safe-area-inset-bottom, 0px)); transition: bottom 0.25s ease; z-index: 2147483000;
       display: flex; align-items: center; gap: 10px; border: 0; cursor: pointer; padding: 14px 18px 14px 15px;
-      background: var(--dark); color: var(--white); font-weight: 600; font-size: 14.5px; line-height: 1; border-bottom: 3px solid var(--edge); }
+      background: var(--dark); color: var(--white); font-weight: 600; font-size: 14.5px; line-height: 1; }
     .launcher:hover { background: var(--dark-hover); }
     .launcher svg { width: 20px; height: 20px; flex: none; }
     /* Phones: icon only, so the button doesn't cover the page */
@@ -125,24 +125,26 @@
     /* Window */
     .panel { position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 2147483001;
       width: min(408px, calc(100vw - 24px)); height: min(660px, calc(100vh - 40px)); display: flex; flex-direction: column;
-      background: var(--white); overflow: hidden; border: 1.5px solid var(--dark); }
+      background: var(--white); overflow: hidden; border: 1px solid var(--dark); }
     /* Only when it opens: the window is rebuilt on every message, and replaying this each time made it flash */
     .panel.opening { animation: open .28s cubic-bezier(.2,.7,.1,1); }
     @keyframes open { from { opacity: 0; transform: translateY(12px); } }
     @media (max-width: 480px) { .panel { right: 0; bottom: 0; width: 100vw; height: 100%; height: 100dvh; border: 0; } }
-    .head { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 16px; background: var(--dark); color: var(--white); border-bottom: 3px solid var(--edge); }
-    .mark { width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: var(--mark); color: var(--mark-ink); font-weight: 700; font-size: 12px; letter-spacing: .02em; }
+    /* The site's look: a white header with a hairline under it, the brand's name, no badge */
+    .head { display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 18px; background: var(--white); color: var(--ink); border-bottom: 1px solid var(--line); }
+    .mark { display: none; }
     .head .t { flex: 1; min-width: 0; }
-    .head strong { display: block; font-size: 14.5px; }
+    .head strong { display: block; font-size: 15.5px; letter-spacing: -.01em; }
     .head span { display: block; font-size: 12px; opacity: .72; }
     .icon-btn { border: 0; background: transparent; color: inherit; cursor: pointer; width: 34px; height: 34px; display: grid; place-items: center; }
-    .icon-btn:hover { background: rgba(255,255,255,.12); }
+    .icon-btn:hover { background: var(--mist); }
 
-    .log { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px 8px; display: flex; flex-direction: column; gap: 10px; background: var(--mist); scroll-behavior: smooth; }
+    .log { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px 8px; display: flex; flex-direction: column; gap: 12px; background: var(--white); scroll-behavior: smooth; }
     .msg a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .msg { max-width: 88%; padding: 10px 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .bot { align-self: flex-start; background: var(--white); border: 1px solid var(--line); }
+    /* The assistant's words sit on the page, unboxed; the visitor's are in near-black on the right */
+    .bot { align-self: flex-start; max-width: 94%; padding: 2px 0; }
     .me { align-self: flex-end; background: var(--dark); color: var(--white); }
     .new { animation: rise .32s cubic-bezier(.2,.7,.1,1); }
     @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
@@ -173,14 +175,14 @@
     .apply:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
 
     /* What the employer asked for */
-    .summary { align-self: stretch; background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--dark); padding: 10px 14px; }
+    .summary { align-self: stretch; background: var(--white); border-top: 1.5px solid var(--dark); border-bottom: 1px solid var(--line); padding: 10px 0; }
     .summary p { margin: 0 0 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
     .summary dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 13.5px; }
     .summary dt { color: var(--muted); }
     .summary dd { margin: 0; font-weight: 600; }
 
     /* A figure from ISL's data: pay on open jobs, or what an employee really costs */
-    .insight { align-self: stretch; background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--blue); padding: 12px 14px 13px; display: grid; gap: 2px; }
+    .insight { align-self: stretch; background: var(--white); border-top: 1.5px solid var(--dark); border-bottom: 1px solid var(--line); padding: 12px 0 13px; display: grid; gap: 2px; }
     .insight .k { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
     .insight .fig { margin: 2px 0 0; font-size: 30px; font-weight: 300; letter-spacing: -.035em; line-height: 1.1; font-variant-numeric: tabular-nums; }
     .insight .sub { margin: 0; font-size: 13px; color: var(--muted); }
@@ -191,7 +193,7 @@
     .insight a { justify-self: start; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--blue); }
 
     /* The right person to talk to */
-    .contact { align-self: stretch; background: var(--white); border: 1.5px solid var(--dark); padding: 14px; display: grid; gap: 12px; }
+    .contact { align-self: stretch; background: var(--white); border: 1px solid var(--line); border-top: 2px solid var(--dark); padding: 14px; display: grid; gap: 12px; }
     .who { display: flex; gap: 12px; align-items: center; }
     .face { width: 56px; height: 56px; flex: none; background: var(--mist); overflow: hidden; display: grid; place-items: center; font-weight: 700; color: var(--muted); }
     .face.place svg { width: 26px; height: 26px; color: var(--blue); }
@@ -219,7 +221,7 @@
     .office a svg { width: 14px; height: 14px; }
 
     /* Job alert sign-up */
-    .alertform { align-self: stretch; background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--blue); padding: 12px 14px 14px; display: grid; gap: 10px; }
+    .alertform { align-self: stretch; background: var(--white); border: 1px solid var(--line); border-top: 2px solid var(--dark); padding: 12px 14px 14px; display: grid; gap: 10px; }
     .alertform .k { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
     .alertform p { margin: 0; font-size: 13.5px; }
     .alertform input[type=email] { width: 100%; border: 1.5px solid var(--line); padding: 10px 12px; font: inherit; font-size: 16px; color: var(--ink); }
@@ -257,12 +259,12 @@
     form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--white); }
     textarea { flex: 1; min-width: 0; resize: none; border: 1.5px solid var(--line); padding: 10px 12px; font-family: inherit; font-size: 16px; line-height: 1.4; color: var(--ink); max-height: 120px; } /* 16px: iPhones zoom the page into smaller boxes */
     textarea:focus { outline: none; border-color: var(--dark); }
-    .send { border: 0; background: var(--blue); color: var(--white); width: 44px; display: grid; place-items: center; cursor: pointer; }
-    .send:hover { background: var(--blue-deep); }
+    .send { border: 0; background: var(--dark); color: var(--white); width: 44px; display: grid; place-items: center; cursor: pointer; }
+    .send:hover { background: var(--blue); }
     .send:disabled { opacity: .45; cursor: default; }
     .send svg { width: 18px; height: 18px; }
     .fine { margin: 0; padding: 7px 14px; font-size: 11.5px; color: var(--muted); background: var(--white); border-top: 1px solid var(--line); }
-    .fine.demo { color: var(--ink); background: var(--blue-tint); }
+    .fine.demo { color: var(--muted); }
 
     /* Phones (after the base styles, so it wins): buttons big enough to tap without hitting the one next to them */
     @media (pointer: coarse) { .choices button, .choices a { min-height: 44px; padding: 10px 13px; font-size: 13.5px; } .icon-btn { width: 44px; height: 44px; } }
