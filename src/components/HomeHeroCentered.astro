@@ -69,7 +69,7 @@ const sayCount = jobs.length >= 10;
      the page scrolls (Header.astro). --header-h: the header's height, 72px plus its 1px line. */
   /* --bar: the search bar's height; half of it hangs below the photo */
   /* --col: the column the words and the search share, so they start at the same left edge */
-  .hero { --header-h: 73px; --bar: 72px; --col: 56rem; position: relative; isolation: isolate; color: #fff; margin-top: calc(-1 * var(--header-h)); margin-bottom: calc(var(--bar) / 2); }
+  .hero { --header-h: 73px; --bar: 72px; --col: 56rem; display: flex; flex-direction: column; position: relative; isolation: isolate; color: #fff; margin-top: calc(-1 * var(--header-h)); margin-bottom: calc(var(--bar) / 2); }
   .hero-bg { position: absolute; inset: 0; z-index: -1; background: var(--dark); overflow: hidden; }
   .hero-bg :global(.photo), .hero-bg :global(.frame) { height: 100%; margin: 0; }
   .hero-bg :global(.frame) { aspect-ratio: auto !important; }
@@ -79,7 +79,8 @@ const sayCount = jobs.length >= 10;
   :global(.motion) .hero-bg :global(img) { transform: scale(1.08); transition: transform 2.6s var(--ease); }
   :global(.motion) .hero-bg.is-in :global(img) { transform: none; }
 
-  .hero-inner { display: flex; flex-direction: column; align-items: center; min-height: min(calc(78svh - var(--bar) / 2), 640px); justify-content: center; padding-block: calc(var(--s7) + var(--header-h)) calc(var(--s8) + var(--bar) / 4); }
+  /* The photo fills the first screen: its bottom edge (and the search across it) sits just above the fold */
+  .hero-inner { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: max(560px, calc(100svh - var(--bar) / 2)); justify-content: center; padding-block: calc(var(--s7) + var(--header-h)) calc(var(--s8) + var(--bar) / 4); }
   .hero-copy { width: min(100%, var(--col)); }
   .hero-title { font-family: 'Anton', var(--font); font-weight: 400; text-transform: uppercase; font-size: clamp(3rem, 1rem + 7.6vw, 8.25rem); line-height: 0.95; letter-spacing: 0.005em; color: #fff; margin: 0; }
   .line { display: block; }
@@ -114,7 +115,8 @@ const sayCount = jobs.length >= 10;
 
   @media (max-width: 760px) {
     .hero { --bar: auto; margin-bottom: 0; }
-    .hero-inner { min-height: min(72svh, 600px); padding-block: calc(var(--s7) + var(--header-h)) var(--s5); }
+    .hero { min-height: max(540px, 100svh); }
+    .hero-inner { min-height: 0; justify-content: flex-end; padding-block: calc(var(--s7) + var(--header-h)) var(--s5); }
     /* Phones: the search sits inside the hero, under the words, its parts stacked */
     .search-wrap { position: static; padding-bottom: var(--s7); }
     .search { grid-template-columns: 1fr auto; height: auto; }
