@@ -60,7 +60,7 @@ export const hire = {
 export const cta = {
   title: 'We’d love to hear from you.', // the live sites' closing line
   text: 'Looking for your next opportunity or need staff support?',
-  faces: false,
+  faces: true, // Ellen, Sarah and Lori (CtaBand.astro)
   candidateLink: true,
 };
 

@@ -20,12 +20,12 @@ const cols = [
   { title: 'Employers', links: [
     link(services.contract.name, services.contract.href),
     link(services.direct.name, services.direct.href),
-    brand.key !== 'isl' && link('Employer questions', '/employers/'),
+    brand.key !== 'isl' && link('Temporary or permanent?', '/employers/'),
     link('Request talent', '/hire/'),
   ] },
   { title: 'Job seekers', links: [
     link(navTo('/find-work/')?.label, '/find-work/'),
-    brand.key !== 'isl' && link('Job seeker questions', '/job-seekers/'),
+    brand.key !== 'isl' && link('Job seekers', '/job-seekers/'),
     tool('resume-check') && { label: tool('resume-check').title, href: tool('resume-check').url },
     tool('jobs-report') && { label: tool('jobs-report').title, href: tool('jobs-report').url },
   ] },

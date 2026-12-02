@@ -11,7 +11,8 @@ import RolesByLevel from '../../components/RolesByLevel.astro';
 import OfficesSection from '../../components/OfficesSection.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import ToolCards from '../../components/ToolCards.astro';
-import { brand, offices, social, images, field, services, terms, copy } from '../../data/site.js';
+import Facts from '../../components/Facts.astro';
+import { brand, offices, social, images, field, services, terms, copy, reviews } from '../../data/site.js';
 import { jobs } from '../../data/jobs.js';
 
 const c = copy.home;
@@ -26,13 +27,20 @@ const orgSchema = {
   department: offices.map((o) => ({ '@type': 'EmploymentAgency', name: `${brand.name} ${o.city}`, telephone: '+1-' + o.phone, address: o.address })),
 };
 // A moving strip needs enough postings to fill it; with only a few, the search alone is cleaner
+const hasReviews = (reviews?.items?.length ?? 0) >= 3;
+const proof = [
+  [String(offices.length), 'offices in Atlantic Canada'],
+  ['6 months', 'guarantee on every permanent hire', 'direct'],
+  [terms.tempToPerm, 'contracts become permanent'],
+  ['No fees', 'unless you hire one of our candidates'],
+];
 const latest = jobs.length >= 3 ? jobs.slice(0, 3) : [];
 
 // The two services, permanent first (as on the live sites), with figures from their FAQ pages
 const svcs = [
-  { key: 'direct', name: services.direct.name, href: services.direct.href, go: 'Permanent recruitment FAQ',
+  { key: 'direct', name: services.direct.name, href: services.direct.href, go: 'How permanent works',
     figs: [['6 months', 'guarantee on every permanent hire'], ['No fees', 'unless you hire one of our candidates']] },
-  { key: 'contract', name: services.contract.name, href: services.contract.href, go: 'Temporary recruitment FAQ',
+  { key: 'contract', name: services.contract.name, href: services.contract.href, go: 'How temporary works',
     figs: [['One rate', 'salary, EI, CPP, payroll and fees'], [terms.tempToPerm, 'contracts become permanent']] },
 ];
 ---
@@ -60,10 +68,14 @@ const svcs = [
     </div>
   </section>
 
-  <!-- 4. LOCALLY OWNED & OPERATED, with the offices -->
-  <OfficesSection lines={[c.localTitle]} lead={c.localText} />
+  <!-- 4. WHERE WE'RE BASED AND HOW FAR WE HIRE, with the offices -->
+  <OfficesSection lines={c.localLines ?? [c.localTitle]} lead={c.localLead ?? c.localText} />
 
-  <!-- 5. FREE TOOLS: the same tools as ISL's Recruitment intelligence -->
+  <!-- 5. GOOGLE REVIEWS on the navy band, once this brand has some (src/brands/: reviews). Until then the
+       same band carries the firm's figures, so the page still has its one dark break before the end -->
+  {hasReviews ? <Reviews dark /> : <Facts dark title={`Specialists since ${brand.since}.`} facts={proof} />}
+
+  <!-- 6. FREE TOOLS: the same tools as ISL's Recruitment intelligence -->
   <section class="section section--rule">
     <div class="wrap">
       <div class="section-head">
@@ -73,13 +85,11 @@ const svcs = [
     </div>
   </section>
 
-  <!-- 6. GOOGLE REVIEWS, once this brand has some (src/brands/: reviews); shows nothing until then -->
-  <Reviews dark />
 
   <CtaBand />
 </Base>
 
 <style>
-  /* Four reasons: one row on wide screens, two by two on tablets */
-  .why { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  /* Three reasons: one row on wide screens */
+  .why { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 </style>

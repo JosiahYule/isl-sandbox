@@ -1,19 +1,34 @@
 ---
 // JOB SEEKERS  →  /job-seekers/   (AS and ADS; the live sites' address)
-// The live Job Seekers page (src/brands/copy/): what we do for candidates, the roles we place,
-// meeting with us, and the questions candidates ask.
+// Lighter (Dec 2026): the newest openings first, what registering gets you, what happens after,
+// the resume check, and the four questions candidates ask most. Words: the live Job Seekers page
+// (src/brands/copy/), shortened.
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import PageHero from '../../components/PageHero.astro';
 import Steps from '../../components/Steps.astro';
+import JobRow from '../../components/JobRow.astro';
 import Faq from '../../components/Faq.astro';
-import { field, links, copy } from '../../data/site.js';
+import CtaBand from '../../components/CtaBand.astro';
+import { field, links, terms, copy } from '../../data/site.js';
 import { introPhoto } from '../../data/photos.js';
 import { pagePhotos } from '../../brands/specialist.js';
 import { jobs } from '../../data/jobs.js';
+import { tools } from '../../data/tools.js';
+import { url } from '../../lib/url.js';
 
 const c = copy.seekers;
-const first = (d) => String(d).split(/(?<=[.!?])\s+/)[0]; // the first sentence, so each row stays short
+const first = (d) => String(d).split(/(?<=[.!?])\s+/)[0]; // the first sentence, so each step stays short
+const latest = jobs.slice(0, 4);
+// From the live page's intro and FAQ answers
+const perks = [
+  ['Free', 'Employers pay our fees. You never do.'],
+  ['Confidential', 'Your resume goes to no employer without your approval.'],
+  ['Roles you may not see advertised', `Access to ${field.short} positions that aren’t always posted.`],
+  ['Temporary work too', `Experience between permanent roles. ${terms.tempToPerm} contracts become permanent.`],
+];
+const resumeCheck = tools.find((t) => t.key === 'resume-check');
+const faq = c.faq.filter(([q]) => /cost me anything|confidentiality|how long will it take|benefits of temporary/i.test(q));
 ---
 <Base assistantMode="seeker" title="Job seekers" description={`${c.title} ${c.intro[0]}`}>
   <PageHero title={c.title} lead={`Temporary and permanent ${field.short} roles across Canada.`} photo={introPhoto(pagePhotos.seekers)}>
@@ -21,37 +36,57 @@ const first = (d) => String(d).split(/(?<=[.!?])\s+/)[0]; // the first sentence,
     <a class="textlink" href={links.resume}>Send your resume</a>
   </PageHero>
 
-  <section class="section section--tint">
+  {latest.length > 0 && <section class="section">
     <div class="wrap">
-      <div class="section-head"><h2>{c.meetTitle}</h2></div>
-      <Steps steps={c.meet.map(([t, d]) => [t, first(d)])} tone="direct" />
+      <div class="section-head section-head--split open-head">
+        <h2>Open now</h2>
+        <a class="all" href={url('/find-work/')}>All jobs</a>
+      </div>
+      <div class="list">{latest.map((job) => <JobRow job={job} />)}</div>
+    </div>
+  </section>}
+
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head"><h2>Register once. We’ll call when a role fits.</h2></div>
+      <ul class="items perks" data-stagger>
+        {perks.map(([t, d]) => <li class="item item--direct"><h3>{t}</h3><p>{d}</p></li>)}
+      </ul>
     </div>
   </section>
 
   <section class="section section--rule">
     <div class="wrap">
-      <div class="section-head"><h2>Frequently asked questions</h2></div>
-      <Faq items={c.faq} />
+      <div class="section-head"><h2>After you register</h2></div>
+      <Steps steps={c.meetShort ?? c.meet.map(([t, d]) => [t, first(d)])} tone="direct" />
     </div>
   </section>
 
-  <section class="section section--tint">
-    <div class="wrap find">
+  {resumeCheck && <section class="section section--rule">
+    <div class="wrap check">
       <div>
-        <h2>{c.findTitle}</h2>
-        <p class="lead">{c.findText}</p>
+        <h2>Check your resume first.</h2>
+        <p class="lead">{resumeCheck.d}</p>
       </div>
-      <Button href="/find-work/" size="lg">See job opportunities</Button>
+      <Button href="/learn/tools/resume-check/" variant="outline" size="lg">{resumeCheck.cta}</Button>
+    </div>
+  </section>}
+
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head"><h2>Questions candidates ask</h2></div>
+      <Faq items={faq} />
     </div>
   </section>
+
+  <CtaBand title="Ready for your next role?" text="Every open role, temporary and permanent." href="/find-work/" label="See open jobs" />
 </Base>
 
 <style>
-  .intro .lead { max-width: 60ch; }
-  .meet-intro { max-width: 64ch; margin-bottom: var(--s6); }
-  .meet-intro p { margin: 0; }
-  .meet-intro p + p { margin-top: var(--s3); color: var(--ink-soft); }
-  .meet-note { max-width: 64ch; margin: var(--s6) 0 0; color: var(--ink-soft); }
-  .find { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s5); }
-  .find .lead { margin-top: var(--s3); }
+  .open-head { align-items: baseline; }
+  .all { font-weight: var(--fw-bold); text-underline-offset: 0.25em; }
+  .list { border-top: 1.5px solid var(--ink); }
+  .perks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .check { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s5); }
+  .check .lead { margin-top: var(--s3); max-width: 48ch; }
 </style>

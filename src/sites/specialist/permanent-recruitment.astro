@@ -1,15 +1,20 @@
 ---
-// PERMANENT RECRUITMENT FAQ  →  /permanent-recruitment/   (AS and ADS; the live sites' address)
-// The live FAQ (src/brands/copy/), with its three key terms as figures above it.
-// The process itself is on the Employers page.
+// PERMANENT RECRUITMENT  →  /permanent-recruitment/   (AS and ADS; the live sites' address)
+// Rebuilt as a service page like ISL's Direct hire (Dec 2026): why a search beats an ad (the live
+// FAQ's "Time. Reach. Longevity."), how a search runs, what's checked, the roles, who to call, then
+// the questions employers ask most. Words: the live FAQ and Employers pages (src/brands/copy/), shortened.
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import PageHero from '../../components/PageHero.astro';
 import Facts from '../../components/Facts.astro';
+import Steps from '../../components/Steps.astro';
+import RateCard from '../../components/RateCard.astro';
+import RolesByLevel from '../../components/RolesByLevel.astro';
+import ProvinceContacts from '../../components/ProvinceContacts.astro';
+import Photo from '../../components/Photo.astro';
 import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { field, copy } from '../../data/site.js';
-import { url } from '../../lib/url.js';
 import { introPhoto } from '../../data/photos.js';
 import { pagePhotos } from '../../brands/specialist.js';
 
@@ -19,18 +24,80 @@ const facts = [
   ['No fees', 'unless you hire one of our candidates', 'direct'],
   ['One fee', 'based on first-year compensation'],
 ];
+// The live FAQ's answer to "How could your search results differ from my own?"
+const why = [
+  ['Time', 'We find, interview and test the candidates. You meet a short-list.'],
+  ['Reach', 'Many of the best people aren’t reading job ads. We already know them.'],
+  ['Longevity', 'We know what each candidate wants long term, so we suggest people who’ll be happy in the role.'],
+];
+// The live Employers page's process, one line a step
+const steps = [
+  ['Brief', 'We learn the role, the person it needs and your organization.'],
+  ['Search', 'We start with candidates we’ve already met, then search further.'],
+  ['Short-list', 'A briefing on each candidate, then interviews with the ones you choose.'],
+  ['Offer', 'We help with the terms and the offer, and tell the other candidates.'],
+  ['Guarantee', 'If they leave within six months, we find a replacement at no cost.'],
+];
+const faq = c.faq.filter(([q]) => /how long does it take|upfront fees|how much does/i.test(q));
+const photo = introPhoto({ key: 'cand-office-notebook', position: 'center 40%' });
 ---
-<Base assistantMode="employer" title={c.title} description={`Permanent ${field.short} recruitment across Canada: how long it takes, what it costs, and the six-month guarantee.`}>
-  <PageHero title={c.title} lead={`Permanent ${field.short} recruitment across Canada.`} photo={introPhoto(pagePhotos.permanent)}>
+<Base assistantMode="employer" title="Permanent recruitment" description={`Permanent ${field.short} recruitment across Canada, with a six-month guarantee and no fee unless you hire.`}>
+  <PageHero title="Permanent hires, guaranteed for six months." lead={c.heroLead} photo={introPhoto(pagePhotos.permanent)}>
     <Button href="/hire/?service=direct" size="lg">Start a search</Button>
-    <a class="textlink" href={url('/employers/')}>How our process works</a>
   </PageHero>
 
   <Facts facts={facts} />
 
   <section class="section">
-    <div class="wrap"><h2 class="visually-hidden">Questions</h2><Faq items={c.faq} /></div>
+    <div class="wrap">
+      <div class="section-head"><h2>Time. Reach. Longevity.</h2></div>
+      <ul class="items" data-stagger>
+        {why.map(([t, d]) => <li class="item item--direct"><h3>{t}</h3><p>{d}</p></li>)}
+      </ul>
+    </div>
   </section>
 
-  <CtaBand href="/hire/?service=direct" label="Start a search" />
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head"><h2>How a search runs</h2></div>
+      <Steps steps={steps} tone="direct" dashedLast />
+    </div>
+  </section>
+
+  <section class="section section--rule">
+    <div class="wrap check-grid">
+      <div class="check-copy">
+        <div class="section-head">
+          <h2>Checked before you hire.</h2>
+          <p class="lead">You only meet people we’ve already interviewed and tested.</p>
+        </div>
+        <Photo src={photo.src} alt={photo.alt} ratio="3/2" sizes="(max-width: 900px) 100vw, 40vw" position={photo.position} />
+      </div>
+      <RateCard head="Every candidate" items={c.checks} />
+    </div>
+  </section>
+
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head"><h2>Roles we fill permanently</h2></div>
+      <RolesByLevel levels={field.levels.map((l) => ({ ...l, roles: l.roles.slice(0, 6) }))} />
+    </div>
+  </section>
+
+  <ProvinceContacts />
+
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head"><h2>Questions employers ask</h2></div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <CtaBand title="Hiring for the long term?" text="Tell us about the role." href="/hire/?service=direct" label="Start a search" />
 </Base>
+
+<style>
+  .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .check-copy .section-head { margin-bottom: var(--s6); }
+  @media (max-width: 900px) { .check-grid { grid-template-columns: 1fr; } }
+</style>

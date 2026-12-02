@@ -1,35 +1,106 @@
 ---
-// TEMPORARY RECRUITMENT FAQ  →  /temporary-recruitment/   (AS and ADS; the live sites' address)
-// The live FAQ (src/brands/copy/), with its key terms as figures above it.
+// TEMPORARY RECRUITMENT  →  /temporary-recruitment/   (AS and ADS; the live sites' address)
+// Rebuilt as a service page like ISL's Contract staffing (Dec 2026): when employers call, what the
+// one rate covers, how it works, the roles, who to call, then the questions employers ask most.
+// Words: the live FAQ (src/brands/copy/), shortened.
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import PageHero from '../../components/PageHero.astro';
 import Facts from '../../components/Facts.astro';
+import Steps from '../../components/Steps.astro';
+import RateCard from '../../components/RateCard.astro';
+import RolesByLevel from '../../components/RolesByLevel.astro';
+import ProvinceContacts from '../../components/ProvinceContacts.astro';
+import Photo from '../../components/Photo.astro';
 import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { field, terms, copy } from '../../data/site.js';
-import { url } from '../../lib/url.js';
 import { introPhoto } from '../../data/photos.js';
 import { pagePhotos } from '../../brands/specialist.js';
 
 const c = copy.temporary;
 const facts = [
-  ['One rate', 'salary, EI, CPP, payroll and fees, all in'],
-  ['No penalty', 'to end a contract early, or extend it'],
-  [terms.tempToPerm, 'contracts become permanent', 'direct'],
+  ['One rate', 'pay, EI, CPP, payroll and our fee'],
+  [terms.tempToPerm, 'contracts become permanent'],
+  ['No fees', 'upfront'],
 ];
+// What the hourly rate covers (the live FAQ: "How much does the service cost?")
+const covered = [
+  ['Their pay', 'For every hour they work.'],
+  ['Employer EI and CPP', 'Calculated and remitted for you.'],
+  ['Payroll', 'Run on our payroll, start to finish.'],
+  ['Screening', 'Skills tests, an interview and reference checks before they start.'],
+  ['Our fee', 'Built into the rate. Nothing upfront.'],
+];
+// The live FAQ's answers, as steps
+const steps = [
+  ['Tell us the role', 'The work, the dates and the skills it needs.'],
+  ['We match a contractor', 'Already tested, interviewed and reference checked.'],
+  ['They start', 'Working for you, on our payroll. We check in along the way.'],
+  ['Extend, end or hire', 'Change the length any time, or hire them permanently.'],
+];
+// The questions the page doesn't already answer
+const faq = c.faq.filter(([q]) => /how long does it take|length of a contract|ever become permanent|does not work out/i.test(q));
+const photo = introPhoto({ key: 'cand-office-laptop', position: 'center 40%' });
 ---
-<Base assistantMode="employer" title={c.title} description={`Temporary ${field.short} staffing across Canada: how fast, how long, what it costs, and moving a contractor to permanent.`}>
-  <PageHero title={c.title} lead={`Temporary ${field.short} staffing across Canada.`} photo={introPhoto(pagePhotos.temporary)}>
+<Base assistantMode="employer" title="Temporary recruitment" description={`Pre-screened temporary ${field.people} for leave cover, busy periods and projects, on one hourly rate.`}>
+  <PageHero title={c.heroTitle} lead="Pre-screened and on our payroll, for a week or a year." photo={introPhoto(pagePhotos.temporary)}>
     <Button href="/hire/?service=contract" size="lg">Request a contractor</Button>
-    <a class="textlink" href={url('/employers/')}>How our process works</a>
   </PageHero>
 
   <Facts facts={facts} />
 
   <section class="section">
-    <div class="wrap"><h2 class="visually-hidden">Questions</h2><Faq items={c.faq} /></div>
+    <div class="wrap">
+      <div class="section-head"><h2>When employers call us</h2></div>
+      <ul class="items uses" data-stagger>
+        {c.uses.map(([t, d]) => <li class="item item--contract"><h3>{t}</h3><p>{d}</p></li>)}
+      </ul>
+    </div>
   </section>
 
-  <CtaBand href="/hire/?service=contract" label="Request a contractor" />
+  <section class="section section--rule">
+    <div class="wrap rate-grid">
+      <div class="rate-copy">
+        <div class="section-head">
+          <h2>One rate. Everything inside it.</h2>
+          <p class="lead">Hire directly and each of these is yours to arrange. With us, it’s one hourly rate.</p>
+        </div>
+        <Photo src={photo.src} alt={photo.alt} ratio="3/2" sizes="(max-width: 900px) 100vw, 40vw" position={photo.position} />
+      </div>
+      <RateCard head="One hourly rate" sub="per contractor" items={covered} />
+    </div>
+  </section>
+
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head"><h2>How it works</h2></div>
+      <Steps steps={steps} />
+    </div>
+  </section>
+
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head"><h2>Roles we fill on contract</h2></div>
+      <RolesByLevel levels={field.levels.map((l) => ({ ...l, roles: l.roles.slice(0, 6) }))} />
+    </div>
+  </section>
+
+  <ProvinceContacts />
+
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head"><h2>Questions employers ask</h2></div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <CtaBand title="Need cover soon?" text="Tell us the role and the dates." href="/hire/?service=contract" label="Request a contractor" />
 </Base>
+
+<style>
+  .uses { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .rate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .rate-copy .section-head { margin-bottom: var(--s6); }
+  @media (max-width: 900px) { .rate-grid { grid-template-columns: 1fr; } }
+</style>

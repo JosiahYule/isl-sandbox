@@ -6,6 +6,7 @@ import PageHero from '../../components/PageHero.astro';
 import IndustryMatrix from '../../components/IndustryMatrix.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Photo from '../../components/Photo.astro';
+import RateCard from '../../components/RateCard.astro';
 import Reviews from '../../components/Reviews.astro';
 import AtlanticMap from '../../components/AtlanticMap.astro';
 import { stock } from '../../data/photos.js';
@@ -72,18 +73,7 @@ const covered = [
           <Photo src={stock.construction.src} alt={stock.construction.alt} ratio="3/2" sizes="(max-width: 900px) 100vw, 40vw" />
         </div>
       </div>
-      <div class="stack" data-animate>
-        <p class="stack-head"><span>One hourly rate</span><span class="stack-sub">per worker</span></p>
-        <ul>
-          {covered.map(([t, d], i) => (
-            <li style={`--i:${i}`}>
-              <svg class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" pathLength="1" /></svg>
-              <span class="c-t">{t}</span>
-              <span class="c-d">{d}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <RateCard head="One hourly rate" sub="per worker" items={covered} />
     </div>
   </section>
 
@@ -130,34 +120,6 @@ const covered = [
   @media (max-width: 900px) { .cov-grid { grid-template-columns: 1fr; } }
   .rate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
   .rate-copy .section-head { margin-bottom: var(--s6); }
-
-  /* The rate card */
-  .stack { background: var(--paper); border: 1.5px solid var(--ink); }
-  .stack-head {
-    display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4);
-    margin: 0; padding: var(--s4) var(--s5); background: var(--ink); color: #fff;
-    font-weight: var(--fw-bold); font-size: var(--fs-h3);
-  }
-  .stack-sub { font-weight: var(--fw-text); font-size: var(--fs-small); color: rgb(255 255 255 / 0.7); }
-  .stack ul { list-style: none; margin: 0; padding: 0 var(--s5); }
-  .stack li { display: grid; grid-template-columns: 20px 1fr; column-gap: var(--s3); padding-block: var(--s4); }
-  .stack li + li { border-top: 1px solid var(--line); }
-  .check { width: 20px; height: 20px; grid-row: span 2; margin-top: 2px; }
-  .check path { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: square; }
-  .c-t { font-weight: var(--fw-bold); }
-  .c-d { grid-column: 2; color: var(--ink-soft); font-size: var(--fs-small); }
-
-  /* Motion: the costs start spread apart as separate pieces, then close into the card */
-  :global(.motion) .stack { border-color: transparent; background: transparent; transition: border-color 0.5s, background 0.5s; transition-delay: 0.9s; }
-  :global(.motion) .stack-head { transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease) 0.9s; }
-  :global(.motion) .stack-head > span { opacity: 0; transition: opacity 0.4s 1.3s; }
-  :global(.motion) .stack li { transform: translateY(calc(var(--i) * 14px)); opacity: 0; transition: transform 0.9s var(--ease), opacity 0.5s; transition-delay: calc(var(--i) * 90ms); }
-  :global(.motion) .check path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.4s var(--ease); transition-delay: calc(1.2s + var(--i) * 120ms); }
-  :global(.motion) .stack.is-in { border-color: var(--ink); background: var(--paper); }
-  :global(.motion) .stack.is-in .stack-head { transform: none; }
-  :global(.motion) .stack.is-in .stack-head > span { opacity: 1; }
-  :global(.motion) .stack.is-in li { transform: none; opacity: 1; }
-  :global(.motion) .stack.is-in .check path { stroke-dashoffset: 0; }
 
   @media (max-width: 900px) {
     .rate-grid { grid-template-columns: 1fr; }

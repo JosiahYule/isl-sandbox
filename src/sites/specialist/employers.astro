@@ -1,42 +1,71 @@
 ---
 // EMPLOYERS  →  /employers/   (AS and ADS; the live sites' address)
-// The live Employers page (src/brands/copy/), made lighter (Dec 2026): a photo intro, the two
-// services, where candidates come from beside a photo, and the process with one sentence a step.
+// Temporary or permanent? (Dec 2026): the two ways to hire side by side, each linking to its own
+// page, then where candidates come from. The process now lives on the two service pages.
+// Every line in the comparison comes from the live FAQ pages (src/brands/copy/).
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import PageHero from '../../components/PageHero.astro';
-import ServiceBlocks from '../../components/ServiceBlocks.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Photo from '../../components/Photo.astro';
 import { introPhoto } from '../../data/photos.js';
 import { pagePhotos } from '../../brands/specialist.js';
 import { field, services, terms, copy } from '../../data/site.js';
+import { url } from '../../lib/url.js';
 
 const c = copy.employers;
-// The photo beside "Our approach"
-const pagePhotoSrc = introPhoto({ key: 'cand-office-notebook', position: 'center 40%' });
-const first = (d) => String(d).split(/(?<=[.!?])\s+/)[0]; // the first sentence, so each row stays short
-const svcs = [
-  { key: 'direct', name: services.direct.name, href: services.direct.href, go: 'Permanent recruitment FAQ',
-    figs: [['6 months', 'guarantee on every permanent hire'], ['No fees', 'unless you hire one of our candidates']] },
-  { key: 'contract', name: services.contract.name, href: services.contract.href, go: 'Temporary recruitment FAQ',
-    figs: [['One rate', 'salary, EI, CPP, payroll and fees'], [terms.tempToPerm, 'contracts become permanent']] },
+const photo = introPhoto({ key: 'cand-office-notebook', position: 'center 40%' });
+const cols = [
+  { key: 'contract', name: 'Temporary', line: 'A contractor for as long as you need one.', href: services.contract.href, go: 'How temporary works', ask: '/hire/?service=contract' },
+  { key: 'direct', name: 'Permanent', line: 'A direct hire, searched for and guaranteed.', href: services.direct.href, go: 'How permanent works', ask: '/hire/?service=direct' },
+];
+const rows = [
+  ['Best for', `Leave cover, busy periods, projects, sudden vacancies, and trying someone first (${terms.tempToPerm} contracts become permanent).`, 'A role you’re filling for the long term.'],
+  ['Who employs them', 'We do. They work for you, on our payroll.', 'You do, from their first day.'],
+  ['How fast', 'Contractors are pre-screened, so they can start at short notice.', 'We start with candidates we’ve already met, then search further.'],
+  ['What you pay', 'One hourly rate: their pay, EI, CPP, payroll and our fee.', 'One fee, based on first-year pay, only if you hire.'],
+  ['If it doesn’t work out', 'We find a replacement, or you end the contract.', 'A replacement at no cost within six months.'],
 ];
 ---
-<Base assistantMode="employer" title="Employers" description={`${c.title} Permanent and temporary ${field.short} recruitment across Canada.`}>
-  <PageHero title={c.title} lead={`Permanent and temporary ${field.short} recruitment across Canada.`} photo={introPhoto(pagePhotos.employers)}>
+<Base assistantMode="employer" title="Temporary or permanent?" description={`Temporary or permanent ${field.short} recruitment across Canada: how the two compare.`}>
+  <PageHero title="Temporary or permanent?" lead={`Two ways to hire ${field.people}, side by side.`} photo={introPhoto(pagePhotos.employers)}>
     <Button href="/hire/" size="lg">Request talent</Button>
   </PageHero>
 
   <section class="section">
-    <div class="wrap"><ServiceBlocks services={svcs} /></div>
+    <div class="wrap">
+      <table class="compare">
+        <caption class="visually-hidden">Temporary and permanent recruitment compared</caption>
+        <thead>
+          <tr>
+            <td></td>
+            {cols.map((col) => <th scope="col" class={`col col--${col.key}`}><span class="col-name">{col.name}</span><span class="col-line">{col.line}</span></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, temp, perm]) => (
+            <tr>
+              <th scope="row">{label}</th>
+              <td>{temp}</td>
+              <td>{perm}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td></td>
+            {cols.map((col) => <td><a class="go" href={url(col.href)}>{col.go}</a></td>)}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
   </section>
 
-  <section class="section section--tint">
+  <section class="section section--rule">
     <div class="wrap approach">
       <div>
-        <div class="section-head"><h2>{c.approachTitle}</h2></div>
-        <Photo src={pagePhotoSrc.src} alt={pagePhotoSrc.alt} ratio="4/3" sizes="(max-width: 900px) 100vw, 45vw" position="center 40%" />
+        <div class="section-head"><h2>We meet candidates before you need them.</h2></div>
+        <Photo src={photo.src} alt={photo.alt} ratio="4/3" sizes="(max-width: 900px) 100vw, 45vw" position="center 40%" />
       </div>
       <ul class="sources" data-stagger>
         {c.sources.map((s) => <li>{s}</li>)}
@@ -44,43 +73,41 @@ const svcs = [
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>{c.processTitle}</h2>
-      </div>
-      <ol class="process" data-stagger>
-        {c.steps.map(([t, d], i) => (
-          <li>
-            <span class="num figure" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{t}</h3>
-            <p>{first(d)}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
   <CtaBand />
 </Base>
 
 <style>
+  /* The comparison: a label column, then one column per service under its coloured rule */
+  .compare { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .compare th, .compare td { text-align: left; vertical-align: top; padding: var(--s4) var(--s5) var(--s4) 0; }
+  .compare thead td:first-child, .compare tbody th, .compare tfoot td:first-child { width: 22%; }
+  .col { padding-top: var(--s4); border-top: 3px solid var(--ink); }
+  .col--contract { border-top-color: var(--contract); }
+  .col--direct { border-top-color: var(--direct); }
+  .col-name { display: block; font-size: var(--fs-h2); font-weight: var(--fw-bold); letter-spacing: -0.02em; line-height: 1.1; }
+  .col-line { display: block; margin-top: var(--s2); font-weight: var(--fw-text); color: var(--ink-soft); }
+  .compare tbody tr { border-top: 1px solid var(--line); }
+  .compare tbody tr:first-child { border-top: 1.5px solid var(--ink); }
+  .compare tbody th { font-weight: var(--fw-bold); font-size: var(--fs-small); color: var(--ink-soft); }
+  .compare tbody td { color: var(--ink); }
+  .compare tfoot td { padding-top: var(--s5); border-top: 1px solid var(--line); }
+  .go { font-weight: var(--fw-bold); text-underline-offset: 0.25em; }
+
   .approach { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) clamp(2rem, 6vw, 6rem); align-items: start; }
   .approach .section-head { margin-bottom: var(--s5); }
+  .approach h2 { max-width: 16ch; }
   .sources { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
   .sources li { padding: var(--s4) 0 var(--s4) var(--s5); border-bottom: 1px solid var(--line); position: relative; }
   .sources li::before { content: ''; position: absolute; left: 0; top: calc(var(--s4) + 0.55em); width: 8px; height: 8px; background: var(--direct); border-radius: 50%; }
 
-  /* The process: a numbered row per step, the name on the left and the detail beside it */
-  .process { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
-  .process li { display: grid; grid-template-columns: 4rem minmax(0, 4fr) minmax(0, 7fr); gap: var(--s3) var(--s6); padding-block: var(--s5); border-bottom: 1px solid var(--line); align-items: baseline; }
-  .num { font-size: var(--fs-figure); color: var(--direct); line-height: 1; }
-  .process h3 { font-size: var(--fs-h3); }
-  .process p { color: var(--ink-soft); max-width: 62ch; }
-
-  @media (max-width: 900px) {
-    .approach { grid-template-columns: 1fr; }
-    .process li { grid-template-columns: 3rem minmax(0, 1fr); }
-    .process p { grid-column: 2; }
+  /* Phones: the label above each pair of answers, the two services side by side */
+  @media (max-width: 700px) {
+    .compare thead td:first-child, .compare tfoot td:first-child { display: none; }
+    .compare tbody tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s4); }
+    .compare tbody th { grid-column: 1 / -1; padding-bottom: 0; width: auto; }
+    .compare thead tr, .compare tfoot tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s4); }
+    .col-name { font-size: var(--fs-h3); }
+    .compare th, .compare td { padding-right: 0; }
   }
+  @media (max-width: 900px) { .approach { grid-template-columns: 1fr; } }
 </style>

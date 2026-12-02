@@ -2,13 +2,13 @@
 // CLOSING CALL TO ACTION: the dark band that ends most pages.
 import Button from './Button.astro';
 import { brand, cta } from '../data/site.js';
-import { PEOPLE } from '../../assistant/supabase/functions/_shared/routing.js';
+import { PEOPLE, SPECIALIST_PEOPLE } from '../../assistant/supabase/functions/_shared/routing.js';
 import { url } from '../lib/url.js';
 import { asset, sized } from '../lib/img.js';
 import { team } from '../data/team.js';
-// The people who answer requests, so the promise has faces (ISL only for now: AS and ADS show the
-// promise without faces until their team is in the site). service="contract" shows the provincial
+// The people who answer requests, so the promise has faces. ISL: service="contract" shows the provincial
 // contacts, service="direct" the direct hire team, and no service everyone who takes new requests.
+// AS and ADS: the three recruiters who take every request (Ellen, Sarah, Lori), whatever the service.
 const {
   title = cta.title ?? 'Tell us who you need.',
   text = cta.text,
@@ -19,13 +19,15 @@ const {
 const provincial = ['meg', 'kelli', 'chance'].map((k) => PEOPLE[k]).filter(Boolean)
   .map((p) => ({ name: p.name, first: p.first, photo: asset(p.photo) }));
 const directTeam = team.filter((p) => p.team === 'Direct Hire').map((p) => ({ name: p.name, first: p.name.split(' ')[0], photo: p.photo && sized(p.photo, 500) }));
+const specialists = ['ellen', 'sarah', 'lori'].map((k) => SPECIALIST_PEOPLE[k]).map((p) => ({ name: p.name, first: p.first, photo: asset(p.photo) }));
 const repliers = !cta.faces ? []
+  : brand.key !== 'isl' ? specialists
   : service === 'contract' ? provincial
   : service === 'direct' ? directTeam
   : [...provincial, { name: PEOPLE.zowie.name, first: PEOPLE.zowie.first, photo: asset(PEOPLE.zowie.photo) }];
 const names = repliers.map((p) => p.first);
 const nameList = names.slice(0, -1).join(', ') + ' and ' + names.at(-1);
-const promise = service === 'direct' ? `${nameList} run every search.` : service === 'contract' ? `${nameList} answer every contract request.` : `${nameList} answer every request.`;
+const promise = brand.key !== 'isl' ? `${nameList} answer every request.` : service === 'direct' ? `${nameList} run every search.` : service === 'contract' ? `${nameList} answer every contract request.` : `${nameList} answer every request.`;
 const tel = `tel:+1${brand.mainPhone.replaceAll('-', '')}`;
 ---
 <section class:list={['cta', brand.ctaTone === 'bright' ? 'cta--bright' : 'on-dark']}>
