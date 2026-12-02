@@ -1,6 +1,7 @@
 ---
-// HOMEPAGE HERO, CENTRED (ISL): the photo across the full width, the promise centred over it in the
-// display face (Anton, capitals), and the job search sitting across the hero's bottom edge. The
+// HOMEPAGE HERO, CENTRED (ISL): the photo across the full width, the promise in the display face
+// (Anton, capitals) and the job search sitting across the hero's bottom edge, in one centred column:
+// the words start at the search bar's left edge. The
 // newest openings follow underneath as a short table, so they read as a list, not as hero text.
 // (AS and ADS still open with HomeHero.astro.)
 //
@@ -24,9 +25,11 @@ const sayCount = jobs.length >= 10;
   <div class="hero-bg" data-animate>
     <Photo src={photo.src} alt="" ratio="16/9" sizes="100vw" position={photo.position} eager />
   </div>
-  <div class="wrap hero-inner" data-stagger>
-    <h1 class="hero-title">{lines.map((l, i) => <>{i > 0 && ' '}<span class="line">{l}</span></>)}</h1>
-    <p class="hero-lead">{[lead].flat().map((t, i) => <>{i > 0 && ' '}<span>{t}</span></>)}</p>
+  <div class="wrap hero-inner">
+    <div class="hero-copy" data-stagger>
+      <h1 class="hero-title">{lines.map((l, i) => <>{i > 0 && ' '}<span class="line">{l}</span></>)}</h1>
+      <p class="hero-lead">{[lead].flat().map((t, i) => <>{i > 0 && ' '}<span>{t}</span></>)}</p>
+    </div>
   </div>
   <div class="wrap search-wrap">
     <form class="search" action={url('/find-work/')} method="get" role="search" data-isl-live="search">
@@ -65,7 +68,8 @@ const sayCount = jobs.length >= 10;
   /* The hero slides up under the header (data-hero-under), which stays clear over the photo until
      the page scrolls (Header.astro). --header-h: the header's height, 72px plus its 1px line. */
   /* --bar: the search bar's height; half of it hangs below the photo */
-  .hero { --header-h: 73px; --bar: 72px; position: relative; isolation: isolate; color: #fff; margin-top: calc(-1 * var(--header-h)); margin-bottom: calc(var(--bar) / 2); }
+  /* --col: the column the words and the search share, so they start at the same left edge */
+  .hero { --header-h: 73px; --bar: 72px; --col: 56rem; position: relative; isolation: isolate; color: #fff; margin-top: calc(-1 * var(--header-h)); margin-bottom: calc(var(--bar) / 2); }
   .hero-bg { position: absolute; inset: 0; z-index: -1; background: var(--dark); overflow: hidden; }
   .hero-bg :global(.photo), .hero-bg :global(.frame) { height: 100%; margin: 0; }
   .hero-bg :global(.frame) { aspect-ratio: auto !important; }
@@ -75,18 +79,19 @@ const sayCount = jobs.length >= 10;
   :global(.motion) .hero-bg :global(img) { transform: scale(1.08); transition: transform 2.6s var(--ease); }
   :global(.motion) .hero-bg.is-in :global(img) { transform: none; }
 
-  .hero-inner { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: min(calc(78svh - var(--bar) / 2), 640px); justify-content: center; padding-block: calc(var(--s7) + var(--header-h)) calc(var(--s8) + var(--bar) / 4); }
+  .hero-inner { display: flex; flex-direction: column; align-items: center; min-height: min(calc(78svh - var(--bar) / 2), 640px); justify-content: center; padding-block: calc(var(--s7) + var(--header-h)) calc(var(--s8) + var(--bar) / 4); }
+  .hero-copy { width: min(100%, var(--col)); }
   .hero-title { font-family: 'Anton', var(--font); font-weight: 400; text-transform: uppercase; font-size: clamp(3rem, 1rem + 7.6vw, 8.25rem); line-height: 0.95; letter-spacing: 0.005em; color: #fff; margin: 0; }
   .line { display: block; }
   .line { white-space: nowrap; }
   @media (max-width: 700px) { .hero-title { font-size: 10.6vw; } }
-  .hero-lead { margin: var(--s5) auto 0; font-size: var(--fs-lead); font-weight: var(--fw-light); line-height: 1.5; color: rgb(255 255 255 / 0.88); max-width: 34ch; text-wrap: balance; }
+  .hero-lead { margin: var(--s5) 0 0; font-size: var(--fs-lead); font-weight: var(--fw-text); line-height: 1.5; color: #fff; max-width: 34ch; text-wrap: balance; }
   /* Each sentence on its own line where it fits */
   @media (min-width: 701px) { .hero-lead { max-width: none; } .hero-lead span { display: block; } }
 
   /* The search: one white bar across the hero's bottom edge, half over the photo */
   .search-wrap { position: absolute; left: 0; right: 0; bottom: calc(var(--bar) / -2); }
-  .search { display: grid; grid-template-columns: 1.7fr 1fr auto; height: var(--bar); max-width: 52rem; margin: 0 auto; background: #fff; border: 1px solid var(--line); } /* a hairline, so the half on white keeps its edge */
+  .search { display: grid; grid-template-columns: 1.7fr 1fr auto; height: var(--bar); max-width: var(--col); margin: 0 auto; background: #fff; border: 1px solid var(--line); } /* a hairline, so the half on white keeps its edge */
   .search input, .search select { font: inherit; font-size: var(--fs-body); color: var(--ink); background: transparent; border: 0; min-width: 0; padding: 0 1.4rem; }
   .search select { border-left: 1px solid var(--line); appearance: none; cursor: pointer; padding-right: 2.6rem;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23555' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 1.1rem center / 14px; }
