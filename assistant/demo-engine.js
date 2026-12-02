@@ -877,11 +877,13 @@ const PROV_FR = {
 };
 const provFr = (code) => PROV_FR[code]?.[0] || provinceName(code);
 const inProvFr = (code) => (PROV_FR[code] ? (PROV_FR[code][1].endsWith('’') ? PROV_FR[code][1] + PROV_FR[code][0] : `${PROV_FR[code][1]} ${PROV_FR[code][0]}`) : `à ${code}`);
-// Where, in a French sentence: "à Moncton", "en Nouvelle-Écosse", "à l’extérieur du Canada atlantique"
+// Where, in a French sentence: "à Moncton", "en Nouvelle-Écosse", "ailleurs au Canada"
+// The label for a place outside the four provinces with no city named ("elsewhere in Canada"), which reads without "in"
+const ELSEWHERE = /^(outside|elsewhere)/;
 function whereFr(place, near = false) {
   if (!place) return '';
   if (place.outside) {
-    if (/^outside/.test(place.label)) return 'à l’extérieur du Canada atlantique';
+    if (ELSEWHERE.test(place.label)) return 'ailleurs au Canada';
     const code = provinceCode(place.label);
     return PROV_FR[code] ? inProvFr(code) : `à ${place.label}`;
   }
@@ -1552,7 +1554,7 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
       const typeFr = s.employment === 'permanent' ? (n === 1 ? 'permanent' : 'permanents') : s.employment === 'temporary' ? (n === 1 ? P.temp[1] : P.temp[2]) : '';
       return [n === 1 ? 'poste' : 'postes', termFr(terms), ...s.attrs.map((a) => ATTR_FR[a]), typeFr].filter(Boolean).join(' ');
     };
-    const where = s.place ? (FR ? ' ' + whereFr(s.place, true) : s.place.outside ? ` in ${s.place.label}` : city ? ` around ${city}` : ` in ${s.place.label}`) : '';
+    const where = s.place ? (FR ? ' ' + whereFr(s.place, true) : s.place.outside ? (ELSEWHERE.test(s.place.label) ? ` ${s.place.label}` : ` in ${s.place.label}`) : city ? ` around ${city}` : ` in ${s.place.label}`) : '';
     // How a job alert for this search is described ("forklift roles around Dartmouth paying $20/hour or more")
     meta.searchLabel = `${rolesWord(2)}${where}${s.minPay ? (FR ? ` payant ${fmtPay(true)} ou plus` : ` paying ${fmtPay(false)} or more`) : ''}`;
     const inProvince = (code) => L(`in ${code === 'PE' ? 'PEI' : provinceName(code)}`, inProvFr(code));
@@ -1830,7 +1832,7 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
       : h.role.count > 1 ? `${nw(h.role.count)} ${many}`
       : !h.role.count && h.role.plural ? many
       : FR ? `${/^(une?|des|du|de|le|la|les|l’|l')\b/i.test(one) ? '' : 'un '}${one}` : `${/^[aeiou]/i.test(one) ? 'an' : 'a'} ${one}`;
-    const where = h.place && !h.place.unknown ? (FR ? whereFr(h.place) : h.place.outside ? (/^outside/.test(h.place.label) ? h.place.label : `in ${h.place.label}`) : h.place.city ? `in ${h.place.city}` : `in ${h.place.label}`) : '';
+    const where = h.place && !h.place.unknown ? (FR ? whereFr(h.place) : h.place.outside ? (ELSEWHERE.test(h.place.label) ? h.place.label : `in ${h.place.label}`) : h.place.city ? `in ${h.place.city}` : `in ${h.place.label}`) : '';
     const known = [who, where].filter(Boolean).join(' ');
     const prevKnown = st.prevKnown || '';
     // Say back what's new ("Three labourers in rural Nova Scotia, got it!"), or a short thanks
@@ -1921,7 +1923,7 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
 
     // The request form's details stay in English: the form and the recruiter's inbox are in English
     const whoEn = !h.role ? '' : h.role.count === 'several' ? `a few ${h.role.many}` : h.role.count > 1 ? `${numberWord(h.role.count)} ${h.role.many}` : !h.role.count && h.role.plural ? h.role.many : `${/^[aeiou]/i.test(h.role.one) ? 'an' : 'a'} ${h.role.one}`;
-    const whereEn = h.place.unknown ? '(location to be confirmed)' : h.place.outside ? (/^outside/.test(h.place.label) ? h.place.label : `in ${h.place.label}`) : h.place.city ? `in ${h.place.city}` : `in ${h.place.label}`;
+    const whereEn = h.place.unknown ? '(location to be confirmed)' : h.place.outside ? (ELSEWHERE.test(h.place.label) ? h.place.label : `in ${h.place.label}`) : h.place.city ? `in ${h.place.city}` : `in ${h.place.label}`;
     const startEn = h.start && /^(As soon|In the next|Planning)/.test(h.start) ? h.start.toLowerCase() : h.start;
     // Their own words go last, word for word, so nothing they said is lost in the summary
     const said = h.said.join(' / ').slice(0, 400);
