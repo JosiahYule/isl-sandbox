@@ -43,6 +43,9 @@ export function stockPhoto(key) {
   if (!key) return null;
   if (stock[key]) return stock[key];
   const p = stockList.find((x) => x.key === key);
-  if (!p || !existsSync(`public/images/stock/${key}-1000w.webp`)) return null;
+  if (!p) return null;
+  // Not saved yet: Unsplash's own image server, where the entry gives its address (Unsplash asks
+  // sites to load its photos from there anyway); otherwise no photo yet
+  if (!existsSync(`public/images/stock/${key}-1000w.webp`)) return p.src ? { src: p.src, alt: p.alt, credit: p.credit } : null;
   return { src: url(`/images/stock/${key}.webp`), alt: p.alt, credit: p.credit };
 }

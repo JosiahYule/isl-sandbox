@@ -31,6 +31,8 @@ export function sized(src, width) {
   const saved = copy(src, width);
   if (saved) return saved;
   // (in a Squarespace build these paths already carry the GitHub Pages address, src/lib/url.js)
+  // Unsplash's image server resizes on request too
+  if (src.startsWith('https://images.unsplash.com/')) return `${src.split('?')[0]}?w=${width}&q=70&auto=format&fit=crop`;
   if (src.startsWith('/') || (ON_SQUARESPACE && src.startsWith(__SQ_ASSETS__))) return src.replace(/\.(jpg|webp)$/, `-${width}w.$1`);
   return `${src.split('?')[0]}?format=${width}w`;
 }
