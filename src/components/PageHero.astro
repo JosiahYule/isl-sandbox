@@ -42,9 +42,9 @@ const hasAside = Astro.slots.has('aside');
   .lead { margin-top: var(--s5); }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s6); } /* a text link beside a button sits on its centre line */
 
-  /* ISL's titles are in the display face (global.css, .display): a little larger, since Anton is narrow */
-  :global([data-brand="isl"]) h1 { font-size: clamp(2.8rem, 1rem + 5.4vw, 6rem); letter-spacing: 0.005em; max-width: 16ch; }
-  :global([data-brand="isl"]) .intro--compact h1 { font-size: clamp(2.5rem, 1rem + 4vw, 4.75rem); max-width: 20ch; }
+  /* Titles are in the display face (global.css, .display): a little larger, since Anton is narrow */
+  h1.display { font-size: clamp(2.8rem, 1rem + 5.4vw, 6rem); letter-spacing: 0.005em; max-width: 16ch; }
+  .intro--compact h1.display { font-size: clamp(2.5rem, 1rem + 4vw, 4.75rem); max-width: 20ch; }
 
   /* With a photo: the photo fills the intro behind the words, darkened from the left like the homepage,
      and the intro slides up under the header, which stays clear over it until the page scrolls */
