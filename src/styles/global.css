@@ -110,11 +110,10 @@ a[href^="tel:"] { white-space: nowrap; }
 /* Two white sections back to back read as one big gap; a hairline marks the change of topic */
 .section:not(.on-dark) + .section:not(.on-dark) { border-top: 1px solid var(--line); }
 
-/* The display face: ISL's page titles in Anton capitals, like the homepage headline. AS and ADS keep
-   DM Sans (their homepages do too). class="display" on a title opts it in. */
-:root { --font-display: var(--font); }
-[data-brand="isl"] { --font-display: 'Anton', var(--font); }
-[data-brand="isl"] .display { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.95; }
+/* The display face: page titles in Anton capitals, like the homepage headline, on all three sites
+   (December 2026). class="display" on a title opts it in. */
+:root { --font-display: 'Anton', var(--font); }
+.display { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.95; }
 
 /* <span class="line"> inside a heading: forces a break at a sentence, so headings never orphan a word */
 h1 .line, h2 .line { display: block; }
