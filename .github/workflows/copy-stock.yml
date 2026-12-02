@@ -1,0 +1,46 @@
+# COPY FREE STOCK PHOTOS INTO THE REPO
+# Saves the photos listed in src/data/stock.json into public/images/stock/ (scripts/copy-stock.mjs)
+# and commits them to the same branch. Runs when the list or the script changes, on any branch.
+name: Copy stock photos
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [src/data/stock.json, scripts/copy-stock.mjs, .github/workflows/copy-stock.yml]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: copy-stock-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: node scripts/copy-stock.mjs
+        env:
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+      - name: Commit the photos
+        run: |
+          if [ -z "$(git status --porcelain -- public/images/stock)" ]; then echo "Nothing new."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add -A public/images/stock
+          git commit -m "Copy stock photos into the site"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      # A push made with this workflow's token doesn't start the Pages deploy, so start it here (main only)
+      - name: Deploy the new photos
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run "Deploy to GitHub Pages"

@@ -3,6 +3,8 @@
 // whichever brand is being built (src/brands/index.js). Change a phone number, address or
 // stat here and every page of this brand's site updates.
 
+import fetchedReviews from '../data/reviews.json'; // from Google, once switched on (scripts/fetch-reviews.mjs)
+
 const cdn = 'https://images.squarespace-cdn.com/content/v1/691490c94119776708e69bbe';
 
 export const brand = {
@@ -74,7 +76,8 @@ export const offices = [
 // The figures the site quotes. A figure marked `confirmed: false` shows in the sandbox only; live and
 // Squarespace builds leave it out until it's checked (for a new figure that still needs confirming).
 export const stats = [
-  { key: 'reviews', value: '200+', label: 'five-star Google reviews' },
+  // From Google once the reviews are switched on (rounded down to the ten, so "210+"), otherwise as confirmed
+  { key: 'reviews', value: fetchedReviews.fiveStar ? `${Math.floor(fetchedReviews.fiveStar / 10) * 10}+` : '200+', label: 'five-star Google reviews' },
   { key: 'retention', value: '92%', label: 'retention on direct hire placements' },
   { key: 'timeToFill', value: '47', label: 'day average time to fill (direct hire)' },
   { key: 'years', value: `${new Date().getFullYear() - brand.since}+`, label: 'years placing people in Atlantic Canada' },
@@ -99,30 +102,34 @@ export const testimonials = [
 // profile, in the reviewers' own words (quote: the featured size; short: beside it). Trims are at the
 // end of a sentence only. People appear as first name and last initial unless they signed with more.
 //   who: Employer or Job seeker, when the review makes it clear; '' shows just "Google review"
+// Once the Google reviews are switched on (src/data/reviews.json), they come first, newest first, and the
+// hand-picked ones below follow (any already among them aren't repeated).
+const handPicked = [
+  {
+    name: 'Michelle, Charlottetown Bottle & Metal', who: 'Employer',
+    quote: 'On several occasions, they have been able to supply qualified team members the very same day, helping us meet our staffing needs quickly and efficiently. The staff at Integrated Staffing are professional, responsive, and easy to work with.',
+    short: 'On several occasions, they have been able to supply qualified team members the very same day, helping us meet our staffing needs quickly and efficiently.',
+  },
+  {
+    name: 'Katie M.', who: 'Job seeker',
+    quote: 'Very happy and impressed with Integrated Staffing. Very professional through the entire process and lovely to work with. They supported me from the first contact after submitting my resume, right up to being hired.',
+    short: 'Very happy and impressed with Integrated Staffing. Very professional through the entire process and lovely to work with.',
+  },
+  {
+    name: 'Justin P.', who: 'Employer',
+    quote: 'Integrated Staffing has been great to deal with. They understand your needs and find you the help needed to get the job done.',
+    short: 'Integrated Staffing has been great to deal with. They understand your needs and find you the help needed to get the job done.',
+  },
+  {
+    name: 'Mathieu M.', who: '',
+    quote: 'Great experience working with Zowie, Lisa & Steven! Professional, results oriented and experts in their field! Highly recommended!',
+    short: 'Great experience working with Zowie, Lisa & Steven! Professional, results oriented and experts in their field!',
+  },
+];
+const same = (a, b) => a.quote.slice(0, 40).toLowerCase() === b.quote.slice(0, 40).toLowerCase();
 export const reviews = {
   // (the count shown beside them is stats' 'reviews' figure, above)
-  items: [
-    {
-      name: 'Michelle, Charlottetown Bottle & Metal', who: 'Employer',
-      quote: 'On several occasions, they have been able to supply qualified team members the very same day, helping us meet our staffing needs quickly and efficiently. The staff at Integrated Staffing are professional, responsive, and easy to work with.',
-      short: 'On several occasions, they have been able to supply qualified team members the very same day, helping us meet our staffing needs quickly and efficiently.',
-    },
-    {
-      name: 'Katie M.', who: 'Job seeker',
-      quote: 'Very happy and impressed with Integrated Staffing. Very professional through the entire process and lovely to work with. They supported me from the first contact after submitting my resume, right up to being hired.',
-      short: 'Very happy and impressed with Integrated Staffing. Very professional through the entire process and lovely to work with.',
-    },
-    {
-      name: 'Justin P.', who: 'Employer',
-      quote: 'Integrated Staffing has been great to deal with. They understand your needs and find you the help needed to get the job done.',
-      short: 'Integrated Staffing has been great to deal with. They understand your needs and find you the help needed to get the job done.',
-    },
-    {
-      name: 'Mathieu M.', who: '',
-      quote: 'Great experience working with Zowie, Lisa & Steven! Professional, results oriented and experts in their field! Highly recommended!',
-      short: 'Great experience working with Zowie, Lisa & Steven! Professional, results oriented and experts in their field!',
-    },
-  ],
+  items: [...fetchedReviews.items, ...handPicked.filter((h) => !fetchedReviews.items.some((f) => same(f, h)))],
 };
 
 // Analytics: paste the Google Analytics 4 measurement ID here (e.g. 'G-XXXXXXX') to switch on

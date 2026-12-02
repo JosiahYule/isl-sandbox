@@ -259,6 +259,9 @@ node test/conversation.test.mjs                           # scripted chats throu
 
 `supabase/functions/isl-request/index.ts` sends the website's "Tell us who you need" form to the
 recruiter the page names (the same routing.js the chatbot uses), by email through Resend.
+The chat sends employer requests to the same function: its contact card asks for a name, email and
+(optional) phone before the send button works, so every request a recruiter gets has someone to reply to.
+If Turnstile is switched on, the chat can't pass that check, so the card offers the request form instead.
 
 1. In Resend, verify the sending domain (integratedstaffing.ca) if it isn't already.
 2. Add the secrets in Supabase:

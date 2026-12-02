@@ -50,7 +50,7 @@ const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.
 const colorVars = brand.colors ? Object.entries(brand.colors).map(([k, v]) => `--${k}:${v}`).join(';') : undefined;
 ---
 <!doctype html>
-<html lang="en-CA" data-brand={brand.key} style={colorVars} data-assistant-mode={assistantMode} data-assistant-job={assistantJob} data-chat-alerts={forms.alertsEndpoint || undefined} data-chat-misses={forms.chatMissEndpoint || undefined}>
+<html lang="en-CA" data-brand={brand.key} style={colorVars} data-assistant-mode={assistantMode} data-assistant-job={assistantJob} data-chat-alerts={forms.alertsEndpoint || undefined} data-chat-misses={forms.chatMissEndpoint || undefined} data-chat-requests={forms.requestEndpoint || undefined}>
   <head>
     <meta charset="utf-8" />
     <link rel="preload" href={dmSansLatin} as="font" type="font/woff2" crossorigin />

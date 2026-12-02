@@ -15,6 +15,7 @@ import CtaBand from '../../../components/CtaBand.astro';
 import ServiceBlocks from '../../../components/ServiceBlocks.astro';
 import { industryPages } from '../../../data/industries.js';
 import { posts } from '../../../data/posts.js';
+import { stockPhoto } from '../../../data/photos.js';
 import { stat, showFigure } from '../../../data/site.js';
 import { jobs } from '../../../data/jobs.js';
 import { url } from '../../../lib/url.js';
@@ -48,12 +49,13 @@ const svcBlocks = [
 // ---- Reading: this industry's posts, then the wage guide; and the other industry pages
 const reading = [...(ind.reading || []), 'wage-guide-atlantic-canada-2026'].map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean);
 const others = industryPages.filter((i) => i.slug !== ind.slug);
+const photo = stockPhoto(ind.photo);
 // Search results show about 160 characters: three example roles, or two when the industry's name is long
 const describe = (n) => `${ind.name} staffing: ${ind.roles.slice(0, n).join(', ').toLowerCase()} and more, on contract and permanently, anywhere in Canada.`;
 const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
 ---
 <Base title={`${ind.name} staffing`} description={metaDescription} assistantMode="employer">
-  <PageHero compact title={`${ind.name}.`} lead={ind.note}>
+  <PageHero compact={!photo} photo={photo || undefined} title={`${ind.name}.`} lead={ind.note}>
     <Button href={hireHref}>Request workers</Button>
     <Button href={`/find-work/?industry=${ind.slug}`} variant="outline">See open jobs</Button>
   </PageHero>

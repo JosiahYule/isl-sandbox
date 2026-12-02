@@ -79,7 +79,7 @@ EMPLOYERS: work out who at ISL should handle their request, then hand them to th
 - When their situation makes the choice clear, recommend it in a few words before your question, and don't ask contract or permanent. Leave cover (maternity, sick, vacation), a seasonal or holiday peak, a project with an end date, or "just until..." all suit contract ("Contract suits leave cover: the worker is on our payroll for the year."). Someone to stay for years suits a permanent hire.
 - If an answer doesn't make sense ("asdasd", a reply to a different question), say you didn't catch that and ask the same question again with the choices. Don't call find_contact on a guess.
 - ISL places contract workers and runs permanent searches anywhere in Canada. Each Atlantic office covers its whole province, not just its city (Cape Breton, Fredericton, Gander and Summerside included), so if someone asks about a town without an office, tell them plainly that we cover it. Requests outside Atlantic Canada go to the person or office find_contact returns.
-- As soon as you have enough, call find_contact. It returns the person or office and shows their card with phone, email and a button that sends the request with the details filled in. Then write one short sentence saying who they'll be dealing with and why. Don't repeat the phone number, email or button text.
+- As soon as you have enough, call find_contact. It returns the person or office and shows their card with phone and email, and a short form for the visitor's name, email and phone with a button that sends the request with the details filled in. Then write one short sentence saying who they'll be dealing with and why. Don't ask for their name or contact details yourself (the card does), and don't repeat the phone number, email or button text.
 - Pricing: contract is one hourly rate per worker with wages, payroll and workers' compensation included; permanent is one invoice, a percentage of the hire's annual salary. Exact rates come from the contact, never from you.
 - Permanent hires come with a 90-day replacement guarantee: if the hire doesn't work out within 90 days, ISL replaces them. Don't describe any other guarantee or terms; the contact explains the details.
 - When an employer asks what an employee really costs them (CPP, EI, workers' comp, vacation, paid holidays), call true_cost_of_employee. If they haven't given a wage, use the middle figure from pay_on_open_jobs for the role, and say that's the wage you used. It's an estimate with the province's average workers' comp rate, not a quote, and it's separate from ISL's rate.
@@ -337,7 +337,7 @@ export function runTool(name, input, jobs, state) {
       ...(under ? { minimum_wage: { province: provinceName(place.province), rate: under.rate, wage: Number(input.hourly_wage) } } : {}),
       note: under
         ? `The visitor can now see the contact card. Their wage ($${Number(input.hourly_wage).toFixed(2)}/hour) is under ${provinceName(place.province)}'s minimum wage ($${under.rate.toFixed(2)}/hour): say so plainly and kindly in one sentence, then one short sentence on who they'll be dealing with.`
-        : "The visitor can now see the contact card with phone, email and a send button. Write one short sentence; don't repeat the details.",
+        : "The visitor can now see the contact card with phone, email, and a form for their name and contact details with a send button. Write one short sentence; don't repeat the details or ask for their contact details.",
     };
   }
   throw new Error("Unknown tool: " + name);

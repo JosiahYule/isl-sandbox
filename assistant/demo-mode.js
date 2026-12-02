@@ -85,6 +85,8 @@ function start() {
     // Without an alerts address the sign-up runs as a preview and says nothing was sent.
     alerts: brand === 'isl',
     alertsEndpoint: document.documentElement.dataset.chatAlerts || '',
+    // Employer requests sent from the chat go to the same function as the request form (preview without one)
+    requestEndpoint: document.documentElement.dataset.chatRequests || '',
     missEndpoint: document.documentElement.dataset.chatMisses || '',
     privacyUrl: brand === 'isl' ? (sqRoot ? '/privacy' : new URL('privacy/', site).pathname) : '',
   });

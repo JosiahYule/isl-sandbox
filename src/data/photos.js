@@ -2,6 +2,8 @@
 // Alt text is taken from the live About page. Using real team photos instead of stock
 // is deliberate: they can only belong to ISL.
 
+import { existsSync } from 'node:fs';
+import stockData from './stock.json';
 import { url } from '../lib/url.js';
 
 const cdn = (path) => `https://images.squarespace-cdn.com/content/v1/691490c94119776708e69bbe/${path}`;
@@ -31,3 +33,16 @@ export const stock = {
   interview: { src: cdn('1782998628646-3QZ3AIYS6470XB12D9UQ/vitaly-gariev-2AOIg7Qvu8w-unsplash.jpg'), alt: 'A recruiter reviewing a resume with a candidate in an office', credit: 'Vitaly Gariev' },
   halifax: { src: cdn('1773340555499-TN5WELTYLU7VA9UB347K/unsplash-image-zL7C-G2U7sw.jpg'), alt: 'Aerial view of the Halifax waterfront', credit: 'Chen Liu' },
 };
+
+// FREE STOCK PHOTOS SAVED IN THIS REPO (src/data/stock.json, saved by scripts/copy-stock.mjs into
+// public/images/stock/ at every width). stockPhoto('key') gives { src, alt, credit } once the files are
+// there, or null before they are (so a page simply shows no photo until then). A key from `stock` above
+// (welder, construction ...) also works.
+const stockList = stockData.photos;
+export function stockPhoto(key) {
+  if (!key) return null;
+  if (stock[key]) return stock[key];
+  const p = stockList.find((x) => x.key === key);
+  if (!p || !existsSync(`public/images/stock/${key}-1000w.webp`)) return null;
+  return { src: url(`/images/stock/${key}.webp`), alt: p.alt, credit: p.credit };
+}

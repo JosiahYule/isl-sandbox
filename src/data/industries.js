@@ -4,32 +4,33 @@
 //
 // Industries with a `slug` get their own page at /industries/<slug>/ (src/pages/industries/[slug].astro):
 //   roles  the roles ISL fills most often in that industry (shown as a list)
+//   photo    the hero photo: a key from src/data/stock.json (or photos.js stock); none shows until it's saved
 //   reading  blog posts (slugs from posts.js) for that industry
 //   match  which of our open jobs belong to it, by job title. A job belongs to the FIRST industry
 //          in `pageOrder` whose pattern matches, so "Class 3 Driver (Recycling)" is waste and
 //          recycling, and "Warehouse Labourer / Forklift Operator" is warehousing, not construction.
 
 export const industries = [
-  { name: 'Construction and trades', slug: 'construction-and-trades', reading: ['trades-shortage-atlantic-canada-2026', 'halifax-industrial-trades-jobs'], roles: ['General labourers', 'Carpenters', 'Building erectors', 'Heavy equipment technicians', 'Landscape labourers', 'Site foremen'], match: /carpent|construction|electric|erector|foreman|labou?rer|landscap|technician|inspector|plumb|weld/i,
+  { name: 'Construction and trades', slug: 'construction-and-trades', photo: 'construction', reading: ['trades-shortage-atlantic-canada-2026', 'halifax-industrial-trades-jobs'], roles: ['General labourers', 'Carpenters', 'Building erectors', 'Heavy equipment technicians', 'Landscape labourers', 'Site foremen'], match: /carpent|construction|electric|erector|foreman|labou?rer|landscap|technician|inspector|plumb|weld/i,
     contract: true, direct: true,
     note: 'Trades and labour professionals who keep sites productive and timelines on track.' },
-  { name: 'Warehousing, logistics and transportation', slug: 'warehousing-and-logistics', reading: ['halifax-industrial-trades-jobs'], roles: ['Warehouse associates', 'Forklift operators', 'Shippers and receivers', 'Pickers and packers', 'Class 1 and 3 drivers', 'Inventory clerks'], match: /forklift|warehouse|shipper|receiver|picker|packer|dock|inventory|material handler|driver|logistics|courier/i,
+  { name: 'Warehousing, logistics and transportation', slug: 'warehousing-and-logistics', photo: 'cand-warehouse-forklift-man', reading: ['halifax-industrial-trades-jobs'], roles: ['Warehouse associates', 'Forklift operators', 'Shippers and receivers', 'Pickers and packers', 'Class 1 and 3 drivers', 'Inventory clerks'], match: /forklift|warehouse|shipper|receiver|picker|packer|dock|inventory|material handler|driver|logistics|courier/i,
     contract: true, direct: true,
     note: 'Safety-focused people who keep inventory moving and shipments on schedule.' },
-  { name: 'Manufacturing and production', slug: 'manufacturing', reading: ['halifax-industrial-trades-jobs'], roles: ['Production workers', 'Assemblers', 'Machine operators', 'Millwrights', 'Quality inspectors', 'Plant supervisors'], match: /assembl|production|manufactur|machine|millwright|plant|kitting|fabricat/i,
+  { name: 'Manufacturing and production', slug: 'manufacturing', photo: 'cand-factory-walk', reading: ['halifax-industrial-trades-jobs'], roles: ['Production workers', 'Assemblers', 'Machine operators', 'Millwrights', 'Quality inspectors', 'Plant supervisors'], match: /assembl|production|manufactur|machine|millwright|plant|kitting|fabricat/i,
     contract: true, direct: true,
     note: 'Detail-oriented people who keep lines running and quality standards met.' },
   { name: 'Energy, mining and natural resources', contract: true, direct: true,
     note: 'Experienced professionals who keep sites operating safely and assets maintained.' },
-  { name: 'Hospitality, retail and customer service', slug: 'hospitality', roles: ['Banquet servers', 'Line cooks', 'Kitchen stewards', 'Event staff', 'Housekeeping', 'Retail associates'], match: /server|cook|banquet|kitchen|steward|event|hospitality|retail|cashier|housekeep|cleaner/i,
+  { name: 'Hospitality, retail and customer service', slug: 'hospitality', photo: 'cand-kitchen-busy', roles: ['Banquet servers', 'Line cooks', 'Kitchen stewards', 'Event staff', 'Housekeeping', 'Retail associates'], match: /server|cook|banquet|kitchen|steward|event|hospitality|retail|cashier|housekeep|cleaner/i,
     contract: true, direct: true,
     note: 'Front-of-house and back-of-house talent, plus customer-facing roles that represent your brand.' },
   { name: 'Contact centres', contract: true, direct: false,
     note: 'Customer-focused people who deliver consistent service and meet performance targets.' },
-  { name: 'Administrative and office', slug: 'administrative-and-office', roles: ['Administrative assistants', 'Receptionists', 'Payroll and AP clerks', 'Data entry clerks', 'Office coordinators', 'Customer service representatives'], match: /admin|payroll|accounts|clerk|reception|assistant|agent|data entry|coordinator|office/i,
+  { name: 'Administrative and office', slug: 'administrative-and-office', photo: 'cand-office-documents', roles: ['Administrative assistants', 'Receptionists', 'Payroll and AP clerks', 'Data entry clerks', 'Office coordinators', 'Customer service representatives'], match: /admin|payroll|accounts|clerk|reception|assistant|agent|data entry|coordinator|office/i,
     contract: true, direct: false,
     note: 'Organized professionals who keep offices and day-to-day operations running smoothly.' },
-  { name: 'Waste and recycling', slug: 'waste-and-recycling', roles: ['Garbage collectors', 'Recycling sorters and pickers', 'Class 3 drivers', 'Yard labourers'], match: /garbage|recycl|waste|sort/i,
+  { name: 'Waste and recycling', slug: 'waste-and-recycling', photo: 'cand-waste-landfill', roles: ['Garbage collectors', 'Recycling sorters and pickers', 'Class 3 drivers', 'Yard labourers'], match: /garbage|recycl|waste|sort/i,
     contract: true, direct: false,
     note: 'Personnel who keep collection, processing and disposal running efficiently and in compliance.' },
   { name: 'Engineering and technical services', contract: false, direct: true,
