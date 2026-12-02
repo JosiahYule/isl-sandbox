@@ -17,7 +17,8 @@ import { jobs } from '../../data/jobs.js';
 const c = copy.home;
 // "Contingency based" says what the service blocks right under it say ("No fees unless you hire one
 // of our candidates"), so the list keeps the other four reasons
-const why = c.why.filter(([t]) => !/contingency/i.test(t)).map(([t, d]) => [t, String(d).split(/(?<=[.!?])\s+/)[0]]); // one sentence each
+// The short versions of the reasons (src/brands/copy/): one line each, so the section reads at a glance
+const why = c.whyShort ?? c.why.filter(([t]) => !/contingency/i.test(t));
 const orgSchema = {
   '@context': 'https://schema.org', '@type': 'EmploymentAgency', name: brand.name, url: brand.siteUrl,
   telephone: '+1-' + brand.mainPhone, foundingDate: String(brand.since), areaServed: 'Canada',
@@ -55,7 +56,7 @@ const svcs = [
   <section class="section section--rule">
     <div class="wrap">
       <div class="section-head"><h2>{c.rolesTitle}</h2></div>
-      <RolesByLevel levels={field.levels} />
+      <RolesByLevel levels={field.levels.map((l) => ({ ...l, roles: l.roles.slice(0, 6) }))} />
     </div>
   </section>
 

@@ -23,8 +23,8 @@ const facts = [
   [terms.tempToPerm, 'contracts become permanent', 'direct'],
 ];
 ---
-<Base title="About us" description={c.text[0]}>
-  <PageHero title={c.title} lead={c.text[0]} photo={introPhoto(pagePhotos.about)} />
+<Base title="About us" description={c.lead ?? c.text[0]}>
+  <PageHero title={c.title} lead={c.lead ?? c.text[0]} photo={introPhoto(pagePhotos.about)} />
 
   <Facts facts={facts} />
 

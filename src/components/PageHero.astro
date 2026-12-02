@@ -56,6 +56,11 @@ const hasAside = Astro.slots.has('aside');
   .bleed { position: absolute; inset: 0; z-index: -1; }
   .bleed :global(.photo), .bleed :global(.frame) { height: 100%; margin: 0; }
   .bleed :global(.frame) { aspect-ratio: auto !important; }
+  /* The photo holds still while the page scrolls over it, as on the homepage */
+  @media (prefers-reduced-motion: no-preference) {
+    .bleed { clip-path: inset(0); }
+    .bleed :global(.photo) { position: fixed; inset: 0; height: 100vh; }
+  }
   .bleed::after { content: ''; position: absolute; inset: 0;
     background: linear-gradient(90deg, rgb(10 10 10 / 0.82) 0%, rgb(10 10 10 / 0.6) 45%, rgb(10 10 10 / 0.25) 100%),
       linear-gradient(180deg, rgb(10 10 10 / 0.55) 0%, rgb(10 10 10 / 0) 180px); }

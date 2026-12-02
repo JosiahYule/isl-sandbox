@@ -90,9 +90,13 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
 
   {copy?.jobs?.inclusion && (
     <section class="section inclusion">
+      <!-- The live sites' statement, folded: its first line shows, the rest opens on a tap -->
       <div class="wrap general-grid">
         <h2>Diversity and inclusion</h2>
-        <div>{copy.jobs.inclusion.map((p) => <p>{p}</p>)}</div>
+        <details class="dei">
+          <summary>{copy.jobs.inclusion[0].split(/(?<=[.!?])\s+/)[0]} <span class="more">Read our full statement</span></summary>
+          {copy.jobs.inclusion.map((p, i) => <p>{i === 0 ? p.split(/(?<=[.!?])\s+/).slice(1).join(' ') : p}</p>)}
+        </details>
       </div>
     </section>
   )}
@@ -286,4 +290,9 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
   .inclusion .general-grid { align-items: start; }
   .inclusion p { margin: 0; max-width: 64ch; color: var(--ink-soft); }
   .inclusion p + p { margin-top: var(--s3); }
+  .dei summary { cursor: pointer; list-style: none; color: var(--ink-soft); }
+  .dei summary::-webkit-details-marker { display: none; }
+  .dei .more { display: block; margin-top: var(--s3); color: var(--ink); font-size: var(--fs-small); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 0.25em; }
+  .dei[open] .more { display: none; }
+  .dei p { color: var(--ink-soft); margin: var(--s3) 0 0; }
 </style>

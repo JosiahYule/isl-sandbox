@@ -26,6 +26,13 @@ export const copy = {
       ['Relationships', 'We take a personal approach, getting to know candidates well beyond their resumes to recommend people who will truly thrive in your role.'],
       ['Fit', 'Whether the opportunity is a one-week contract or a permanent role, our focus is always on finding the absolute best candidate for your position and your company culture.'],
     ],
+    // The homepage shows these short versions (Dec 2, 2026: lighter pages); the live site's are above
+    whyShort: [
+      ['Specialization', 'Administrative roles are all we recruit for.'],
+      ['Quick turnaround', 'We already know the candidates, so searches move fast.'],
+      ['Relationships', 'We get to know people beyond their resumes.'],
+      ['Fit', 'The right person for the role and your culture, whether it’s a one-week contract or permanent.'],
+    ],
     rolesTitle: 'What our clients are looking for',
     rolesText: [
       'When employers call us for recruitment assistance, we obtain very detailed information about the skills, experience and educational requirements for the position, as well as other soft skills that would result in a great match.',
@@ -46,7 +53,7 @@ export const copy = {
 
   // Employers  (EXACT; each step's two paragraphs run together)
   employers: {
-    title: 'Staffing solutions for employers.',
+    title: 'Hire with a specialist.', // live: "Staffing solutions for employers."
     intro: [
       'At Administrative Staffing our focus is the recruitment and placement of the most talented temporary or permanent administrative professionals.',
       'We work closely with employers to identify the needs for their role and strive for a precise match between these requirements and the candidate’s qualifications.',
@@ -79,7 +86,7 @@ export const copy = {
 
   // Permanent Recruitment FAQ  (questions and answers EXACT)
   permanent: {
-    title: 'Permanent recruitment FAQ',
+    title: 'Permanent recruitment, explained.', // live: "Permanent recruitment FAQ"
     faq: [
       ['How long does it take to fill a position?', [
         'As a local firm specializing in administrative recruitment, we meet with and register candidates at all levels on an ongoing basis. The result is a strong network of contacts in our industry and the ability to assist employers with their recruitment needs quickly and within their timeline.',
@@ -99,7 +106,7 @@ export const copy = {
   // Temporary Recruitment FAQ  (questions and answers EXACT, except the fees answer: the live page says "contract
   // accountant", copied from Accountant Staffing's; "temporary worker" as on the ADS Permanent FAQ, Josiah's call October 30)
   temporary: {
-    title: 'Temporary recruitment FAQ',
+    title: 'Temporary recruitment, explained.', // live: "Temporary recruitment FAQ"
     faq: [
       ['What types of temporary roles do you fill?', [
         'Employers may require temporary assistance for a variety of reasons. Here are just a few:',
@@ -117,7 +124,7 @@ export const copy = {
 
   // Job Seekers  (EXACT; the meeting paragraphs are split into steps, in the live order)
   seekers: {
-    title: 'Job placement solutions for workers.',
+    title: 'Find your next role.', // live: "Job placement solutions for workers."
     intro: [
       'At Administrative Staffing, our sole focus is the recruitment and placement of talented administrative professionals across Canada.',
       'Whether you are looking for a permanent career change or the flexibility and experience that can be gained from temporary assignments, we can help.',
@@ -164,7 +171,8 @@ export const copy = {
 
   // About Us  (EXACT)
   about: {
-    title: 'Administrative recruitment specialists, based in Atlantic Canada.',
+    title: 'The office hiring specialists.', // was "Administrative recruitment specialists, based in Atlantic Canada."
+    lead: 'A specialist recruitment firm based in Atlantic Canada, hiring for clients across Canada.', // the intro's line; text[0] says it at more length
     text: [
       'We are a specialist recruitment firm based in Atlantic Canada catering to the needs of a broad spectrum of clients across Canada.',
       'Focusing on a wide variety of administrative positions, we assist employers with the candidate search process and meet with qualified candidates looking for that next, great opportunity.',
