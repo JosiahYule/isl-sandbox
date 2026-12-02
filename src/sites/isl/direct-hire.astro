@@ -8,7 +8,6 @@ import CtaBand from '../../components/CtaBand.astro';
 import Steps from '../../components/Steps.astro';
 import UnitChart from '../../components/UnitChart.astro';
 import Photo from '../../components/Photo.astro';
-import Proof from '../../components/Proof.astro';
 import Reviews from '../../components/Reviews.astro';
 import PersonCard from '../../components/PersonCard.astro';
 import { stock } from '../../data/photos.js';
@@ -78,6 +77,8 @@ const terms = [
     </div>
   </section>
 
+  <Reviews dark />
+
   <section class="section section--rule">
     <div class="wrap">
       <div class="section-head"><h2>Your direct hire recruiters</h2></div>
@@ -88,9 +89,6 @@ const terms = [
       </ul>
     </div>
   </section>
-
-  <Proof index={0} tint />
-  <Reviews />
 
   <CtaBand title="Start your next key hire." text="Tell us about the role. A direct hire recruiter will set up a call within one business day." href="/hire/?service=direct" label="Start a search" service="direct" />
 </Base>
