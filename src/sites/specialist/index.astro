@@ -19,7 +19,7 @@ const c = copy.home;
 const why = c.why.filter(([t]) => !/contingency/i.test(t));
 const orgSchema = {
   '@context': 'https://schema.org', '@type': 'EmploymentAgency', name: brand.name, url: brand.siteUrl,
-  telephone: '+1-' + brand.mainPhone, foundingDate: String(brand.since), areaServed: 'Atlantic Canada',
+  telephone: '+1-' + brand.mainPhone, foundingDate: String(brand.since), areaServed: 'Canada',
   sameAs: social.map((s) => s.href),
   department: offices.map((o) => ({ '@type': 'EmploymentAgency', name: `${brand.name} ${o.city}`, telephone: '+1-' + o.phone, address: o.address })),
 };

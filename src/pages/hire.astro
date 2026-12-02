@@ -133,7 +133,6 @@ const afterSteps = [
           </div>
         </div>
         <p class="r-reach"><a class="r-tel" href={tel}>{brand.mainPhone}</a><a class="r-mail" hidden></a></p>
-        <p class="r-note" hidden></p>
         {hire.routing === 'people' && <p class="r-promise">Replies within one business day.</p>}
       </div>
     </div>
@@ -183,25 +182,23 @@ const afterSteps = [
       $('.r-name').textContent = 'The office nearest the work';
       $('.r-role').textContent = '';
       $('.r-ini').textContent = said.short; (card.querySelector('.r-face img') as HTMLImageElement).hidden = true;
-      $('.r-mail').hidden = true; $('.r-note').hidden = true;
+      $('.r-mail').hidden = true;
       toLine.textContent = ''; replier = 'A recruiter';
       return;
     }
-    // AS and ADS: the office that covers the province (outside Atlantic Canada, the head office)
+    // AS and ADS: the office that covers the province (elsewhere in Canada, the head office)
     if (said.routing === 'office') {
       const o = (place && place.province && said.offices[place.province]) || Object.values(said.offices)[0];
       $('.r-name').textContent = `Our ${o.city} office`;
       $('.r-role').textContent = o.address;
       $('.r-ini').textContent = said.short; (card.querySelector('.r-face img') as HTMLImageElement).hidden = true;
       const telA = $('.r-tel') as HTMLAnchorElement; telA.textContent = o.phone; telA.href = 'tel:+1' + o.phone.replace(/\D/g, '');
-      $('.r-mail').hidden = true; $('.r-note').hidden = true;
+      $('.r-mail').hidden = true;
       replier = `Our ${o.city} office`;
       toLine.textContent = `This goes to our ${o.city} office.`;
       return;
     }
-    // Contract can't be staffed outside Atlantic Canada: that request goes to a permanent search
-    const asked = outside && svc !== 'direct' ? 'direct' : svc;
-    const r = route({ audience: 'employer', service: asked === 'direct' ? 'direct' : asked === 'unsure' ? 'unsure' : 'contract', place });
+    const r = route({ audience: 'employer', service: svc === 'direct' ? 'direct' : svc === 'unsure' ? 'unsure' : 'contract', place });
     const p = r.person;
     const name = p?.name || `Our ${r.office.city} office`;
     $('.r-name').textContent = name;
@@ -214,9 +211,6 @@ const afterSteps = [
     const telA = $('.r-tel') as HTMLAnchorElement; telA.textContent = phone; telA.href = 'tel:+1' + phone.replace(/\D/g, '');
     const mail = $('.r-mail') as HTMLAnchorElement;
     if (p?.email) { mail.textContent = p.email; mail.href = 'mailto:' + p.email; mail.hidden = false; } else mail.hidden = true;
-    const note = $('.r-note');
-    note.hidden = !(outside && svc !== 'direct');
-    note.textContent = 'Contract staffing is in Atlantic Canada only, so this goes to our permanent search team.';
     replier = p?.first || `Our ${r.office.city} office`;
     toLine.textContent = `This goes to ${p ? p.name : `our ${r.office.city} office`}, who'll reply within one business day.`;
   }
@@ -385,7 +379,6 @@ const afterSteps = [
   .r-reach { display: grid; gap: 2px; margin: 0; font-weight: var(--fw-bold); }
   .r-reach a { color: var(--ink); text-decoration: none; width: fit-content; }
   .r-reach a:hover { text-decoration: underline; }
-  .r-note { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); }
   .r-promise { margin: 0; padding-top: var(--s3); border-top: 1px solid var(--line); font-size: var(--fs-small); color: var(--ink-soft); }
 
   @media (max-width: 960px) {

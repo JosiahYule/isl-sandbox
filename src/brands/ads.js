@@ -9,10 +9,10 @@ export const brand = {
   name: 'Administrative Staffing',
   short: 'ADS',
   wordmark: ['Administrative', 'Staffing'],
-  tagline: 'Atlantic Canada’s specialist recruitment firm for administrative professionals.',
+  tagline: 'Specialist recruitment for administrative professionals, based in Atlantic Canada.',
   since: 2006,
-  scope: 'Office and administrative recruitment across Atlantic Canada.',
-  titleTail: 'Office and administrative recruitment in Atlantic Canada',
+  scope: 'Office and administrative recruitment across Canada.',
+  titleTail: 'Office and administrative recruitment across Canada',
   // Stand-in: the small preview inside the .ai file (the file itself arrived damaged).
   // TODO: replace with an SVG or large PNG export of the logo.
   logo: url('/brands/ads-logo.png'),
@@ -23,7 +23,7 @@ export const brand = {
   email: 'info@accountantstaffing.com', // the address the live privacy policy gives (read October 30, 2026)
   resumeEmail: '',
   mainPhone: '902-491-1301',
-  footerAbout: 'Atlantic Canada’s specialist recruitment firm for administrative professionals. Locally owned and operated.',
+  footerAbout: 'Specialist recruitment for administrative professionals across Canada. Locally owned and operated in Atlantic Canada.',
   loginUrl: '',
   // Colours from administrativestaffing.ca's own stylesheet (its Squarespace palette):
   //   orange     hsl(29 87% 54%)  #f08624  section backgrounds, button text

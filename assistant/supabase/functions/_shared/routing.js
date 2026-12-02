@@ -49,7 +49,7 @@ export const PEOPLE = {
   },
   chance: {
     name: "Chance Skauge", first: "Chance", office: "charlottetown", slug: "chance-skauge",
-    handles: "New client requests, all of PEI and outside Atlantic Canada",
+    handles: "New client requests, all of PEI and the rest of Canada",
     phone: "902-393-3217", email: "chance@integratedstaffing.ca", photo: cdn("ed563cb9-3419-44a3-a7e5-59589393f3c7/Headshot+-+Chance+Skauge.jpg"),
   },
   skylar: {
@@ -145,7 +145,7 @@ export function placeFrom(text) {
   const t = " " + String(text || "").toLowerCase().replace(/[’]/g, "'") + " ";
   if (OUTSIDE.test(t)) {
     const m = t.match(OUTSIDE);
-    return { province: "", city: "", rural: false, outside: true, label: /elsewhere|across|anywhere|outside/.test(m[0]) ? "outside Atlantic Canada" : title(m[0].trim()) };
+    return { province: "", city: "", rural: false, outside: true, label: /elsewhere|across|anywhere|outside/.test(m[0]) ? "elsewhere in Canada" : title(m[0].trim()) };
   }
   let city = "", province = "";
   for (const [code, towns] of Object.entries(TOWNS)) {

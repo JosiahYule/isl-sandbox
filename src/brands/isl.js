@@ -15,8 +15,8 @@ export const brand = {
   tagline: 'Employment solutions on demand.',
   since: 2013,
   // One positioning line, used everywhere scope is mentioned.
-  scope: 'Offices across Atlantic Canada. Permanent search nationwide.',
-  titleTail: 'Contract and permanent staffing in Atlantic Canada', // the homepage's browser-tab title
+  scope: 'Based in Atlantic Canada. Hiring anywhere in Canada.',
+  titleTail: 'Contract and permanent staffing across Canada', // the homepage's browser-tab title
   logo: `${cdn}/b4aaffd0-9d0e-4194-8851-2293b7d65d88/Integrated+Staffing+Full+Logo+-+Vector+File.png?format=750w`,
   footerLogoHeight: 52, // the footer's logo, a bit larger than the 40px default
   favicon: '/favicon.svg',
@@ -80,7 +80,7 @@ export const stats = [
   { key: 'reviews', value: fetchedReviews.fiveStar ? `${Math.floor(fetchedReviews.fiveStar / 10) * 10}+` : '200+', label: 'five-star Google reviews' },
   { key: 'retention', value: '92%', label: 'retention on direct hire placements' },
   { key: 'timeToFill', value: '47', label: 'day average time to fill (direct hire)' },
-  { key: 'years', value: `${new Date().getFullYear() - brand.since}+`, label: 'years placing people in Atlantic Canada' },
+  { key: 'years', value: `${new Date().getFullYear() - brand.since}+`, label: 'years placing people' },
 ];
 
 export const testimonials = [

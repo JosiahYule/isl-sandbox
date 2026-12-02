@@ -96,11 +96,9 @@ Deno.serve(async (req) => {
   if (!(await verifyTurnstile(body.turnstile, clientIp(req, ENV), ENV))) return new Response(JSON.stringify({ ok: false, error: "human" }), { status: 400, headers });
 
   // Same routing as the page's "Who'll reply" card
-  // (contract can't be staffed outside Atlantic Canada, so that request goes to a permanent search)
   const outside = /elsewhere/i.test(f.location);
-  const place = outside ? { outside: true, province: "", city: "", rural: false, label: "outside Atlantic Canada" } : placeFrom(f.location);
-  const asked = outside && f.service !== "direct" ? "direct" : f.service;
-  const r = route({ audience: "employer", service: asked, place });
+  const place = outside ? { outside: true, province: "", city: "", rural: false, label: "elsewhere in Canada" } : placeFrom(f.location);
+  const r = route({ audience: "employer", service: f.service, place });
   const to = r.person?.email || FALLBACK;
   const who = r.person?.name || (r.office ? `${r.office.city} office` : "ISL");
 
