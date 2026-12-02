@@ -23,6 +23,13 @@ export const copy = {
       ['Relationships', 'We take a personal approach, getting to know candidates well beyond their resumes to recommend people who will truly thrive in your role.'],
       ['Fit', 'Whether the opportunity is a one-week contract or a permanent role, our focus is always on finding the absolute best candidate for your position and your company culture.'],
     ],
+    // The homepage shows these short versions (Dec 2, 2026: lighter pages); the live site's are above
+    whyShort: [
+      ['Specialization', 'Accounting and finance is all we recruit for.'],
+      ['Quick turnaround', 'We already know the candidates, so searches move fast.'],
+      ['Relationships', 'We get to know people beyond their resumes.'],
+      ['Fit', 'The right person for the role and your culture, whether it’s a one-week contract or permanent.'],
+    ],
     rolesTitle: 'What our clients are looking for',
     rolesText: [
       'When employers call us for recruitment assistance, we obtain very detailed information about the skills, experience and educational requirements for the position as well as other soft skills that would result in a great match.',
@@ -45,7 +52,7 @@ export const copy = {
 
   // Employers  (EXACT)
   employers: {
-    title: 'Staffing solutions for employers.',
+    title: 'Hire with a specialist.', // live: "Staffing solutions for employers."
     intro: [
       'What’s in a name? In our case… everything. At Accountant Staffing, our sole focus is the recruitment and placement of the most talented permanent or temporary accounting professionals. Years of experience enables us to deliver professional results. Fast.',
       'The Accountant Staffing team will work with you to develop an understanding of your operations and find you the right worker for the job. Our unmatched flexibility and convenience offers a smart way to screen prospective employees before integrating them into your team.',
@@ -76,7 +83,7 @@ export const copy = {
 
   // Permanent Recruitment FAQ  (questions and answers EXACT)
   permanent: {
-    title: 'Permanent recruitment FAQ',
+    title: 'Permanent recruitment, explained.', // live: "Permanent recruitment FAQ"
     faq: [
       ['How long does it take to fill a position?', [
         'As a local firm specializing in accounting recruitment, we meet with and register candidates at all levels on an ongoing basis. The result is a strong network of contacts in our industry and the ability to assist employers with their recruitment needs quickly and within their timeline.',
@@ -95,7 +102,7 @@ export const copy = {
 
   // Temporary Recruitment FAQ  (questions and answers EXACT)
   temporary: {
-    title: 'Temporary recruitment FAQ',
+    title: 'Temporary recruitment, explained.', // live: "Temporary recruitment FAQ"
     faq: [
       ['What types of temporary roles do you fill?', [
         'Employers may require temporary assistance for a variety of reasons. Here are just a few:',
@@ -113,7 +120,7 @@ export const copy = {
 
   // Job Seekers  (EXACT; the meeting paragraphs are split into steps, in the live order)
   seekers: {
-    title: 'Job placement solutions for workers.',
+    title: 'Find your next role.', // live: "Job placement solutions for workers."
     intro: [
       'At Accountant Staffing, our sole focus is the recruitment and placement of talented accounting and finance professionals across Canada.',
       'Whether you are looking for a permanent career change or the flexibility and experience that can be gained from temporary assignments, we can help.',
@@ -162,7 +169,7 @@ export const copy = {
 
   // About Us  (EXACT)
   about: {
-    title: 'The only financial recruitment specialists.',
+    title: 'The finance hiring specialists.', // live: "The only financial recruitment specialists."
     text: [
       'Accountant Staffing is the only specialist recruitment firm in Atlantic Canada focusing on accounting and finance positions.',
       'We assist employers across Canada with junior to senior level and temporary or permanent staffing requirements. So whatever your staffing requirements from Junior Accounting Clerk to CFO – we are here to help.',

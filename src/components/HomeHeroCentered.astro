@@ -76,6 +76,11 @@ const sayCount = jobs.length >= 10;
   /* An even wash: the words sit in the middle, so the whole photo is darkened, a little more at the top for the menu */
   .hero-bg::after { content: ''; position: absolute; inset: 0;
     background: linear-gradient(180deg, rgb(10 10 10 / 0.72) 0%, rgb(10 10 10 / 0.55) 35%, rgb(10 10 10 / 0.6) 100%); }
+  /* The photo holds still while the page scrolls over it: pinned to the screen, and clipped to the hero's box */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-bg { clip-path: inset(0); }
+    .hero-bg :global(.photo) { position: fixed; inset: 0; height: 100vh; }
+  }
   :global(.motion) .hero-bg :global(img) { transform: scale(1.08); transition: transform 2.6s var(--ease); }
   :global(.motion) .hero-bg.is-in :global(img) { transform: none; }
 
