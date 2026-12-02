@@ -7,7 +7,6 @@ import CanadaMap from '../../components/CanadaMap.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Steps from '../../components/Steps.astro';
 import UnitChart from '../../components/UnitChart.astro';
-import Photo from '../../components/Photo.astro';
 import Reviews from '../../components/Reviews.astro';
 import PersonCard from '../../components/PersonCard.astro';
 import { stock } from '../../data/photos.js';
@@ -36,16 +35,22 @@ const terms = [
 ];
 ---
 <Base assistantMode="employer" title="Direct hire recruitment" description="Permanent recruitment for hard-to-fill roles anywhere in Canada, with a 90-day replacement guarantee.">
-  <PageHero title="Permanent hires, searched coast to coast." lead="Targeted recruitment for hard-to-fill, full-time roles.">
+  <PageHero title="Permanent hires, searched coast to coast." lead="Targeted recruitment for hard-to-fill, full-time roles." photo={{ ...stock.interview, position: 'center 40%' }}>
     <Button href="/hire/?service=direct" size="lg">Start a search</Button>
-    <Fragment slot="aside"><CanadaMap /></Fragment>
   </PageHero>
 
   <section class="section section--rule">
     <div class="wrap">
       <div class="section-head"><h2>How a search runs</h2></div>
       <Steps steps={steps} tone="direct" dashedLast />
-      <div class="wide" data-reveal><Photo src={stock.interview.src} alt={stock.interview.alt} ratio="21/9" sizes="(max-width: 1320px) 100vw, 1240px" position="center 40%" /></div>
+    </div>
+  </section>
+
+  <!-- Where we've placed permanent hires: every dot a real placement (src/data/placements.js) -->
+  <section class="section placed">
+    <div class="wrap placed-grid">
+      <h2>Placed coast<br /> to coast.</h2>
+      <div class="placed-map"><CanadaMap /></div>
     </div>
   </section>
 
@@ -94,7 +99,9 @@ const terms = [
 </Base>
 
 <style>
-  .wide { margin-top: clamp(3rem, 6vw, 5rem); }
+  .placed-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s6) clamp(2rem, 5vw, 5rem); align-items: center; }
+  .placed-grid h2 { margin: 0; }
+  @media (max-width: 860px) { .placed-grid { grid-template-columns: 1fr; } }
 
   /* Retention: the dot chart beside three figures */
   .stay { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: center; margin-bottom: var(--s8); }
@@ -111,7 +118,6 @@ const terms = [
     .stay { grid-template-columns: 1fr; }
     .stay :global(.units) { max-width: 240px; }
     .people { grid-template-columns: 1fr 1fr; }
-    .wide :global(.frame) { aspect-ratio: 3 / 2 !important; }
   }
   @media (max-width: 640px) { .figs { grid-template-columns: 1fr; } }
 </style>
