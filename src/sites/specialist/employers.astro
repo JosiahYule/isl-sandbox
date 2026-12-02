@@ -35,7 +35,7 @@ const svcs = [
   <section class="section section--tint">
     <div class="wrap approach">
       <div>
-        <div class="section-head"><h2>{c.approachTitle}</h2><p class="sub">{c.approachSub}</p></div>
+        <div class="section-head"><h2>{c.approachTitle}</h2></div>
         <Photo src={pagePhotoSrc.src} alt={pagePhotoSrc.alt} ratio="4/3" sizes="(max-width: 900px) 100vw, 45vw" position="center 40%" />
       </div>
       <ul class="sources" data-stagger>
@@ -66,8 +66,7 @@ const svcs = [
 
 <style>
   .approach { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) clamp(2rem, 6vw, 6rem); align-items: start; }
-  .approach .section-head { margin-bottom: 0; }
-  .sub { color: var(--ink-soft); margin-top: var(--s3); }
+  .approach .section-head { margin-bottom: var(--s5); }
   .sources { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
   .sources li { padding: var(--s4) 0 var(--s4) var(--s5); border-bottom: 1px solid var(--line); position: relative; }
   .sources li::before { content: ''; position: absolute; left: 0; top: calc(var(--s4) + 0.55em); width: 8px; height: 8px; background: var(--direct); border-radius: 50%; }

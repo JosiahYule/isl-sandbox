@@ -61,7 +61,6 @@ export const copy = {
       'The Administrative Staffing team will work with you to develop an understanding of your operations and find you the right worker for the job. Our unmatched flexibility and convenience offers a smart way to screen prospective employees before integrating them into your team.',
     ],
     approachTitle: 'Our approach',
-    approachSub: 'Resources to attract skilled candidates',
     approachText: [
       'We use extensive resources to attract skilled candidates who are actively searching for new opportunities, as well as those who aren’t actively looking themselves, but are open to opportunities presented to them.',
       'We have built a reputation of consistently providing high quality recruitment services to our clients. Our experienced recruiters are able to respond very quickly to clients’ staffing requirements through:',
