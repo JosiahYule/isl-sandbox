@@ -11,10 +11,10 @@
     { "key": "cand-kitchen-chop", "id": "y-XZf_TNRms", "alt": "A chef chopping vegetables in a restaurant kitchen", "credit": "Pylyp Sukhenko" },
     { "key": "cand-kitchen-team", "id": "wX5ovQUk0bY", "alt": "Restaurant staff working together in a kitchen", "credit": "Precious Madubuike" },
     { "key": "cand-kitchen-grill", "id": "DBxW9qSsbLQ", "alt": "A cook preparing food on a commercial grill", "credit": "Emmanuel M" },
-    { "key": "cand-office-laptop", "id": "-Ym_TFojbQ8", "alt": "A woman working on a laptop at an office desk", "credit": "Vitaly Gariev" },
+    { "key": "cand-office-laptop", "id": "-Ym_TFojbQ8", "src": "https://images.unsplash.com/photo-1758876021772-2684360dfc97", "alt": "A woman working on a laptop at an office desk", "credit": "Vitaly Gariev" },
     { "key": "cand-office-documents", "id": "Vvn0OD0IxBM", "src": "https://images.unsplash.com/photo-1758876201660-103984519266", "alt": "A woman working with documents at an office desk", "credit": "Vitaly Gariev" },
-    { "key": "cand-office-notebook", "id": "Ad2TAPEhliE", "alt": "A woman writing in a notebook at an office desk", "credit": "Vitaly Gariev" },
-    { "key": "cand-office-team", "id": "sOwh2ZHMGRQ", "alt": "A woman working on a laptop in a busy office", "credit": "Vitaly Gariev" },
+    { "key": "cand-office-notebook", "id": "Ad2TAPEhliE", "src": "https://images.unsplash.com/photo-1758874384555-37d50c0ee81a", "alt": "A woman writing in a notebook at an office desk", "credit": "Vitaly Gariev" },
+    { "key": "cand-office-team", "id": "sOwh2ZHMGRQ", "src": "https://images.unsplash.com/photo-1758873271949-742d6648b6b0", "alt": "A woman working on a laptop in a busy office", "credit": "Vitaly Gariev" },
     { "key": "cand-waste-landfill", "id": "TQuq2OtLBNU", "src": "https://images.unsplash.com/photo-1717667745836-145a38948ebf", "alt": "A worker in orange high-visibility clothing at a waste site", "credit": "Nathan Cima" },
     { "key": "cand-waste-dumpsters", "id": "J7txx-Lj6tU", "alt": "A worker sorting materials beside dumpsters", "credit": "David Klein" },
     { "key": "cand-waste-truck", "id": "iR4mClggzEU", "alt": "Workers loading a garbage truck", "credit": "zibik" }

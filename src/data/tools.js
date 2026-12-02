@@ -30,13 +30,6 @@ export const tools = [
     cta: 'See the pay',
   },
   {
-    key: 'job-ad-check', preview: 'ad',
-    title: 'Job ad check',
-    who: 'For employers',
-    d: 'A score and fixes for your job ad, the pay rules in your province, and your pay against our open jobs.',
-    cta: 'Check my ad',
-  },
-  {
     key: 'resume-check', preview: 'resume',
     title: 'Resume check',
     who: 'For job seekers',
@@ -47,9 +40,7 @@ export const tools = [
   // Each brand lists the tools it has (src/brands/): AS and ADS have no pay tool yet
   .filter((t) => brandTools.list.includes(t.key))
   .sort((a, b) => brandTools.list.indexOf(a.key) - brandTools.list.indexOf(b.key)) // in the brand's order
-  .map((t) => ({ ...t, url: url(`/learn/tools/${t.key}/`) }))
-  // Without pay on their open jobs, the job ad check can't compare pay (AS, ADS for now)
-  .map((t) => (t.key === 'job-ad-check' && !brandTools.list.includes('pay-on-open-jobs') ? { ...t, d: 'A score and fixes for your job ad, and the pay rules in your province.' } : t));
+  .map((t) => ({ ...t, url: url(`/learn/tools/${t.key}/`) }));
 
 export const guides = [
   { ...post('wage-guide-atlantic-canada-2026'), who: 'For employers and job seekers', d: 'Entry-level to top-of-market hourly rates, by industry and role.' },

@@ -65,8 +65,18 @@ export const cta = {
 };
 
 // The Learn tools both brands have (no pay tool: the sample jobs carry no pay yet)
+// The photo behind each page's intro (keys from src/data/stock.json or photos.js). The team photo is
+// the whole group across all three brands.
+export const pagePhotos = {
+  employers: { key: 'cand-office-team', position: 'center 35%' },
+  seekers: { key: 'cand-office-laptop', position: 'center 40%' },
+  permanent: { key: 'interview', position: 'center 40%' },
+  temporary: { key: 'cand-office-documents', position: 'center 40%' },
+  about: { key: 'teamTogether', position: 'center 80%' },
+};
+
 export const toolsBase = {
-  list: ['true-cost-of-an-employee', 'job-ad-check', 'resume-check'],
+  list: ['true-cost-of-an-employee', 'resume-check'], // Job ad check removed Dec 2, 2026 (it coaches employers to do our job)
   cost: {
     title: 'One rate covers it.',
     text: 'With temporary staffing, the contractor is on our payroll. Their pay, employer EI and CPP, payroll and our fee are in one hourly rate.',

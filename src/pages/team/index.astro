@@ -23,7 +23,7 @@ const filters = [
 ].filter((f) => f.key === '' || f.n > 0); // no empty filters
 ---
 <Base title="Our team" description={`Meet the ${brand.name} team across ${brand.key === 'isl' ? 'Nova Scotia, New Brunswick, PEI, and Newfoundland and Labrador' : 'Atlantic Canada'}.`}>
-  <PageHero photo={brand.key === 'isl' ? { ...photos.teamTogether, position: 'center 80%' } : undefined} title="The people behind every placement." />
+  <PageHero photo={{ ...photos.teamTogether, position: 'center 80%' }} title="The people behind every placement." />
 
   <!-- No profiles yet (AS and ADS): the offices, so the page still gets someone to a person -->
   {team.length === 0 && (

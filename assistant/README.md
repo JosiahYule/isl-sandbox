@@ -240,7 +240,7 @@ everyone else sees no chat while it's paused.
 - The **apply and job-detail URL formats** at the top of `jobs.js` (`SITE`). They're built from your job board work but should be clicked through on the real site.
 - The **Employers** wording in `assistant.js` points people somewhere real.
 - `SITE.hirePath` and `SITE.toolsPath` in `jobs.js`: the request form and the tools are only on the sandbox so far.
-- The payroll rates in `payroll.js` each January, and the pay-in-job-ads rules in `src/lib/jobad.js` when a province changes them (Nova Scotia and Newfoundland and Labrador are expected to).
+- The payroll rates in `payroll.js` each January.
 
 ## Running the tests
 

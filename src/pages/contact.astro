@@ -18,7 +18,7 @@ const cities = offices.map((o) => o.city);
 const cityList = cities.slice(0, -1).join(', ') + ' and ' + cities.at(-1);
 ---
 <Base title="Contact" footerOffices={false} description={`Contact ${brand.name} in ${cityList}.`}>
-  <PageHero photo={brand.key === 'isl' ? { ...stock.halifax, position: 'center 60%' } : undefined} title="Talk to the office nearest you." lead="Or start with what you need, and we'll route you to the right recruiter." />
+  <PageHero photo={{ ...stock.halifax, position: 'center 60%' }} title="Talk to the office nearest you." lead="Or start with what you need, and we'll route you to the right recruiter." />
 
   <section class="section section--rule">
     <div class="wrap">

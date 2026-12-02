@@ -9,6 +9,8 @@ import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { field, terms, copy } from '../../data/site.js';
 import { url } from '../../lib/url.js';
+import { introPhoto } from '../../data/photos.js';
+import { pagePhotos } from '../../brands/specialist.js';
 
 const c = copy.temporary;
 const facts = [
@@ -18,7 +20,7 @@ const facts = [
 ];
 ---
 <Base assistantMode="employer" title={c.title} description={`Temporary ${field.short} staffing across Canada: how fast, how long, what it costs, and moving a contractor to permanent.`}>
-  <PageHero title={c.title} lead={`Temporary ${field.short} staffing across Canada.`}>
+  <PageHero title={c.title} lead={`Temporary ${field.short} staffing across Canada.`} photo={introPhoto(pagePhotos.temporary)}>
     <Button href="/hire/?service=contract" size="lg">Request a contractor</Button>
     <a class="textlink" href={url('/employers/')}>How our process works</a>
   </PageHero>

@@ -10,6 +10,8 @@ import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { field, copy } from '../../data/site.js';
 import { url } from '../../lib/url.js';
+import { introPhoto } from '../../data/photos.js';
+import { pagePhotos } from '../../brands/specialist.js';
 
 const c = copy.permanent;
 const facts = [
@@ -19,7 +21,7 @@ const facts = [
 ];
 ---
 <Base assistantMode="employer" title={c.title} description={`Permanent ${field.short} recruitment across Canada: how long it takes, what it costs, and the six-month guarantee.`}>
-  <PageHero title={c.title} lead={`Permanent ${field.short} recruitment across Canada.`}>
+  <PageHero title={c.title} lead={`Permanent ${field.short} recruitment across Canada.`} photo={introPhoto(pagePhotos.permanent)}>
     <Button href="/hire/?service=direct" size="lg">Start a search</Button>
     <a class="textlink" href={url('/employers/')}>How our process works</a>
   </PageHero>
