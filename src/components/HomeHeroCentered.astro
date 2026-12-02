@@ -86,7 +86,7 @@ const sayCount = jobs.length >= 10;
 
   /* The search: one white bar across the hero's bottom edge, half over the photo */
   .search-wrap { position: absolute; left: 0; right: 0; bottom: calc(var(--bar) / -2); }
-  .search { display: grid; grid-template-columns: 1.7fr 1fr auto; height: var(--bar); max-width: 52rem; margin: 0 auto; background: #fff; box-shadow: 0 14px 40px rgb(0 0 0 / 0.14); }
+  .search { display: grid; grid-template-columns: 1.7fr 1fr auto; height: var(--bar); max-width: 52rem; margin: 0 auto; background: #fff; border: 1px solid var(--line); } /* a hairline, so the half on white keeps its edge */
   .search input, .search select { font: inherit; font-size: var(--fs-body); color: var(--ink); background: transparent; border: 0; min-width: 0; padding: 0 1.4rem; }
   .search select { border-left: 1px solid var(--line); appearance: none; cursor: pointer; padding-right: 2.6rem;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23555' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 1.1rem center / 14px; }
@@ -112,7 +112,7 @@ const sayCount = jobs.length >= 10;
     .hero-inner { min-height: min(72svh, 600px); padding-block: calc(var(--s7) + var(--header-h)) var(--s5); }
     /* Phones: the search sits inside the hero, under the words, its parts stacked */
     .search-wrap { position: static; padding-bottom: var(--s7); }
-    .search { grid-template-columns: 1fr auto; height: auto; box-shadow: none; }
+    .search { grid-template-columns: 1fr auto; height: auto; }
     .search input { grid-column: 1 / -1; height: 56px; border-bottom: 1px solid var(--line); }
     .search select { border-left: 0; height: 56px; }
     .search button { padding: 0 1.3rem; }

@@ -1,8 +1,7 @@
 ---
 // SITE FOOTER
 // The brand's contact line and three columns of links (employers, job seekers, the company), then the
-// sister companies, the scam warning and the legal line, with the brand's first word set large and
-// faint along the bottom. It follows the closing call to action without a break (CtaBand.astro).
+// sister companies, the scam warning and the legal line. It follows the closing call to action without a break (CtaBand.astro).
 import { brand, nav, services, social, images } from '../data/site.js';
 import { tools } from '../data/tools.js';
 import { url } from '../lib/url.js';
@@ -43,11 +42,6 @@ const sisters = [
   const b = brands[n.key].brand;
   return { ...n, name: b.name, href: __LIVE__ ? b.siteUrl : sandboxHref[n.key], logo: asset(b.logoWhite ?? b.logo), invert: !b.logoWhite };
 });
-// The first word of the name, large along the bottom ("INTEGRATED", "ACCOUNTANT", "ADMINISTRATIVE")
-const word = (brand.wordmark?.[0] ?? brand.name.split(' ')[0]).toUpperCase();
-// Drawn as SVG text stretched to exactly the page width, so any word fills it: the size is set so the
-// word is about that wide anyway, and textLength takes up the last few percent
-const wordSize = Math.round(1000 / (word.length * 0.64));
 ---
 <footer class="footer on-dark">
   <div class="wrap">
@@ -90,15 +84,10 @@ const wordSize = Math.round(1000 / (word.length * 0.64));
       {social.length > 0 && <ul class="social">{social.map((s) => <li><a href={s.href}>{s.label}</a></li>)}</ul>}
     </div>
   </div>
-  <div class="wrap word" aria-hidden="true">
-    <svg viewBox={`0 0 1000 ${Math.round(wordSize * 0.62)}`} preserveAspectRatio="xMidYMin meet" focusable="false">
-      <text x="0" y={Math.round(wordSize * 0.74)} textLength="1000" lengthAdjust="spacingAndGlyphs" font-size={wordSize}>{word}</text>
-    </svg>
-  </div>
 </footer>
 
 <style>
-  .footer { padding-top: var(--s7); overflow: hidden; }
+  .footer { padding-block: var(--s7) var(--s6); }
   .footer a { text-decoration: none; }
   .footer a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); align-content: start; }
@@ -129,10 +118,6 @@ const wordSize = Math.round(1000 / (word.length * 0.64));
   .social { display: flex; gap: var(--s4); }
   .social a { color: var(--on-dark-soft); }
 
-  /* The first word of the name across the full width, faint, its lower edge cut off by the page */
-  .word { margin-top: var(--s6); }
-  .word svg { display: block; width: 100%; height: auto; overflow: hidden; }
-  .word text { font-family: var(--font); font-weight: 700; letter-spacing: -0.02em; fill: rgb(255 255 255 / 0.06); user-select: none; }
 
   @media (max-width: 900px) {
     .cols { grid-template-columns: 1fr 1fr; }
@@ -143,5 +128,5 @@ const wordSize = Math.round(1000 / (word.length * 0.64));
     .sisters { grid-template-columns: 1fr; }
   }
   /* Room under the last line for the chat button, which stays in the bottom corner */
-  @media (max-width: 600px) { .footer { padding-bottom: 64px; } }
+  @media (max-width: 600px) { .footer { padding-bottom: calc(var(--s6) + 64px); } }
 </style>
