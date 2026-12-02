@@ -11,9 +11,10 @@
 export const copy = {
   // Homepage  (EXACT, except the headline, the search label, "Request talent" and the shortened lead, which are the new site's)
   home: {
-    // The new site's headline, in the same shape as Accountant Staffing's ("From clerk to CFO. Hires that add up."):
-    // the junior and senior ends of the roles below. The live site's was "Focused on staffing administrative positions."
-    h1: ['From reception to executive assistant.', 'Hires that run the office.'],
+    // The new site's headline, short enough to set at the same size as AS's and ISL's (Dec 2, 2026: "From
+    // reception to executive assistant. Hires that run the office." was too long). The lead says the range.
+    // The live site's was "Focused on staffing administrative positions."
+    h1: ['Hires that run', 'the office.'],
     // Shortened from the live site's 55-word paragraph (November 2026), which filled the hero on a phone
     lead: 'Temporary and permanent administrative staff for employers across Canada, junior to senior.',
     findJob: 'Find your next job!',
