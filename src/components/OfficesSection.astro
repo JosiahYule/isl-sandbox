@@ -5,7 +5,7 @@
 import AtlanticMap from './AtlanticMap.astro';
 const { lines, lead } = Astro.props;
 ---
-  <section class="section section--tint local">
+  <section class="section local">
     <div class="wrap local-grid">
       <div class="local-copy">
         <h2>{lines.map((t, i) => <>{i > 0 && " "}<span class="line">{t}</span></>)}</h2>

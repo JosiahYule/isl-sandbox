@@ -1,141 +1,132 @@
 ---
 // SITE FOOTER
-// The offices row is the most useful thing in a staffing footer: a direct line to each office.
-// Just the city and its phone: the addresses are on the office pages and Contact, and the jobs near
-// each office are in the Find work menu.
-import { brand, nav, offices, social, images } from '../data/site.js';
+// The brand's contact line and three columns of links (employers, job seekers, the company), then the
+// sister companies, the scam warning and the legal line. It follows the closing call to action without a break (CtaBand.astro).
+import { brand, nav, services, social, images } from '../data/site.js';
+import { tools } from '../data/tools.js';
 import { url } from '../lib/url.js';
 import { asset } from '../lib/img.js';
-import { areas } from '../data/areas.js';
 import { brands } from '../brands/index.js';
-const { offices: showOffices = true } = Astro.props;
+// offices: kept so older pages that pass it still build; the offices are on the homepage map,
+// the office pages and Contact
 const year = new Date().getFullYear(); // never goes stale
 const tel = (n) => `tel:+1${n.replaceAll('-', '')}`;
-const areaKey = (city) => areas.find((a) => a.label === city)?.key;
-const officeKey = (city) => brand.officePages && areaKey(city); // only ISL has a page per office
-// THREE BRANDS, ONE NETWORK: the three sister firms side by side, each logo linking to its site (the
-// sandbox previews here, the real sites in a live or Squarespace build). The one you're on has a brighter outline.
-// Always in the same order on all three sites, so the family reads the same everywhere.
+const tool = (key) => tools.find((t) => t.key === key);
+const navTo = (href) => nav.find((n) => n.href === href);
+const link = (label, href) => (label && href ? { label, href: url(href) } : null);
+// The three columns. ISL and the two specialist brands name their pages differently, so the labels
+// come from each brand's own menu and services where they can.
+const cols = [
+  { title: 'Employers', links: [
+    link(services.contract.name, services.contract.href),
+    link(services.direct.name, services.direct.href),
+    brand.key !== 'isl' && link('Employer questions', '/employers/'),
+    link('Request talent', '/hire/'),
+  ] },
+  { title: 'Job seekers', links: [
+    link(navTo('/find-work/')?.label, '/find-work/'),
+    brand.key !== 'isl' && link('Job seeker questions', '/job-seekers/'),
+    tool('resume-check') && { label: tool('resume-check').title, href: tool('resume-check').url },
+    tool('jobs-report') && { label: tool('jobs-report').title, href: tool('jobs-report').url },
+  ] },
+  { title: 'Company', links: ['/about/', '/team/', '/learn/', '/contact/'].map((h) => link(navTo(h)?.label, h)) },
+].map((c) => ({ ...c, links: c.links.filter(Boolean) }));
+// SISTER COMPANIES: the other two brands, each logo linking to its site (the sandbox previews here,
+// the real sites in a live or Squarespace build). Always in the same order.
 const sandboxHref = { isl: '/isl-sandbox/', as: '/isl-sandbox/as/', ads: '/isl-sandbox/ads/' };
-const network = [
-  { key: 'isl', what: 'Contract and permanent staffing, every industry', h: 48 },
+const sisters = [
+  { key: 'isl', what: 'Contract and permanent staffing, every industry', h: 40 },
   { key: 'as', what: 'Accounting and finance professionals', h: 34 },
-  { key: 'ads', what: 'Office and administrative professionals', h: 46 },
-].map((n) => {
+  { key: 'ads', what: 'Office and administrative professionals', h: 44 },
+].filter((n) => n.key !== brand.key).map((n) => {
   const b = brands[n.key].brand;
-  return { ...n, name: b.name, href: __LIVE__ ? b.siteUrl : sandboxHref[n.key], logo: asset(b.logoWhite ?? b.logo), invert: !b.logoWhite, here: n.key === brand.key };
+  return { ...n, name: b.name, href: __LIVE__ ? b.siteUrl : sandboxHref[n.key], logo: asset(b.logoWhite ?? b.logo), invert: !b.logoWhite };
 });
 ---
 <footer class="footer on-dark">
   <div class="wrap">
-    <section class="network" aria-labelledby="network-title">
-      <h2 id="network-title" class="net-title">Three brands. <span>One network.</span></h2>
-      <ul class="net-list">
-        {network.map((n) => (
-          <li class:list={[n.here && 'here']}>
-            {n.here ? (
-              <div class="net-card" aria-current="true">
-                <img class:list={[n.invert && 'invert']} src={n.logo} alt={n.name} style={`--net-h:${n.h}px`} loading="lazy" />
-                <span class="net-what">{n.what}</span>
-              </div>
-            ) : (
-              <a class="net-card" href={n.href}>
-                <img class:list={[n.invert && 'invert']} src={n.logo} alt={n.name} style={`--net-h:${n.h}px`} loading="lazy" />
-                <span class="net-what">{n.what}</span>
-              </a>
-            )}
-          </li>
+    <div class="cols">
+      <div class="col col--brand">
+        <p class="col-title">{brand.name}</p>
+        <ul>
+          <li><a href={`mailto:${brand.email}`}>{brand.email}</a></li>
+          <li><a href={tel(brand.mainPhone)}>{brand.mainPhone}</a></li>
+        </ul>
+        {images.badgeBestPlaces && <div class="badges">
+          <img src={asset(images.badgeBestPlaces)} alt="Best Places to Work" width="48" height="48" loading="lazy" onerror="this.remove()" />
+          <img src={asset(images.badgeCor)} alt="COR certified" width="48" height="48" loading="lazy" onerror="this.remove()" />
+        </div>}
+      </div>
+      {cols.map((c) => (
+        <nav class="col" aria-label={c.title}>
+          <p class="col-title">{c.title}</p>
+          <ul>{c.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </nav>
+      ))}
+    </div>
+
+    <section class="sisters" aria-labelledby="sisters-title">
+      <h2 id="sisters-title" class="col-title">Our sister companies</h2>
+      <ul>
+        {sisters.map((n) => (
+          <li><a class="sister" href={n.href}>
+            <img class:list={[n.invert && 'invert']} src={n.logo} alt={n.name} style={`--h:${n.h}px`} loading="lazy" />
+            <span>{n.what}</span>
+          </a></li>
         ))}
       </ul>
     </section>
 
-    {showOffices && <div class="offices" style={`--n:${offices.length}`}>
-      {offices.map((o) => (
-        <div class="office">
-          {officeKey(o.city) ? <a class="city" href={url(`/offices/${officeKey(o.city)}/`)}>{o.city}<span>{o.province}</span></a> : <p class="city">{o.city}<span>{o.province}</span></p>}
-          <a class="phone" href={tel(o.phone)}>{o.phone}</a>
-        </div>
-      ))}
-    </div>}
-
-    <div class:list={['lower', !showOffices && 'lower--top']}>
-      <div class="about">
-        <p>{brand.footerAbout ?? `${brand.name} has connected employers and job seekers since ${brand.since}. Locally owned and operated.`}</p>
-        {images.badgeBestPlaces && <div class="badges">
-          <img src={asset(images.badgeBestPlaces)} alt="Best Places to Work" width="64" height="64" loading="lazy" onerror="this.remove()" />
-          <img src={asset(images.badgeCor)} alt="COR certified" width="64" height="64" loading="lazy" onerror="this.remove()" />
-        </div>}
-      </div>
-      <nav aria-label="Footer">
-        <ul>{nav.map((i) => <li><a href={url(i.href)}>{i.label}</a></li>)}</ul>
-        {social.length > 0 && <ul>{social.map((s) => <li><a href={s.href}>{s.label}</a></li>)}</ul>}
-      </nav>
-    </div>
-
     <!-- TODO: confirm this wording with ISL before going live -->
     <p class="scam"><strong>Recruitment scam alert.</strong> {brand.name} never charges job seekers a fee and never asks for banking details to apply. If someone claiming to be us does, call your nearest office.</p>
-    <p class="legal">© <span data-isl-year>{year}</span> {brand.name}. All rights reserved. <a href={url(brand.key === 'isl' ? '/privacy/' : '/privacy-policy/')}>Privacy</a> <a href={url('/terms/')}>Terms</a> <a href={url('/accessibility/')}>Accessibility</a></p>
+    <div class="legal">
+      <p><span>© <span data-isl-year>{year}</span> {brand.name}. All rights reserved.</span> <a href={url(brand.key === 'isl' ? '/privacy/' : '/privacy-policy/')}>Privacy</a> <a href={url('/terms/')}>Terms</a> <a href={url('/accessibility/')}>Accessibility</a></p>
+      {social.length > 0 && <ul class="social">{social.map((s) => <li><a href={s.href}>{s.label}</a></li>)}</ul>}
+    </div>
   </div>
 </footer>
 
 <style>
   .footer { padding-block: var(--s7) var(--s6); }
-  /* Room under the last line for the chat button, which stays in the bottom corner */
-  @media (max-width: 600px) { .footer { padding-bottom: calc(var(--s6) + 64px); } }
   .footer a { text-decoration: none; }
-  .footer a:hover { text-decoration: underline; }
-
-  /* Three brands, one network: a quiet band at the top of the footer, three cards between hairlines */
-  .network { display: grid; grid-template-columns: minmax(12rem, 1fr) 3fr; gap: var(--s5) var(--s7); align-items: start; padding-bottom: var(--s6); } /* the offices row (or the lower row) below draws the dividing line */
-  .net-title { margin: 0; font-size: var(--fs-h3); font-weight: var(--fw-bold); line-height: 1.2; letter-spacing: -0.01em; color: #fff; }
-  .net-title span { display: block; color: var(--on-dark-soft); font-weight: var(--fw-text); }
-  .net-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
-  .net-card { display: grid; grid-template-rows: 56px auto; gap: var(--s3); height: 100%; box-sizing: border-box; padding: var(--s5); border: 1px solid var(--line-dark); color: var(--on-dark-soft); text-decoration: none !important; transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease); }
-  a.net-card:hover { border-color: rgb(255 255 255 / 0.5); background: rgb(255 255 255 / 0.04); }
-  .here .net-card { border-color: rgb(255 255 255 / 0.5); }
-  .net-card img { align-self: center; height: var(--net-h); width: auto; max-width: 100%; object-fit: contain; object-position: left center; }
-  .net-card img.invert { filter: brightness(0) invert(1); }
-  .net-what { font-size: var(--fs-small); line-height: 1.45; }
-
-  .offices {
-    display: grid; grid-template-columns: repeat(var(--n), 1fr);
-    border-top: 1px solid var(--line-dark);
-  }
-  .office { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); padding: var(--s5) var(--s4) var(--s5) 0; }
-  .office + .office { padding-left: var(--s4); border-left: 1px solid var(--line-dark); }
-  .city { font-weight: var(--fw-bold); font-size: var(--fs-body); letter-spacing: -0.01em; margin: 0; }
-  a.city { color: #fff; display: block; }
-  .city span { margin-left: 0.4em; color: var(--on-dark-soft); font-weight: var(--fw-text); font-size: var(--fs-small); }
-  .phone { color: var(--on-dark-soft); font-variant-numeric: tabular-nums; }
-  .phone:hover { color: #fff; }
-
-  .lower {
-    display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--s7);
-    margin-top: var(--s6); padding-top: var(--s6); border-top: 1px solid var(--line-dark);
-  }
-  .about > p:first-child { margin-top: 0; }
-  .lower--top { margin-top: 0; }
-  .about p { color: var(--on-dark-soft); max-width: 42ch; }
-  .badges { display: flex; gap: var(--s4); margin-top: var(--s5); }
-  .badges img { height: 56px; width: auto; }
-  nav { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
+  .footer a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); align-content: start; }
-  .scam { margin-top: var(--s6); padding-top: var(--s4); border-top: 1px solid var(--line-dark); font-size: var(--fs-small); color: var(--on-dark-soft); }
+
+  /* The brand and three columns of links, one row on a computer */
+  .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s6) var(--s5); }
+  .col-title { margin: 0 0 var(--s3); font-size: var(--fs-small); font-weight: var(--fw-bold); color: #fff; letter-spacing: 0; line-height: 1.4; }
+  .col li, .col a { font-size: var(--fs-small); color: var(--on-dark-soft); }
+  .col a:hover { color: #fff; }
+  .badges { display: flex; gap: var(--s3); margin-top: var(--s5); }
+  .badges img { height: 44px; width: auto; }
+
+  /* Sister companies: the other two brands' logos, each with one line under it */
+  .sisters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4) var(--s5); align-items: start; margin-top: var(--s7); padding-top: var(--s6); border-top: 1px solid var(--line-dark); }
+  .sisters ul { display: contents; } /* each sister lines up under a column of links */
+  .sister { display: grid; grid-template-rows: 48px auto; gap: var(--s2); color: var(--on-dark-soft); font-size: var(--fs-small); line-height: 1.45; }
+  .sister img { align-self: center; height: var(--h); width: auto; max-width: 100%; object-fit: contain; object-position: left center; opacity: 0.85; transition: opacity 0.2s; }
+  .sister img.invert { filter: brightness(0) invert(1); }
+  .sister:hover img { opacity: 1; }
+  .sister:hover span { color: #fff; }
+
+  .scam { margin: var(--s7) 0 0; padding-top: var(--s4); border-top: 1px solid var(--line-dark); font-size: var(--fs-tiny); color: var(--on-dark-soft); }
   .scam strong { color: #fff; font-weight: var(--fw-bold); }
-  .legal { margin-top: var(--s4); font-size: var(--fs-tiny); color: var(--on-dark-soft); }
-  .legal a { color: var(--on-dark-soft); margin-left: var(--s4); text-decoration: underline !important; text-underline-offset: 0.2em; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3) var(--s5); margin-top: var(--s3); font-size: var(--fs-tiny); color: var(--on-dark-soft); }
+  .legal p { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+  .legal p a { color: var(--on-dark-soft); text-decoration: underline; text-underline-offset: 0.2em; }
   .legal a:hover { color: #fff; }
+  .social { display: flex; gap: var(--s4); }
+  .social a { color: var(--on-dark-soft); }
+
 
   @media (max-width: 900px) {
-    /* Phones: two offices a row, city over phone */
-    .offices { grid-template-columns: 1fr 1fr; }
-    .office, .office + .office { padding: var(--s4) var(--s4) var(--s4) 0; border-left: 0; border-bottom: 1px solid var(--line-dark); }
-    .office:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--line-dark); }
-    .lower { grid-template-columns: 1fr; gap: var(--s6); }
-    .network { grid-template-columns: 1fr; }
-    .net-list { grid-template-columns: 1fr; gap: var(--s3); }
-    /* Phones: logo on the left, the line and the link beside it */
-    .net-card { grid-template-columns: 7.5rem 1fr; grid-template-rows: auto; align-items: center; gap: var(--s1) var(--s4); padding: var(--s4); }
-    .net-card img { height: calc(var(--net-h) * 0.75); }
+    .cols { grid-template-columns: 1fr 1fr; }
+    .sisters { grid-template-columns: 1fr 1fr; }
+    .sisters .col-title { grid-column: 1 / -1; }
   }
+  @media (max-width: 520px) {
+    .sisters { grid-template-columns: 1fr; }
+  }
+  /* Room under the last line for the chat button, which stays in the bottom corner */
+  @media (max-width: 600px) { .footer { padding-bottom: calc(var(--s6) + 64px); } }
 </style>
