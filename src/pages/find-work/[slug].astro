@@ -105,7 +105,7 @@ const schema = {
     <header class="wrap jp-head">
       <a class="back" href={url('/find-work/')}>← All jobs</a>
       <p class:list={['svc', `svc--${job.type}`]}>{job.typeLabel}</p>
-      <h1>{job.title}</h1>
+      <h1 class="display">{job.title}</h1>
       <p class="where">{where}</p>
     </header>
 
@@ -212,11 +212,12 @@ const schema = {
   .back { display: inline-block; margin-bottom: var(--s6); font-size: var(--fs-small); font-weight: var(--fw-bold); text-decoration: none; }
   .back:hover { text-decoration: underline; }
   .jp-head h1 { font-size: var(--fs-h1); letter-spacing: -0.025em; max-width: 22ch; margin-top: var(--s2); }
+  :global([data-brand="isl"]) .jp-head h1 { font-size: clamp(2.6rem, 1rem + 3.6vw, 4.5rem); letter-spacing: 0.005em; }
   .where { margin-top: var(--s3); font-size: var(--fs-lead); font-weight: var(--fw-light); }
 
   /* The summary card sits on the right and stays in view while the posting scrolls */
   .jp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: var(--s6) clamp(2.5rem, 6vw, 6rem); margin-top: clamp(2rem, 4vw, 3rem); align-items: start; }
-  .card { grid-column: 2; grid-row: 1; position: sticky; top: calc(72px + var(--s5)); border-top: 4px solid var(--contract); background: var(--mist); padding: var(--s5); display: grid; gap: var(--s5); }
+  .card { grid-column: 2; grid-row: 1; position: sticky; top: calc(72px + var(--s5)); border-top: 4px solid var(--contract); border-bottom: 1px solid var(--line); padding: var(--s5) 0; display: grid; gap: var(--s5); }
   .card--direct { border-top-color: var(--direct); }
   .card :global(.btn) { width: 100%; }
   .facts { margin: 0; display: grid; gap: var(--s3); }

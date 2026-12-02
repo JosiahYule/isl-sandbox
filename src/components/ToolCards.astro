@@ -94,11 +94,10 @@ const previews = {
   .card { display: flex; flex-direction: column; height: 100%; color: var(--ink); text-decoration: none; }
   .card:hover h3 { text-decoration: underline; text-underline-offset: 0.15em; text-decoration-thickness: 1.5px; }
   .card:hover .more { color: var(--accent-deep); }
-  .card:hover .vis { background: var(--mist-deep); }
+  .card:hover .vis { border-top-color: var(--ink); }
 
-  /* The preview panel: the same height and the same four parts in every card */
-  .vis { background: var(--mist); height: 200px; padding: var(--s5); margin-bottom: var(--s5); display: flex; flex-direction: column; transition: background 0.2s; }
-  :global(.section--tint) .vis { background: var(--paper); }
+  /* The preview: the same height and the same four parts in every card, opened by a rule (no grey box) */
+  .vis { height: 176px; padding-top: var(--s4); border-top: 1.5px solid #c8c8c8; margin-bottom: var(--s5); display: flex; flex-direction: column; transition: border-color 0.2s; }
   .v-label { margin: 0; font-size: var(--fs-tiny); font-weight: var(--fw-bold); color: var(--ink-soft); }
   .v-fig { margin: var(--s3) 0 0; font-size: var(--fs-figure); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .v-unit { font-size: var(--fs-small); font-weight: var(--fw-text); letter-spacing: 0; color: var(--ink-soft); margin-left: 0.15em; }

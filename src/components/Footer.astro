@@ -35,9 +35,9 @@ const cols = [
 // the real sites in a live or Squarespace build). Always in the same order.
 const sandboxHref = { isl: '/isl-sandbox/', as: '/isl-sandbox/as/', ads: '/isl-sandbox/ads/' };
 const sisters = [
-  { key: 'isl', what: 'Contract and permanent staffing, every industry', h: 40 },
-  { key: 'as', what: 'Accounting and finance professionals', h: 34 },
-  { key: 'ads', what: 'Office and administrative professionals', h: 44 },
+  { key: 'isl', h: 40 },
+  { key: 'as', h: 34 },
+  { key: 'ads', h: 44 },
 ].filter((n) => n.key !== brand.key).map((n) => {
   const b = brands[n.key].brand;
   return { ...n, name: b.name, href: __LIVE__ ? b.siteUrl : sandboxHref[n.key], logo: asset(b.logoWhite ?? b.logo), invert: !b.logoWhite };
@@ -71,7 +71,6 @@ const sisters = [
         {sisters.map((n) => (
           <li><a class="sister" href={n.href}>
             <img class:list={[n.invert && 'invert']} src={n.logo} alt={n.name} style={`--h:${n.h}px`} loading="lazy" />
-            <span>{n.what}</span>
           </a></li>
         ))}
       </ul>
@@ -100,14 +99,14 @@ const sisters = [
   .badges { display: flex; gap: var(--s3); margin-top: var(--s5); }
   .badges img { height: 44px; width: auto; }
 
-  /* Sister companies: the other two brands' logos, each with one line under it */
-  .sisters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4) var(--s5); align-items: start; margin-top: var(--s7); padding-top: var(--s6); border-top: 1px solid var(--line-dark); }
+  /* Sister companies: the other two brands' logos, on their own */
+  .sisters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4) var(--s5); align-items: center; margin-top: var(--s7); padding-top: var(--s6); border-top: 1px solid var(--line-dark); }
+  .sisters .col-title { margin: 0; }
   .sisters ul { display: contents; } /* each sister lines up under a column of links */
-  .sister { display: grid; grid-template-rows: 48px auto; gap: var(--s2); color: var(--on-dark-soft); font-size: var(--fs-small); line-height: 1.45; }
+  .sister { display: flex; align-items: center; height: 48px; }
   .sister img { align-self: center; height: var(--h); width: auto; max-width: 100%; object-fit: contain; object-position: left center; opacity: 0.85; transition: opacity 0.2s; }
   .sister img.invert { filter: brightness(0) invert(1); }
   .sister:hover img { opacity: 1; }
-  .sister:hover span { color: #fff; }
 
   .scam { margin: var(--s7) 0 0; padding-top: var(--s4); border-top: 1px solid var(--line-dark); font-size: var(--fs-tiny); color: var(--on-dark-soft); }
   .scam strong { color: #fff; font-weight: var(--fw-bold); }
@@ -123,6 +122,7 @@ const sisters = [
     .cols { grid-template-columns: 1fr 1fr; }
     .sisters { grid-template-columns: 1fr 1fr; }
     .sisters .col-title { grid-column: 1 / -1; }
+    .sisters { align-items: start; }
   }
   @media (max-width: 520px) {
     .sisters { grid-template-columns: 1fr; }
