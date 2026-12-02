@@ -412,7 +412,7 @@
       const go = el("button", "go", p.action.label); go.type = "submit";
       f.append(name, email, phone, bad, go);
       if (opts.privacyUrl) { const w = el("p", "why"); const a = el("a", null, u.detailsUse); a.href = opts.privacyUrl; w.append(a); f.append(w); }
-      let leadId = "";
+      let leadId = "", lastSent = "";
       f.onsubmit = async (e) => {
         e.preventDefault();
         bad.textContent = "";
@@ -423,7 +423,10 @@
         const params = { audience: "employer", form_id: "chat_request", service: request.service };
         let content = u.sentPreview(who);
         if (opts.requestEndpoint) {
-          if (!leadId && crypto.randomUUID) leadId = "lead_" + crypto.randomUUID(); // the same one on a retry, so it's never sent twice
+          // The same id on a plain retry, so a request is never sent twice; a new one if the details changed,
+          // so the corrected request isn't taken for the earlier one (the id is the email's idempotency key)
+          const sig = [name.value.trim(), email.value.trim(), phone.value.trim()].join("|");
+          if ((!leadId || sig !== lastSent) && crypto.randomUUID) { leadId = "lead_" + crypto.randomUUID(); lastSent = sig; }
           try {
             const res = await fetch(opts.requestEndpoint, { method: "POST", signal: AbortSignal.timeout(15000), headers: { "content-type": "application/json" },
               body: JSON.stringify({ ...request, name: name.value.trim(), email: email.value.trim(), phone: phone.value.trim(), brand: opts.brand || "isl", page: location.pathname, ...(leadId ? { lead_id: leadId } : {}), via: "chat" }) });

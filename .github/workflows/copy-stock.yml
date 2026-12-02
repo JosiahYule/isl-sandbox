@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: copy-stock-${{ github.ref }}
@@ -37,3 +38,9 @@ jobs:
           git commit -m "Copy stock photos into the site"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+      # A push made with this workflow's token doesn't start the Pages deploy, so start it here (main only)
+      - name: Deploy the new photos
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run "Deploy to GitHub Pages"
