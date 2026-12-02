@@ -213,6 +213,21 @@ export const SPECIALIST_OFFICES = {
 };
 const SPECIALIST_PROVINCE = { NS: "halifax", PE: "halifax", NB: "moncton", NL: "st-johns" };
 export const specialistOffice = (province) => SPECIALIST_OFFICES[SPECIALIST_PROVINCE[province] || "halifax"];
+// The request form names a person instead: the same three recruiters take requests for both brands.
+// Lori in Newfoundland and Labrador, Sarah in New Brunswick, and Ellen for Nova Scotia, PEI and the
+// rest of Canada. (The chatbot still names the office; it's paused on both brands.)
+const asCdn = (p) => `https://images.squarespace-cdn.com/content/v1/69777a61171eae1f3b4946ce/${p}?format=300w`;
+export const SPECIALIST_PEOPLE = {
+  ellen: { key: "ellen", name: "Ellen Richards", first: "Ellen", office: "halifax", handles: "Nova Scotia, PEI and across Canada",
+    phone: "902-593-1400", email: "ellen@accountantstaffing.com", photo: asCdn("3a6e3202-fb5b-4adf-aa6a-4db8a8e1a884/EllenPower.jpg") },
+  sarah: { key: "sarah", name: "Sarah Morin", first: "Sarah", office: "moncton", handles: "New Brunswick",
+    phone: "782-446-8500", email: "sarah@accountantstaffing.com", photo: asCdn("8f43141b-44b6-4d95-bda6-8df93f70fb86/integrated_sept2026_0043.jpg") },
+  lori: { key: "lori", name: "Lori Loveless", first: "Lori", office: "st-johns", handles: "Newfoundland and Labrador",
+    phone: "709-685-1633", email: "lori@accountantstaffing.com", photo: asCdn("72f811e1-59f0-4403-90e5-cf785d1bc740/lori-loveless-accountant-staffing-st.johns-newfoundland_0.jpg") },
+};
+const SPECIALIST_PROVINCE_PERSON = { NB: "sarah", NL: "lori" };
+export const specialistRecruiter = (province) => SPECIALIST_PEOPLE[SPECIALIST_PROVINCE_PERSON[province] || "ellen"];
+
 export function routeSpecialist({ place = null } = {}) {
   return { person: null, office: specialistOffice(place && !place.outside ? place.province : ""), unavailable: null };
 }
