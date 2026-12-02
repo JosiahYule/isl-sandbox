@@ -49,3 +49,10 @@ export function stockPhoto(key) {
   if (!existsSync(`public/images/stock/${key}-1000w.webp`)) return p.src ? { src: p.src, alt: p.alt, credit: p.credit } : null;
   return { src: url(`/images/stock/${key}.webp`), alt: p.alt, credit: p.credit };
 }
+
+// A page intro's photo from { key, position }: a stock photo (stockPhoto) or one of ours (photos above)
+export function introPhoto(p) {
+  if (!p) return undefined;
+  const ph = stockPhoto(p.key) || photos[p.key];
+  return ph ? { ...ph, position: p.position ?? 'center' } : undefined;
+}

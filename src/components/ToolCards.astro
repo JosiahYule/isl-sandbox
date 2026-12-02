@@ -8,14 +8,12 @@
 //   jobs:   Atlantic unemployment from the latest Labour Force Survey, one segment per province (src/lib/lfs.js)
 //   cost:   trueCost() for a $20/hour, 40-hour job in Nova Scotia (src/lib/payroll.js)
 //   pay:    middle and range of pay in the busiest role family on our open jobs (src/lib/jobpay.js)
-//   ad:     how many Atlantic provinces require pay in job ads (src/lib/jobad.js)
 //   resume: how many checks the resume check runs, by area (src/lib/resume.js)
 import { tools } from '../data/tools.js';
 import { jobs } from '../data/jobs.js';
 import { trueCost, money } from '../lib/payroll.js';
 import { payByFamily, perHour } from '../lib/jobpay.js';
 import { CHECKS } from '../lib/resume.js';
-import { PAY_LAW } from '../lib/jobad.js';
 import { tools as brandTools } from '../data/site.js';
 import { lfs, GEOS, SHORT, at, monthName } from '../lib/lfs.js';
 // compact: on phones, each tool is just who it's for, its name and its link (the homepage, where
@@ -33,11 +31,6 @@ const c = trueCost({ wage: brandTools.cost.wage, hours: 40, province: 'NS' });
 const top = payByFamily(jobs).filter((r) => r.family !== 'Other')[0] ?? { family: '', median: 0, low: 0, high: 0, jobs: [] }; // none on AS and ADS (no pay tool)
 const scaleMax = Math.max(40, Math.ceil(top.high / 5) * 5);
 const pos = (v) => `${(Math.min(v, scaleMax) / scaleMax) * 100}%`;
-
-// Job ads: one segment per Atlantic province, filled where pay is required
-const law = [['PEI', 'PE'], ['New Brunswick', 'NB'], ['Nova Scotia', 'NS'], ['Newfoundland and Labrador', 'NL']]
-  .map(([name, code]) => ({ name, required: PAY_LAW[code].status === 'required' }));
-const required = law.filter((l) => l.required);
 
 // Resume: one segment per area, as wide as its number of checks
 const areas = [...new Set(CHECKS.map((k) => k.group))].map((g) => ({ g, n: CHECKS.filter((k) => k.group === g).length }));
@@ -57,8 +50,6 @@ const previews = {
     bar: [{ w: c.wage, k: 'ink' }, { w: c.perHour - c.wage, k: 'blue' }] },
   pay: { label: top.family, figure: dollars(top.median), unit: '/hour', line: `the middle of ${top.jobs.length} open jobs, ${dollars(top.low)} to ${dollars(top.high)}`,
     range: { lo: pos(top.low), hi: pos(top.high), mid: pos(top.median) } },
-  ad: { label: 'Pay in job ads', figure: `${required.length} of ${law.length}`, line: `Atlantic provinces require it: ${list(required.map((l) => l.name))}`,
-    bar: law.map((l) => ({ w: 1, k: l.required ? 'ink' : 'off' })) },
   resume: { label: 'What it looks at', figure: String(CHECKS.length), line: `checks in ${areas.length} areas, from ${areas[0].g.toLowerCase()} to ${areas.at(-1).g.toLowerCase()}`,
     bar: areas.map((a) => ({ w: a.n, k: 'ink' })) },
 };

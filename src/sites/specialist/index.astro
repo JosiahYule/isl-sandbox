@@ -17,7 +17,7 @@ import { jobs } from '../../data/jobs.js';
 const c = copy.home;
 // "Contingency based" says what the service blocks right under it say ("No fees unless you hire one
 // of our candidates"), so the list keeps the other four reasons
-const why = c.why.filter(([t]) => !/contingency/i.test(t));
+const why = c.why.filter(([t]) => !/contingency/i.test(t)).map(([t, d]) => [t, String(d).split(/(?<=[.!?])\s+/)[0]]); // one sentence each
 const orgSchema = {
   '@context': 'https://schema.org', '@type': 'EmploymentAgency', name: brand.name, url: brand.siteUrl,
   telephone: '+1-' + brand.mainPhone, foundingDate: String(brand.since), areaServed: 'Canada',
@@ -54,12 +54,7 @@ const svcs = [
   <!-- 3. WHAT OUR CLIENTS ARE LOOKING FOR: the roles at each level -->
   <section class="section section--rule">
     <div class="wrap">
-      <!-- The live site's two paragraphs here described the process (that's on Employers) and the
-           three levels (the columns say it), so one line stands in for them -->
-      <div class="section-head section-head--split">
-        <h2>{c.rolesTitle}</h2>
-        <p class="lead">Some of the roles we fill, junior to senior, temporary or permanent.</p>
-      </div>
+      <div class="section-head"><h2>{c.rolesTitle}</h2></div>
       <RolesByLevel levels={field.levels} />
     </div>
   </section>
@@ -72,7 +67,6 @@ const svcs = [
     <div class="wrap">
       <div class="section-head">
         <h2>Free tools</h2>
-        <p class="lead">For employers hiring and people job hunting. Nothing you type leaves your browser.</p>
       </div>
       <ToolCards plain />
     </div>

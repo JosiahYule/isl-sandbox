@@ -8,26 +8,23 @@ import PageHero from '../../components/PageHero.astro';
 import Steps from '../../components/Steps.astro';
 import Faq from '../../components/Faq.astro';
 import { field, links, copy } from '../../data/site.js';
+import { introPhoto } from '../../data/photos.js';
+import { pagePhotos } from '../../brands/specialist.js';
 import { jobs } from '../../data/jobs.js';
 
 const c = copy.seekers;
+const first = (d) => String(d).split(/(?<=[.!?])\s+/)[0]; // the first sentence, so each row stays short
 ---
 <Base assistantMode="seeker" title="Job seekers" description={`${c.title} ${c.intro[0]}`}>
-  <PageHero title={c.title} lead={c.intro[0]}>
+  <PageHero title={c.title} lead={`Temporary and permanent ${field.short} roles across Canada.`} photo={introPhoto(pagePhotos.seekers)}>
     <Button href="/find-work/" size="lg"><span>See <span data-isl-count="all">{jobs.length}</span> open jobs</span></Button>
     <a class="textlink" href={links.resume}>Send your resume</a>
   </PageHero>
 
-  <section class="section section--rule">
-    <div class="wrap intro">{c.intro.slice(1).map((p) => <p class="lead">{p}</p>)}</div>
-  </section>
-
   <section class="section section--tint">
     <div class="wrap">
       <div class="section-head"><h2>{c.meetTitle}</h2></div>
-      {c.meetIntro && <div class="meet-intro">{c.meetIntro.map((p) => <p>{p}</p>)}</div>}
-      <Steps steps={c.meet} tone="direct" />
-      {c.meetNote && <p class="meet-note">{c.meetNote}</p>}
+      <Steps steps={c.meet.map(([t, d]) => [t, first(d)])} tone="direct" />
     </div>
   </section>
 
