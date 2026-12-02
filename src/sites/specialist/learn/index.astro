@@ -13,8 +13,8 @@ const fmt = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month
 const audienceLabel = { employers: 'For employers', 'job seekers': 'For job seekers', everyone: 'Market insights' };
 const [featured, ...rest] = posts;
 ---
-<Base title="Learn" description={`Free tools and articles for employers hiring and people looking for ${field.short} work in Atlantic Canada.`}>
-  <PageHero title={posts.length ? 'Tools, guides and hiring advice.' : 'Tools for both sides of the hire.'} lead={posts.length ? 'Built by our team from what we see across Atlantic Canada.' : 'Free, quick, and nothing you type leaves your browser.'} />
+<Base title="Learn" description={`Free tools and articles for employers hiring and people looking for ${field.short} work across Canada.`}>
+  <PageHero title={posts.length ? 'Tools, guides and hiring advice.' : 'Tools for both sides of the hire.'} lead={posts.length ? 'Built by our team from what we see every day.' : 'Free, quick, and nothing you type leaves your browser.'} />
   <section class="section section--rule">
     <div class="wrap"><h2 class="visually-hidden">Tools</h2><ToolCards /></div>
   </section>

@@ -13,7 +13,7 @@ export const copy = {
     // accounting and finance professionals." The range is the live About page's "Junior Accounting Clerk to CFO"
     h1: ['From clerk to CFO.', 'Hires that add up.'],
     // Shortened from the live site's paragraph (November 2026), to match ADS
-    lead: 'Temporary and permanent accounting and finance professionals for employers across Atlantic Canada, junior to senior.',
+    lead: 'Temporary and permanent accounting and finance professionals for employers across Canada, junior to senior.',
     findJob: 'Find your next job!',
     whyTitle: 'Why choose Accountant Staffing?',
     why: [
@@ -25,7 +25,7 @@ export const copy = {
     ],
     rolesTitle: 'What our clients are looking for',
     rolesText: [
-      'When employers in Atlantic Canada call us for recruitment assistance, we obtain very detailed information about the skills, experience and educational requirements for the position as well as other soft skills that would result in a great match.',
+      'When employers call us for recruitment assistance, we obtain very detailed information about the skills, experience and educational requirements for the position as well as other soft skills that would result in a great match.',
       'Accountant Staffing recruits for accounting roles that are temporary or permanent at all levels including junior, intermediate and senior levels. Examples of roles include:',
     ],
     localTitle: 'Locally owned and operated',
@@ -115,7 +115,7 @@ export const copy = {
   seekers: {
     title: 'Job placement solutions for workers.',
     intro: [
-      'At Accountant Staffing, our sole focus is the recruitment and placement of talented accounting and finance professionals throughout Atlantic Canada.',
+      'At Accountant Staffing, our sole focus is the recruitment and placement of talented accounting and finance professionals across Canada.',
       'Whether you are looking for a permanent career change or the flexibility and experience that can be gained from temporary assignments, we can help.',
       'We use sophisticated database technology to track and match candidates to opportunities. But technology can only go so far. We get to know you personally – your experience and education, as well as your preferences and career goals.',
       'By registering with us you will have confidential access to some of the best accounting and finance assignments and positions available. Our experience in this specialized market enables us to provide guidance with respect to current market demands, the skills employers are seeking, salary levels and professional accounting programs.',
@@ -165,8 +165,8 @@ export const copy = {
     title: 'The only financial recruitment specialists.',
     text: [
       'Accountant Staffing is the only specialist recruitment firm in Atlantic Canada focusing on accounting and finance positions.',
-      'We assist Atlantic Canadian employers with junior to senior level and temporary or permanent staffing requirements. So whatever your staffing requirements from Junior Accounting Clerk to CFO – we are here to help.',
-      'Established in 2002, Accountant Staffing is headquartered in Halifax, Nova Scotia and offers recruitment services throughout Nova Scotia, New Brunswick, and Newfoundland & Labrador. Our Consultants have current knowledge in every aspect of the accounting market in Atlantic Canada and have developed relationships with accounting professionals throughout our region and beyond.',
+      'We assist employers across Canada with junior to senior level and temporary or permanent staffing requirements. So whatever your staffing requirements from Junior Accounting Clerk to CFO – we are here to help.',
+      'Established in 2002, Accountant Staffing is headquartered in Halifax, Nova Scotia and offers recruitment services across Canada. Our Consultants have current knowledge in every aspect of the accounting market in Atlantic Canada and have developed relationships with accounting professionals throughout our region and beyond.',
       'Over time, we recognized the need for an administrative staffing division that held the same, high standards of service and a specialized focus. Therefore, in 2006, we began Administrative Staffing. This division of recruitment is a wonderful complement to Accountant Staffing and offers our clients one place to get assistance with all their office hiring.',
       'Our business is people. We listen carefully to employers and candidates to understand their needs so that we can match the skills, experience and goals of our candidates with the exact requirements of the employer. It’s all about “fit”.',
     ],

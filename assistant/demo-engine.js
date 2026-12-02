@@ -781,7 +781,7 @@ function readConversation(messages, context, vocab, directory) {
     st.hireMiss = false;
     if (faq === 'newcomer') st.newcomer = true;
 
-    const place = /elsewhere in canada/.test(t) ? { province: '', city: '', rural: false, outside: true, label: 'outside Atlantic Canada' } : placeFrom(text);
+    const place = /elsewhere in canada/.test(t) ? { province: '', city: '', rural: false, outside: true, label: 'elsewhere in Canada' } : placeFrom(text);
     if (place) st.anyPlace = place;
 
     st.dataQ = dataQuestion(text, asked, context);
@@ -877,11 +877,13 @@ const PROV_FR = {
 };
 const provFr = (code) => PROV_FR[code]?.[0] || provinceName(code);
 const inProvFr = (code) => (PROV_FR[code] ? (PROV_FR[code][1].endsWith('’') ? PROV_FR[code][1] + PROV_FR[code][0] : `${PROV_FR[code][1]} ${PROV_FR[code][0]}`) : `à ${code}`);
-// Where, in a French sentence: "à Moncton", "en Nouvelle-Écosse", "à l’extérieur du Canada atlantique"
+// Where, in a French sentence: "à Moncton", "en Nouvelle-Écosse", "ailleurs au Canada"
+// The label for a place outside the four provinces with no city named ("elsewhere in Canada"), which reads without "in"
+const ELSEWHERE = /^(outside|elsewhere)/;
 function whereFr(place, near = false) {
   if (!place) return '';
   if (place.outside) {
-    if (/^outside/.test(place.label)) return 'à l’extérieur du Canada atlantique';
+    if (ELSEWHERE.test(place.label)) return 'ailleurs au Canada';
     const code = provinceCode(place.label);
     return PROV_FR[code] ? inProvFr(code) : `à ${place.label}`;
   }
@@ -946,7 +948,7 @@ const HANDLES_FR = {
   'New client requests, all of Nova Scotia': 'Nouvelles demandes de clients, toute la Nouvelle-Écosse',
   'Leads our direct hire team, all of Canada': 'Dirige notre équipe d’embauche directe, tout le Canada',
   'New client requests, all of New Brunswick': 'Nouvelles demandes de clients, tout le Nouveau-Brunswick',
-  'New client requests, all of PEI and outside Atlantic Canada': 'Nouvelles demandes de clients, Î.-P.-É. et hors du Canada atlantique',
+  'New client requests, all of PEI and the rest of Canada': 'Nouvelles demandes de clients, Î.-P.-É. et le reste du Canada',
   'New client requests, all of Newfoundland and Labrador': 'Nouvelles demandes de clients, tout Terre-Neuve-et-Labrador',
   'Job seeker questions, Halifax office': 'Questions des chercheurs d’emploi, bureau de Halifax',
 };
@@ -1371,7 +1373,7 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
         return { reply: r.person ? L(`${r.person.first} handles new client requests there.`, `${r.person.first} s’occupe des nouvelles demandes de clients dans cette région.`) : L(`${officeName(r.office)} handles those.`, `${officeName(r.office)} s’en occupe.`), contact: toContact(r), choices: ["I'm hiring"], meta: { mode: st.mode } };
       }
       if (spec) return { reply: L('Each office takes requests for its own area: Halifax for Nova Scotia and PEI, Moncton for New Brunswick, and St. John’s for Newfoundland and Labrador. Where’s the work?', 'Chaque bureau reçoit les demandes de sa région : Halifax pour la Nouvelle-Écosse et l’Île-du-Prince-Édouard, Moncton pour le Nouveau-Brunswick, et St. John’s pour Terre-Neuve-et-Labrador. Où se trouve le travail?'), choices: ['Nova Scotia', 'New Brunswick', 'PEI', 'Newfoundland and Labrador'], meta: { mode: 'employer', ask: 'hire-place' } };
-      return { reply: L('It depends on where the work is. Meg looks after Nova Scotia, Kelli New Brunswick, and Chance PEI and everywhere outside Atlantic Canada. For Newfoundland and Labrador, our St. John’s office takes requests. Zowie leads permanent searches everywhere. Where’s the work?',
+      return { reply: L('It depends on where the work is. Meg looks after Nova Scotia, Kelli New Brunswick, and Chance PEI and the rest of Canada. For Newfoundland and Labrador, our St. John’s office takes requests. Zowie leads permanent searches everywhere. Where’s the work?',
         'Cela dépend de l’endroit où se trouve le travail. Meg s’occupe de la Nouvelle-Écosse, Kelli du Nouveau-Brunswick, et Chance de l’Île-du-Prince-Édouard et de tout ce qui est hors du Canada atlantique. Pour Terre-Neuve-et-Labrador, notre bureau de St. John’s reçoit les demandes. Zowie dirige les recherches permanentes partout. Où se trouve le travail?'), choices: ['Nova Scotia', 'New Brunswick', 'PEI', 'Newfoundland and Labrador', 'Elsewhere in Canada'], meta: { mode: 'employer', ask: 'hire-place' } };
     }
     if (duty?.topic === 'jobs') {
@@ -1450,7 +1452,7 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
     const m = { mode: 'employer', ask: asked?.startsWith('hire-') ? asked : null, known: st.prevKnown };
     switch (faq) {
       case 'e-canada':
-        if (spec) return { reply: L('We recruit across Atlantic Canada, from offices in Halifax, Moncton and St. John’s. For a role elsewhere in Canada, our Halifax office can tell you what we can do. Who do you need, and where?', 'Nous recrutons dans tout le Canada atlantique, à partir de nos bureaux de Halifax, de Moncton et de St. John’s. Pour un poste ailleurs au Canada, notre bureau de Halifax peut vous dire ce que nous pouvons faire. De qui avez-vous besoin, et où?'), choices: P.hireRoles, meta: { mode: 'employer', ask: 'hire-role' } };
+        if (spec) return { reply: L('We recruit anywhere in Canada, from offices in Halifax, Moncton and St. John’s. Who do you need, and where?', 'Nous recrutons partout au Canada, à partir de nos bureaux de Halifax, de Moncton et de St. John’s. De qui avez-vous besoin, et où?'), choices: P.hireRoles, meta: { mode: 'employer', ask: 'hire-role' } };
         return { reply: L('Yes. We place contract workers and run permanent searches anywhere in Canada. Our five offices cover Atlantic Canada, Chance takes contract requests from everywhere else, and Zowie leads permanent searches anywhere in the country. Who do you need, and where?',
           'Oui! Nous plaçons du personnel contractuel et menons des recherches permanentes partout au Canada. Nos cinq bureaux couvrent le Canada atlantique, Chance reçoit les demandes de personnel contractuel de partout ailleurs, et Zowie dirige les recherches permanentes partout au pays. De qui avez-vous besoin, et où?'), choices: ['General labourers', 'Warehouse staff', 'Office and admin', 'A permanent hire'], meta: { mode: 'employer', ask: 'hire-role' } };
       case 'e-howcontract':
@@ -1509,8 +1511,8 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
         return { reply: L('Good luck. Read the posting again and match your experience to what it asks for, have a couple of examples ready of work you’re proud of, and bring a question or two about the role. Your recruiter can tell you more about the employer, too.',
           'Bonne chance! Relisez l’offre et faites le lien entre votre expérience et ce qui est demandé, préparez quelques exemples de travail dont vous êtes fier, et apportez une ou deux questions sur le poste. Votre recruteur peut aussi vous en dire plus sur l’employeur.'), choices: ['Show me jobs', { label: 'Advice on our Learn page', href: links.learn }], meta };
       case 'about':
-        if (spec) return { reply: L(`We’re ${P.name}. Since ${P.since}, we’ve recruited ${P.field[0]} for temporary and permanent roles across Atlantic Canada, from offices in Halifax, Moncton and St. John's. What kind of work are you looking for?`, `Nous sommes ${P.name}. Depuis ${P.since}, nous recrutons ${P.field[1]} pour des postes temporaires et permanents dans tout le Canada atlantique, à partir de nos bureaux de Halifax, de Moncton et de St. John's. Quel type de travail recherchez-vous?`), choices: kinds, meta: { ...meta, ask: 'seek-work' } };
-        return { reply: L('We’re Integrated Staffing. We place people in contract and permanent jobs, from five local offices across Atlantic Canada. What kind of work are you looking for?', 'Nous sommes Integrated Staffing. Nous plaçons des gens dans des emplois contractuels et permanents, à partir de cinq bureaux locaux dans le Canada atlantique. Quel type de travail recherchez-vous?'), choices: kinds, meta: { ...meta, ask: 'seek-work' } };
+        if (spec) return { reply: L(`We’re ${P.name}. Since ${P.since}, we’ve recruited ${P.field[0]} for temporary and permanent roles anywhere in Canada, from offices in Halifax, Moncton and St. John's. What kind of work are you looking for?`, `Nous sommes ${P.name}. Depuis ${P.since}, nous recrutons ${P.field[1]} pour des postes temporaires et permanents partout au Canada, à partir de nos bureaux de Halifax, de Moncton et de St. John's. Quel type de travail recherchez-vous?`), choices: kinds, meta: { ...meta, ask: 'seek-work' } };
+        return { reply: L('We’re Integrated Staffing. We place people in contract and permanent jobs anywhere in Canada, from five offices in Atlantic Canada. What kind of work are you looking for?', 'Nous sommes Integrated Staffing. Nous plaçons des gens dans des emplois contractuels et permanents partout au Canada, à partir de cinq bureaux dans le Canada atlantique. Quel type de travail recherchez-vous?'), choices: kinds, meta: { ...meta, ask: 'seek-work' } };
       case 'alerts':
         return { reply: L('I can’t send job alerts yet. The best way to hear about new roles is to send your resume once; a recruiter will reach out when one fits.', 'Je ne peux pas encore envoyer d’alertes d’emploi. Le meilleur moyen d’être informé des nouveaux postes est d’envoyer votre CV une fois; un recruteur vous contactera quand un poste correspondra.'), choices: [{ label: 'Send my resume', href: links.generalApply }, 'Show me jobs'], meta };
       case 'resume':
@@ -1552,7 +1554,7 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
       const typeFr = s.employment === 'permanent' ? (n === 1 ? 'permanent' : 'permanents') : s.employment === 'temporary' ? (n === 1 ? P.temp[1] : P.temp[2]) : '';
       return [n === 1 ? 'poste' : 'postes', termFr(terms), ...s.attrs.map((a) => ATTR_FR[a]), typeFr].filter(Boolean).join(' ');
     };
-    const where = s.place ? (FR ? ' ' + whereFr(s.place, true) : s.place.outside ? ` in ${s.place.label}` : city ? ` around ${city}` : ` in ${s.place.label}`) : '';
+    const where = s.place ? (FR ? ' ' + whereFr(s.place, true) : s.place.outside ? (ELSEWHERE.test(s.place.label) ? ` ${s.place.label}` : ` in ${s.place.label}`) : city ? ` around ${city}` : ` in ${s.place.label}`) : '';
     // How a job alert for this search is described ("forklift roles around Dartmouth paying $20/hour or more")
     meta.searchLabel = `${rolesWord(2)}${where}${s.minPay ? (FR ? ` payant ${fmtPay(true)} ou plus` : ` paying ${fmtPay(false)} or more`) : ''}`;
     const inProvince = (code) => L(`in ${code === 'PE' ? 'PEI' : provinceName(code)}`, inProvFr(code));
@@ -1830,7 +1832,7 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
       : h.role.count > 1 ? `${nw(h.role.count)} ${many}`
       : !h.role.count && h.role.plural ? many
       : FR ? `${/^(une?|des|du|de|le|la|les|l’|l')\b/i.test(one) ? '' : 'un '}${one}` : `${/^[aeiou]/i.test(one) ? 'an' : 'a'} ${one}`;
-    const where = h.place && !h.place.unknown ? (FR ? whereFr(h.place) : h.place.outside ? (/^outside/.test(h.place.label) ? h.place.label : `in ${h.place.label}`) : h.place.city ? `in ${h.place.city}` : `in ${h.place.label}`) : '';
+    const where = h.place && !h.place.unknown ? (FR ? whereFr(h.place) : h.place.outside ? (ELSEWHERE.test(h.place.label) ? h.place.label : `in ${h.place.label}`) : h.place.city ? `in ${h.place.city}` : `in ${h.place.label}`) : '';
     const known = [who, where].filter(Boolean).join(' ');
     const prevKnown = st.prevKnown || '';
     // Say back what's new ("Three labourers in rural Nova Scotia, got it!"), or a short thanks
@@ -1921,7 +1923,7 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
 
     // The request form's details stay in English: the form and the recruiter's inbox are in English
     const whoEn = !h.role ? '' : h.role.count === 'several' ? `a few ${h.role.many}` : h.role.count > 1 ? `${numberWord(h.role.count)} ${h.role.many}` : !h.role.count && h.role.plural ? h.role.many : `${/^[aeiou]/i.test(h.role.one) ? 'an' : 'a'} ${h.role.one}`;
-    const whereEn = h.place.unknown ? '(location to be confirmed)' : h.place.outside ? (/^outside/.test(h.place.label) ? h.place.label : `in ${h.place.label}`) : h.place.city ? `in ${h.place.city}` : `in ${h.place.label}`;
+    const whereEn = h.place.unknown ? '(location to be confirmed)' : h.place.outside ? (ELSEWHERE.test(h.place.label) ? h.place.label : `in ${h.place.label}`) : h.place.city ? `in ${h.place.city}` : `in ${h.place.label}`;
     const startEn = h.start && /^(As soon|In the next|Planning)/.test(h.start) ? h.start.toLowerCase() : h.start;
     // Their own words go last, word for word, so nothing they said is lost in the summary
     const said = h.said.join(' / ').slice(0, 400);
@@ -1941,13 +1943,13 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
       // The office that covers the province takes it (outside Atlantic Canada: Halifax, the head office)
       const local = h.place.city && P.officeCities.includes(h.place.city.toLowerCase());
       const task = service === 'direct' ? L(' will run the search and take it from here', ' mènera la recherche et prendra le relais') : L(' will take it from here', ' prendra le relais');
-      reply = h.place.outside ? L(`Our Halifax office, our head office, takes requests from outside Atlantic Canada${unsureToo}.`, `Notre bureau de Halifax, notre siège social, reçoit les demandes de l’extérieur du Canada atlantique${unsureToo}.`)
+      reply = h.place.outside ? L(`Our Halifax office, our head office, takes requests from the rest of Canada${unsureToo}.`, `Notre bureau de Halifax, notre siège social, reçoit les demandes du reste du Canada${unsureToo}.`)
         : local ? L(`Our ${r.office.city} office${task}${unsureToo}.`, `Notre bureau de ${r.office.city}${task}${unsureToo}.`)
         : L(`Our ${r.office.city} office covers ${provinceName(h.place.province)} and${task}${unsureToo}.`, `Notre bureau de ${r.office.city} couvre ${inProvFr(h.place.province).replace(/^(en|au|à l’|à) ?/, (m) => ({ en: 'la ', au: 'le ', 'à l’': 'l’', à: '' })[m.trim()] ?? '')} et${task}${unsureToo}.`);
     } else if (service === 'direct') {
       reply = L(`${first} leads our direct hire team and will take it from here.`, `${first} dirige notre équipe d’embauche directe et prendra le relais.`);
     } else if (h.place.outside) {
-      reply = L(`${first || officeName(r.office)} takes contract requests from outside Atlantic Canada${unsureToo}.`, `${first || officeName(r.office)} reçoit les demandes de personnel contractuel de l’extérieur du Canada atlantique${unsureToo}.`);
+      reply = L(`${first || officeName(r.office)} takes contract requests from the rest of Canada${unsureToo}.`, `${first || officeName(r.office)} reçoit les demandes de personnel contractuel du reste du Canada${unsureToo}.`);
     } else if (r.person) {
       reply = (h.place.province === 'NS' ? L(`Our Halifax office covers all of Nova Scotia, and ${first} handles new client requests there`, `Notre bureau de Halifax couvre toute la Nouvelle-Écosse, et ${first} s’occupe des nouvelles demandes de clients`)
         : h.place.province === 'NB' ? L(`${first} handles new client requests for our Moncton and Saint John offices`, `${first} s’occupe des nouvelles demandes de clients pour nos bureaux de Moncton et de Saint John`)

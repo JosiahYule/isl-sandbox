@@ -38,7 +38,9 @@ await talk('Employer: step by step', ["I'm hiring", 'Forklift operators', 'New B
 await talk('Employer: Saint John area', ['need two drivers in Quispamsis on contract asap'],
   (r) => expect(r.contact?.name === 'Kelli Wetmore' && r.contact.phone === '506-851-9306', 'Quispamsis goes to Kelli'));
 await talk('Employer: contract outside Atlantic', ["I'm hiring", '10 cleaners', 'Elsewhere in Canada', 'For a set time', 'As soon as possible'],
-  (r) => expect(r.contact?.name === 'Chance Skauge' && /outside Atlantic Canada/.test(r.reply), 'contract outside Atlantic Canada goes to Chance'));
+  (r) => expect(r.contact?.name === 'Chance Skauge' && /rest of Canada/.test(r.reply), 'contract elsewhere in Canada goes to Chance'));
+await talk('FR: contract elsewhere in Canada', ["J'embauche", '10 nettoyeurs', 'Ailleurs au Canada', 'Pour une période déterminée', 'Dès que possible'],
+  (r) => expect(r.contact?.name === 'Chance Skauge' && /reste du Canada/.test(r.reply) && r.summary.find(([k]) => k === 'Lieu')[1] === 'Ailleurs au Canada' && !/elsewhere/i.test(r.reply + JSON.stringify(r.summary)), 'French all the way through, to Chance'));
 await talk('Employer: permanent outside Atlantic', ['we need a permanent controller in Calgary'],
   (r) => expect(r.contact?.name === 'Zowie Tucker', 'permanent anywhere goes to Zowie'));
 await talk('Employer: Canada-wide question', ['can you place temp workers anywhere in canada?'],

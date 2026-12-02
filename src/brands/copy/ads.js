@@ -15,7 +15,7 @@ export const copy = {
     // the junior and senior ends of the roles below. The live site's was "Focused on staffing administrative positions."
     h1: ['From reception to executive assistant.', 'Hires that run the office.'],
     // Shortened from the live site's 55-word paragraph (November 2026), which filled the hero on a phone
-    lead: 'Temporary and permanent administrative staff for employers across Atlantic Canada, junior to senior.',
+    lead: 'Temporary and permanent administrative staff for employers across Canada, junior to senior.',
     findJob: 'Find your next job!',
     whyTitle: 'Why choose Administrative Staffing?',
     why: [
@@ -27,7 +27,7 @@ export const copy = {
     ],
     rolesTitle: 'What our clients are looking for',
     rolesText: [
-      'When employers in Atlantic Canada call us for recruitment assistance, we obtain very detailed information about the skills, experience and educational requirements for the position, as well as other soft skills that would result in a great match.',
+      'When employers call us for recruitment assistance, we obtain very detailed information about the skills, experience and educational requirements for the position, as well as other soft skills that would result in a great match.',
       'Administrative Staffing recruits for administrative roles that are temporary or permanent at all levels including junior, intermediate and senior levels. Examples of roles include:',
     ],
     localTitle: 'Locally owned and operated',
@@ -48,7 +48,7 @@ export const copy = {
     title: 'Staffing solutions for employers.',
     intro: [
       'At Administrative Staffing our focus is the recruitment and placement of the most talented temporary or permanent administrative professionals.',
-      'We work closely with employers in Atlantic Canada to identify the needs for their role and strive for a precise match between these requirements and the candidate’s qualifications.',
+      'We work closely with employers to identify the needs for their role and strive for a precise match between these requirements and the candidate’s qualifications.',
       'Whether it’s filling in for vacationing employees, covering a maternity leave or increasing staff to meet your growing business demands, our workers can be available within hours of your request.',
       'The Administrative Staffing team will work with you to develop an understanding of your operations and find you the right worker for the job. Our unmatched flexibility and convenience offers a smart way to screen prospective employees before integrating them into your team.',
     ],
@@ -118,7 +118,7 @@ export const copy = {
   seekers: {
     title: 'Job placement solutions for workers.',
     intro: [
-      'At Administrative Staffing, our sole focus is the recruitment and placement of talented administrative professionals throughout Atlantic Canada.',
+      'At Administrative Staffing, our sole focus is the recruitment and placement of talented administrative professionals across Canada.',
       'Whether you are looking for a permanent career change or the flexibility and experience that can be gained from temporary assignments, we can help.',
       'We use sophisticated database technology to track and match candidates to opportunities. But technology can only go so far. We get to know you personally – your experience and education, as well as your preferences and career goals.',
       'By registering with us you will have confidential access to some of the best administrative assignments and positions available. Our experience in this specialized market enables us to provide guidance with respect to current market demands, the skills employers are seeking, salary levels and other assistance.',
@@ -163,9 +163,9 @@ export const copy = {
 
   // About Us  (EXACT)
   about: {
-    title: 'Atlantic Canada’s administrative recruitment specialists.',
+    title: 'Administrative recruitment specialists, based in Atlantic Canada.',
     text: [
-      'We are a specialist recruitment firm based in Atlantic Canada catering to the needs of a broad spectrum of clients throughout the Atlantic Provinces.',
+      'We are a specialist recruitment firm based in Atlantic Canada catering to the needs of a broad spectrum of clients across Canada.',
       'Focusing on a wide variety of administrative positions, we assist employers with the candidate search process and meet with qualified candidates looking for that next, great opportunity.',
       'Established in 2006, Administrative Staffing is a division within its parent company, JMS Accountant Staffing Ltd., which began in 2002. Due to ongoing client requests from our Accountant Staffing division for administrative candidates, we started the division holding the same, high standards of service and a specialized focus. This division of recruitment is a wonderful complement to Accountant Staffing and offers our clients one place to get assistance with all their office hiring.',
       'Our business is people. We listen carefully to employers and candidates to understand their needs so that we can match the skills, experience and goals of our candidates with the exact requirements of the employer. It’s all about “fit”.',

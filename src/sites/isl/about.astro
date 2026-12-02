@@ -14,7 +14,7 @@ import { team } from '../../data/team.js';
 const years = new Date().getFullYear() - brand.since;
 const reviews = stat('reviews');
 const facts = [
-  [String(years), 'years in Atlantic Canada'],
+  [String(years), 'years in business'],
   [String(offices.length), 'local offices'],
   [String(team.length), 'recruiters and staff'],
   // the review count appears on live sites once confirmed (src/brands/isl.js)
@@ -35,8 +35,8 @@ const gallery = [
   [photos.teamMembers, 'Members of the team'],
 ];
 ---
-<Base title="About" description="Locally owned and operated recruiting and staffing in Atlantic Canada since 2013.">
-  <PageHero title="The right fit, for both sides of the hire." lead="We match Atlantic Canadian employers with the people they need, on contract and permanently." />
+<Base title="About" description="Recruiting and staffing anywhere in Canada. Locally owned and operated in Atlantic Canada since 2013.">
+  <PageHero title="The right fit, for both sides of the hire." lead="We match employers across Canada with the people they need, on contract and permanently." />
 
   <div class="wrap team-photo" data-reveal>
     <Photo src={photos.teamTogether.src} alt={photos.teamTogether.alt} ratio="21/9" sizes="(max-width: 1280px) 100vw, 1200px" position="center 85%" eager />

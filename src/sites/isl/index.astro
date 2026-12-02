@@ -16,7 +16,7 @@ import { jobs } from '../../data/jobs.js';
 // Structured data: who ISL is and where its offices are (read by search engines)
 const orgSchema = {
   '@context': 'https://schema.org', '@type': 'EmploymentAgency', name: brand.name, url: 'https://www.integratedstaffing.ca',
-  telephone: '+1-' + brand.mainPhone, email: brand.email, foundingDate: String(brand.since), areaServed: 'Atlantic Canada',
+  telephone: '+1-' + brand.mainPhone, email: brand.email, foundingDate: String(brand.since), areaServed: 'Canada',
   sameAs: social.map((s) => s.href),
   department: offices.map((o) => ({ '@type': 'EmploymentAgency', name: `${brand.name} ${o.city}`, telephone: '+1-' + o.phone, address: o.address })),
 };
@@ -24,15 +24,15 @@ const orgSchema = {
 const latest = jobs.slice(0, 3);
 
 ---
-<Base description="Contract and permanent staffing from five offices across Atlantic Canada. Search open jobs, or tell us who you need." schema={orgSchema}>
+<Base description="Contract and permanent staffing anywhere in Canada, from five offices in Atlantic Canada. Search open jobs, or tell us who you need." schema={orgSchema}>
   <!-- 1. HERO: ISL's own photo, the promise, a job search, and the newest real openings -->
-  <HomeHero photo={{ src: photos.warehouse.src, position: '65% center' }} lines={['Workers in hours.', 'Hires that stay.']} lead={`Contract and permanent staffing across Atlantic Canada. Locally owned since ${brand.since}.`} latest={latest} />
+  <HomeHero photo={{ src: photos.warehouse.src, position: '65% center' }} lines={['Workers in hours.', 'Hires that stay.']} lead={`Contract and permanent staffing anywhere in Canada. Based in Atlantic Canada since ${brand.since}.`} latest={latest} />
 
   <!-- 2. WE RECRUIT. The live site's signature line, with three short lines beside it -->
   <WeRecruit />
 
   <!-- 3. WHERE WE ARE -->
-  <OfficesSection lines={['Five offices,', 'covering Atlantic Canada.']} lead="Each office covers its whole province." />
+  <OfficesSection lines={['Based in Atlantic Canada.', 'Hiring across the country.']} lead="Five offices, each covering its whole province." />
 
   <!-- 4. PROOF: real Google reviews, one featured, with the review count and two more beside it -->
   <Reviews />
@@ -42,7 +42,7 @@ const latest = jobs.slice(0, 3);
     <div class="wrap">
       <div class="section-head">
         <h2>Recruitment intelligence</h2>
-        <p class="lead">Built by ISL from what our recruiters see across Atlantic Canada.</p>
+        <p class="lead">Built by ISL from what our recruiters see every day.</p>
       </div>
       <ToolCards compact />
     </div>
