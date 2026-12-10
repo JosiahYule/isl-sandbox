@@ -51,7 +51,7 @@ const reading = [...(ind.reading || []), 'wage-guide-atlantic-canada-2026'].map(
 const others = industryPages.filter((i) => i.slug !== ind.slug);
 const photo = stockPhoto(ind.photo);
 // Search results show about 160 characters: three example roles, or two when the industry's name is long
-const describe = (n) => `${ind.name} staffing: ${ind.roles.slice(0, n).join(', ').toLowerCase()} and more, on contract and permanently, anywhere in Canada.`;
+const describe = (n) => `${ind.name} staffing: ${ind.roles.slice(0, n).join(', ').toLowerCase()} and more, on contract across Atlantic Canada and permanently anywhere in Canada.`;
 const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
 ---
 <Base title={`${ind.name} staffing`} description={metaDescription} assistantMode="employer">
