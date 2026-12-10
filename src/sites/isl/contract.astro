@@ -12,6 +12,7 @@ import AtlanticMap from '../../components/AtlanticMap.astro';
 import { stock } from '../../data/photos.js';
 import { route, provinceName } from '../../../assistant/supabase/functions/_shared/routing.js';
 import { url } from '../../lib/url.js';
+import AskList from '../../components/AskList.astro';
 
 // Who takes contract requests in each province: the same routing the chatbot uses
 const local = [['NS', 'Halifax', 'halifax'], ['NB', 'Moncton', 'moncton'], ['PE', 'Charlottetown', 'charlottetown'], ['NL', "St. John's", 'st-johns']]
@@ -33,6 +34,18 @@ const covered = [
   ['Screening', 'Including typing and dexterity tests where the role calls for them.'],
   ['Orientation', 'Specific to your company and site.'],
 ];
+// The questions employers ask (Ross's renderings, Dec 2026), short. With the chat on, each opens the
+// chat with this answer in it (AskList.astro). TODO confirm with Ross: no buyout fee, evening and weekend cover.
+const questions = [
+  ['How quickly can you supply workers?', 'Often within hours for general roles. Skilled or specialized roles take longer, and we’ll give you a timeline when you call.'],
+  ['What does the hourly rate include?', 'Their wages, CPP, EI, vacation and holiday pay, workers’ compensation, recruiting, screening, payroll and ongoing support. Anything specialized is agreed in advance.'],
+  ['Who employs the workers?', 'We do. They stay on our payroll, and we handle the remittances and employment paperwork while they work for you.'],
+  ['Can I hire a contract worker permanently?', 'Yes. Once the agreed requirements are met, there’s no buyout fee.'],
+  ['What if someone isn’t the right fit?', 'Tell us. We’ll sort out the concern or send a replacement.'],
+  ['Is there support outside office hours?', 'Yes. Our Response Coordinators work evenings and weekends, for clients and workers.'],
+  ['Is there a minimum assignment length?', 'No set minimum: anything from a single shift to a long-term partnership. Any minimum billing is agreed before work starts.'],
+];
+
 ---
 <Base assistantMode="employer" title="Contract staffing" description="Pre-screened contract workers across Atlantic Canada, on site within hours of your request, for one all-inclusive hourly rate.">
   <PageHero photo={{ ...stock.welder, position: 'center' }} title="Pre-screened workers, on site within hours." lead="Across Atlantic Canada. They work for you and stay on our payroll.">
@@ -105,6 +118,8 @@ const covered = [
       </ul>
     </div>
   </section>
+
+  <AskList items={questions} />
 
   <CtaBand title="Need people this week?" text="Tell us the role and the start date. A recruiter replies within one business day." href="/hire/?service=contract" label="Request workers" service="contract" />
 </Base>

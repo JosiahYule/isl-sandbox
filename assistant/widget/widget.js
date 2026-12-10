@@ -754,6 +754,28 @@
       // open("employer") opens ready for an employer, if no conversation has started yet
       open(mode) { if (mode && GREETINGS[mode] && !state.turns.length) state.mode = mode; if (!state.open) opening = true; state.open = true; save(); render(); },
       ask(text) { this.open(); submit(text); },
+      // A question from the page with the page's own answer (the FAQ lists): both go into the
+      // conversation as they are, so the answer is always the approved wording, then the visitor
+      // can carry on asking. The answer is part of the history the chat sees on the next message.
+      async answer(question, reply, mode) {
+        this.open(mode);
+        if (busy || !view) return;
+        if (!state.turns.length) state.greet = state.mode;
+        state.turns.push({ role: "user", content: question });
+        save();
+        view.log.querySelector(".choices.live")?.remove();
+        const asked = addTurn(state.turns[state.turns.length - 1], true);
+        setBusy(true);
+        await new Promise((ok) => setTimeout(ok, 450));
+        const turn = { role: "assistant", content: reply, choices: [], meta: mode ? { mode } : null };
+        state.turns.push(turn);
+        save();
+        if (!view) { busy = false; return; }
+        setBusy(false);
+        const said = addTurn(turn, true);
+        showChoices();
+        scrollToReply(asked, said);
+      },
     };
   }
 
