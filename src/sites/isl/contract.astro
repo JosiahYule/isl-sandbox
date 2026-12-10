@@ -13,6 +13,8 @@ import { stock } from '../../data/photos.js';
 import { route, provinceName } from '../../../assistant/supabase/functions/_shared/routing.js';
 import { url } from '../../lib/url.js';
 import AskList from '../../components/AskList.astro';
+import IntroBand from '../../components/IntroBand.astro';
+import Steps from '../../components/Steps.astro';
 
 // Who takes contract requests in each province: the same routing the chatbot uses
 const local = [['NS', 'Halifax', 'halifax'], ['NB', 'Moncton', 'moncton'], ['PE', 'Charlottetown', 'charlottetown'], ['NL', "St. John's", 'st-johns']]
@@ -24,15 +26,35 @@ const uses = [
   ['Seasonal peaks', 'Add people when orders climb and scale back when they settle.'],
   ['Steady growth', 'Staff up ahead of a new contract without committing to permanent headcount.'],
   ['Try before you hire', 'See someone on the job first, then bring them onto your team.'],
+  // Ross's renderings, Dec 2026
+  ['Urgent requests', 'A sudden vacancy or a heavier week, covered at short notice.'],
+  ['Projects and events', 'Crews for construction projects, shutdowns and major events.'],
 ];
 
-// What the single hourly rate covers (from the live About page).
+// What the single hourly rate covers (the live About page, filled out from Ross's renderings, Dec 2026)
 const covered = [
-  ['The worker’s wages', 'Paid on our payroll.'],
-  ['Payroll remittances', 'Handled and filed for every hour worked.'],
-  ['Workers’ compensation', 'Coverage, claims, and safe, timely return to work.'],
-  ['Screening', 'Including typing and dexterity tests where the role calls for them.'],
-  ['Orientation', 'Specific to your company and site.'],
+  ['Recruiting', 'Our candidate network, recruiters and targeted sourcing.'],
+  ['Screening', 'Interviews, references, work eligibility, credentials and skills tests, as the role needs.'],
+  ['Health and safety', 'Safety screening, certification checks and your site’s requirements.'],
+  ['Onboarding', 'Paperwork, policies and orientation for your company and site.'],
+  ['Payroll', 'Wages, vacation and holiday pay, CPP, EI, tax and remittances.'],
+  ['Workers’ compensation', 'Coverage, claims and return to work.'],
+  ['HR', 'Employment administration, employee relations and employment standards.'],
+  ['Ongoing support', 'Check-ins, adjustments and replacements when needed.'],
+];
+// Getting started (Ross's renderings), one line a step
+const steps = [
+  ['Your business', 'Your operation, the roles, the qualifications and your safety rules.'],
+  ['Recruit and screen', 'We find, interview and screen people for your requirements.'],
+  ['Select and onboard', 'Paperwork, orientation and assignment details, arranged.'],
+  ['They start', 'At your workplace, as Integrated Staffing employees.'],
+  ['We manage it', 'Payroll, administration and support, adjusting as your needs change.'],
+];
+// Temp to perm (Ross's renderings). TODO confirm with Ross: the no-buyout terms
+const convert = [
+  ['Less hiring risk', 'See their work, reliability and fit before you commit.'],
+  ['Flexible terms', 'Move them to your payroll when you’re ready.'],
+  ['No buyout fee', 'Once the agreed requirements are met.'],
 ];
 // The questions employers ask (Ross's renderings, Dec 2026), short. With the chat on, each opens the
 // chat with this answer in it (AskList.astro). TODO confirm with Ross: no buyout fee, evening and weekend cover.
@@ -51,6 +73,9 @@ const questions = [
   <PageHero photo={{ ...stock.welder, position: 'center' }} title="Pre-screened workers, on site within hours." lead="Across Atlantic Canada. They work for you and stay on our payroll.">
     <Button href="/hire/?service=contract" size="lg">Request workers</Button>
   </PageHero>
+
+  <!-- Ross's introduction (Dec 2026), under the hero so the hero stays short -->
+  <IntroBand text="From short-notice requests to large crews, we handle the recruiting, screening, onboarding, payroll and ongoing support, so you can focus on running your business." />
 
   <section class="section">
     <div class="wrap">
@@ -86,7 +111,38 @@ const questions = [
           <Photo src={stock.construction.src} alt={stock.construction.alt} ratio="3/2" sizes="(max-width: 900px) 100vw, 40vw" />
         </div>
       </div>
-      <RateCard head="One hourly rate" sub="per worker" items={covered} />
+      <div>
+        <RateCard head="One hourly rate" sub="per worker" items={covered} />
+        <p class="rate-note">Specialized screening or training may be quoted separately.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head"><h2>Getting started</h2></div>
+      <Steps steps={steps} />
+    </div>
+  </section>
+
+  <!-- Temp to perm (Ross's renderings): the true cost tool shows why the rate isn't the whole story -->
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2>Try them first. Hire them after.</h2>
+        <a class="textlink" href={url('/learn/tools/true-cost-of-an-employee/')}>Compare the true cost of hiring</a>
+      </div>
+      <ul class="items">
+        {convert.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- After hours (Ross's renderings). TODO confirm with Ross: Response Coordinators evenings and weekends -->
+  <section class="section section--rule">
+    <div class="wrap after">
+      <h2 class="after-title" data-reveal><span class="line">Your business doesn’t stop at 5.</span> <span class="line blue">Neither do we.</span></h2>
+      <p class="lead">Our Response Coordinators work evenings and weekends, for clients and workers.</p>
     </div>
   </section>
 
@@ -97,6 +153,7 @@ const questions = [
         <p class="lead">From warehouse floors to contact centres.</p>
       </div>
       <IndustryMatrix only="contract" />
+      <p class="perm-link">Hiring permanently? <a href={url('/direct-hire/')}>See direct hire</a></p>
     </div>
   </section>
 
@@ -125,6 +182,12 @@ const questions = [
 </Base>
 
 <style>
+  .rate-note { margin: var(--s3) 0 0; font-size: var(--fs-small); color: var(--ink-soft); }
+  .after-title { font-weight: var(--fw-light); font-size: var(--fs-h1); letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 var(--s5); }
+  .after-title .line { display: block; }
+  .after-title .blue { color: var(--direct); }
+  .perm-link { margin: var(--s6) 0 0; color: var(--ink-soft); }
+  .perm-link a { font-weight: var(--fw-bold); }
   .l-prov { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--ink-soft) !important; margin-bottom: var(--s2); }
   .l-tel { display: block; margin-top: var(--s3); font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
   .local .more { display: inline-block; margin-top: var(--s2); }

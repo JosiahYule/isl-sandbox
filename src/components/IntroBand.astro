@@ -1,0 +1,25 @@
+---
+// INTRO BAND (Dec 2026): the longer introduction under a photo hero, in white on the dark colour,
+// so the hero keeps just its title and one line. Optional figures underneath. The homepage's version
+// is built into HomeHeroCentered (the search bar straddles it); this one follows a PageHero.
+// <IntroBand text="..." facts={[['150,000+', 'Candidate network'], ...]} />
+const { text, facts = [] } = Astro.props;
+---
+<section class="intro on-dark">
+  <div class="wrap">
+    <p class="intro-text" data-animate>{text}</p>
+    {facts.length > 0 && <ul class="intro-facts" data-stagger>
+      {facts.map(([fig, label]) => <li><span class="fig">{fig}</span><span class="lab">{label}</span></li>)}
+    </ul>}
+  </div>
+</section>
+
+<style>
+  .intro { background: var(--dark); color: #fff; padding-block: clamp(3rem, 6vw, 4.5rem); }
+  .intro-text { font-size: clamp(1.15rem, 0.95rem + 0.6vw, 1.4rem); line-height: 1.55; max-width: 46ch; margin: 0; color: #fff; }
+  .intro-facts { list-style: none; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); border-top: 1px solid var(--line-dark); }
+  .intro-facts li { padding: var(--s5) var(--s5) 0 0; }
+  .intro-facts li + li { padding-left: var(--s5); border-left: 1px solid var(--line-dark); }
+  .intro-facts .fig { display: block; white-space: nowrap; font-size: clamp(1.6rem, 1rem + 1.5vw, 2.25rem); letter-spacing: -0.02em; line-height: 1.1; }
+  .intro-facts .lab { display: block; margin-top: var(--s2); color: var(--on-dark-soft); font-size: var(--fs-small); }
+</style>
