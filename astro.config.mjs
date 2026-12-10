@@ -33,7 +33,10 @@ const SQ = process.env.SITE_MODE === 'squarespace';
 const SQ_ASSETS = `https://josiahyule.github.io/isl-sandbox/sq/${BRAND}`;
 const DOMAINS = { isl: 'https://www.integratedstaffing.ca', as: 'https://www.accountantstaffing.ca', ads: 'https://www.administrativestaffing.ca' };
 const site = LIVE || SQ ? DOMAINS[BRAND] : 'https://josiahyule.github.io';
-const base = LIVE || SQ ? '/' : BRAND === 'isl' ? '/isl-sandbox' : `/isl-sandbox/${BRAND}`;
+// The sandbox's address. SITE_PREFIX=/isl-sandbox/next builds the trial copy (the `next` branch),
+// which the deploy publishes beside the main sandbox at josiahyule.github.io/isl-sandbox/next/.
+const PREFIX = (process.env.SITE_PREFIX || '/isl-sandbox').replace(/\/$/, '');
+const base = LIVE || SQ ? '/' : BRAND === 'isl' ? PREFIX : `${PREFIX}/${BRAND}`;
 const outDir = LIVE ? `./dist-live/${BRAND}` : SQ ? `./dist-sq/${BRAND}` : BRAND === 'isl' ? './dist' : `./dist/${BRAND}`;
 
 // PAGES: src/pages/ holds the pages every brand has (jobs, team, contact, the request form,
@@ -137,5 +140,5 @@ export default defineConfig({
   // __BRAND__ ('isl', 'as' or 'ads') can be read in any page, component or script
   // __LIVE__ is true in a live build (see SANDBOX OR LIVE above)
   // __SQ__ is true in a Squarespace build (a Squarespace build is also a live one: no sandbox links)
-  vite: { define: { __BRAND__: JSON.stringify(BRAND), __LIVE__: JSON.stringify(LIVE || SQ), __SQ__: JSON.stringify(SQ), __SQ_ASSETS__: JSON.stringify(SQ_ASSETS) } },
+  vite: { define: { __BRAND__: JSON.stringify(BRAND), __LIVE__: JSON.stringify(LIVE || SQ), __SQ__: JSON.stringify(SQ), __SQ_ASSETS__: JSON.stringify(SQ_ASSETS), __PREFIX__: JSON.stringify(PREFIX) } },
 });

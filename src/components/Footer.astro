@@ -33,7 +33,7 @@ const cols = [
 ].map((c) => ({ ...c, links: c.links.filter(Boolean) }));
 // SISTER COMPANIES: the other two brands, each logo linking to its site (the sandbox previews here,
 // the real sites in a live or Squarespace build). Always in the same order.
-const sandboxHref = { isl: '/isl-sandbox/', as: '/isl-sandbox/as/', ads: '/isl-sandbox/ads/' };
+const sandboxHref = { isl: `${__PREFIX__}/`, as: `${__PREFIX__}/as/`, ads: `${__PREFIX__}/ads/` }; // __PREFIX__: /isl-sandbox, or /isl-sandbox/next for the trial copy
 const sisters = [
   { key: 'isl', h: 40 },
   { key: 'as', h: 34 },
