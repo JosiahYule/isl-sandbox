@@ -1,22 +1,136 @@
 {
   "_about": "Free stock photos (Unsplash License) saved into public/images/stock by scripts/copy-stock.mjs, which runs on GitHub (.github/workflows/copy-stock.yml) because this sandbox can't reach Unsplash. Each: key (file name), id (the end of the photo's unsplash.com address), alt, credit, and optionally src (the photo on Unsplash's image server, shown until the copy is saved). Add one, push, and the workflow saves it at every width.",
   "photos": [
-    { "key": "cand-warehouse-forklift-man", "id": "VCeHrtkSNL0", "src": "https://images.unsplash.com/photo-1740126103715-4bc9526cf33b", "alt": "A man standing in a warehouse beside a forklift", "credit": "GB The Green Brand" },
-    { "key": "cand-warehouse-forklift-drive", "id": "F2C_mSrb6iM", "alt": "A forklift driving through a warehouse filled with pallets", "credit": "Bernd Dittrich" },
-    { "key": "cand-warehouse-aisle", "id": "c_4eaGRDSVU", "alt": "Workers walking through a warehouse aisle", "credit": "Adrian Sulyok" },
-    { "key": "cand-warehouse-timber", "id": "6tAIO3pxde4", "alt": "A worker driving a forklift in a large workshop stacked with timber", "credit": "Pickawood" },
-    { "key": "cand-factory-walk", "id": "iE8gGyIrAAw", "src": "https://images.unsplash.com/photo-1787422429941-b1966d776195", "alt": "A worker walking through a factory past industrial machinery", "credit": "PJ Wallace" },
-    { "key": "cand-factory-conveyor", "id": "ptENE6_fjvQ", "alt": "A conveyor line moving in a factory", "credit": "Salvador Escalante" },
-    { "key": "cand-kitchen-busy", "id": "fuR0Iwu5dkk", "src": "https://images.unsplash.com/photo-1760169799369-2b8574466735", "alt": "Chefs preparing food in a busy restaurant kitchen", "credit": "blackieshoot" },
-    { "key": "cand-kitchen-chop", "id": "y-XZf_TNRms", "alt": "A chef chopping vegetables in a restaurant kitchen", "credit": "Pylyp Sukhenko" },
-    { "key": "cand-kitchen-team", "id": "wX5ovQUk0bY", "alt": "Restaurant staff working together in a kitchen", "credit": "Precious Madubuike" },
-    { "key": "cand-kitchen-grill", "id": "DBxW9qSsbLQ", "alt": "A cook preparing food on a commercial grill", "credit": "Emmanuel M" },
-    { "key": "cand-office-laptop", "id": "-Ym_TFojbQ8", "src": "https://images.unsplash.com/photo-1758876021772-2684360dfc97", "alt": "A woman working on a laptop at an office desk", "credit": "Vitaly Gariev" },
-    { "key": "cand-office-documents", "id": "Vvn0OD0IxBM", "src": "https://images.unsplash.com/photo-1758876201660-103984519266", "alt": "A woman working with documents at an office desk", "credit": "Vitaly Gariev" },
-    { "key": "cand-office-notebook", "id": "Ad2TAPEhliE", "src": "https://images.unsplash.com/photo-1758874384555-37d50c0ee81a", "alt": "A woman writing in a notebook at an office desk", "credit": "Vitaly Gariev" },
-    { "key": "cand-office-team", "id": "sOwh2ZHMGRQ", "src": "https://images.unsplash.com/photo-1758873271949-742d6648b6b0", "alt": "A woman working on a laptop in a busy office", "credit": "Vitaly Gariev" },
-    { "key": "cand-waste-landfill", "id": "TQuq2OtLBNU", "src": "https://images.unsplash.com/photo-1717667745836-145a38948ebf", "alt": "A worker in orange high-visibility clothing at a waste site", "credit": "Nathan Cima" },
-    { "key": "cand-waste-dumpsters", "id": "J7txx-Lj6tU", "alt": "A worker sorting materials beside dumpsters", "credit": "David Klein" },
-    { "key": "cand-waste-truck", "id": "iR4mClggzEU", "alt": "Workers loading a garbage truck", "credit": "zibik" }
+    {
+      "key": "cand-warehouse-forklift-man",
+      "id": "VCeHrtkSNL0",
+      "src": "https://images.unsplash.com/photo-1740126103715-4bc9526cf33b",
+      "alt": "A man standing in a warehouse beside a forklift",
+      "credit": "GB The Green Brand"
+    },
+    {
+      "key": "cand-warehouse-forklift-drive",
+      "id": "F2C_mSrb6iM",
+      "alt": "A forklift driving through a warehouse filled with pallets",
+      "credit": "Bernd Dittrich"
+    },
+    {
+      "key": "cand-warehouse-aisle",
+      "id": "c_4eaGRDSVU",
+      "alt": "Workers walking through a warehouse aisle",
+      "credit": "Adrian Sulyok"
+    },
+    {
+      "key": "cand-warehouse-timber",
+      "id": "6tAIO3pxde4",
+      "alt": "A worker driving a forklift in a large workshop stacked with timber",
+      "credit": "Pickawood"
+    },
+    {
+      "key": "cand-factory-walk",
+      "id": "iE8gGyIrAAw",
+      "src": "https://images.unsplash.com/photo-1787422429941-b1966d776195",
+      "alt": "A worker walking through a factory past industrial machinery",
+      "credit": "PJ Wallace"
+    },
+    {
+      "key": "cand-factory-conveyor",
+      "id": "ptENE6_fjvQ",
+      "alt": "A conveyor line moving in a factory",
+      "credit": "Salvador Escalante"
+    },
+    {
+      "key": "cand-kitchen-busy",
+      "id": "fuR0Iwu5dkk",
+      "src": "https://images.unsplash.com/photo-1760169799369-2b8574466735",
+      "alt": "Chefs preparing food in a busy restaurant kitchen",
+      "credit": "blackieshoot"
+    },
+    {
+      "key": "cand-kitchen-chop",
+      "id": "y-XZf_TNRms",
+      "alt": "A chef chopping vegetables in a restaurant kitchen",
+      "credit": "Pylyp Sukhenko"
+    },
+    {
+      "key": "cand-kitchen-team",
+      "id": "wX5ovQUk0bY",
+      "alt": "Restaurant staff working together in a kitchen",
+      "credit": "Precious Madubuike"
+    },
+    {
+      "key": "cand-kitchen-grill",
+      "id": "DBxW9qSsbLQ",
+      "alt": "A cook preparing food on a commercial grill",
+      "credit": "Emmanuel M"
+    },
+    {
+      "key": "cand-office-laptop",
+      "id": "-Ym_TFojbQ8",
+      "src": "https://images.unsplash.com/photo-1758876021772-2684360dfc97",
+      "alt": "A woman working on a laptop at an office desk",
+      "credit": "Vitaly Gariev"
+    },
+    {
+      "key": "cand-office-documents",
+      "id": "Vvn0OD0IxBM",
+      "src": "https://images.unsplash.com/photo-1758876201660-103984519266",
+      "alt": "A woman working with documents at an office desk",
+      "credit": "Vitaly Gariev"
+    },
+    {
+      "key": "cand-office-notebook",
+      "id": "Ad2TAPEhliE",
+      "src": "https://images.unsplash.com/photo-1758874384555-37d50c0ee81a",
+      "alt": "A woman writing in a notebook at an office desk",
+      "credit": "Vitaly Gariev"
+    },
+    {
+      "key": "cand-office-team",
+      "id": "sOwh2ZHMGRQ",
+      "src": "https://images.unsplash.com/photo-1758873271949-742d6648b6b0",
+      "alt": "A woman working on a laptop in a busy office",
+      "credit": "Vitaly Gariev"
+    },
+    {
+      "key": "cand-waste-landfill",
+      "id": "TQuq2OtLBNU",
+      "src": "https://images.unsplash.com/photo-1717667745836-145a38948ebf",
+      "alt": "A worker in orange high-visibility clothing at a waste site",
+      "credit": "Nathan Cima"
+    },
+    {
+      "key": "cand-waste-dumpsters",
+      "id": "J7txx-Lj6tU",
+      "alt": "A worker sorting materials beside dumpsters",
+      "credit": "David Klein"
+    },
+    {
+      "key": "cand-waste-truck",
+      "id": "iR4mClggzEU",
+      "alt": "Workers loading a garbage truck",
+      "credit": "zibik"
+    },
+    {
+      "key": "event-race-catamaran",
+      "id": "HrJQNcIcEMg",
+      "src": "https://images.unsplash.com/photo-1786718927325-67fe3da77bb2",
+      "alt": "A racing catamaran with an orange and white sail on choppy water",
+      "credit": "Erwan Martin"
+    },
+    {
+      "key": "event-outdoor-festival",
+      "id": "5xNhTYbNnj4",
+      "src": "https://images.unsplash.com/photo-1574504212584-29a03eb6e41e",
+      "alt": "A crowd at an outdoor festival stage during the day",
+      "credit": "A J."
+    },
+    {
+      "key": "project-industrial-site",
+      "id": "zyYEWx4mNPo",
+      "src": "https://images.unsplash.com/photo-1742112125701-6b684d5bc98f",
+      "alt": "Two supervisors checking production at an industrial site",
+      "credit": "Ronnakorn Triraganon"
+    }
   ]
 }

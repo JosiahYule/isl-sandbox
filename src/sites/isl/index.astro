@@ -12,6 +12,7 @@ import Reviews from '../../components/Reviews.astro';
 import WeRecruit from '../../components/WeRecruit.astro';
 import IndustriesRow from '../../components/IndustriesRow.astro';
 import Advantage from '../../components/Advantage.astro';
+import EventsStrip from '../../components/EventsStrip.astro';
 import { photos } from '../../data/photos.js';
 import { brand, offices, social } from '../../data/site.js';
 import { jobs } from '../../data/jobs.js';
@@ -38,6 +39,9 @@ const intro = {
   <HomeHeroCentered photo={{ src: photos.warehouse.src, position: '65% center' }} lines={['Workers in hours.', 'Hires that stay.']} lead={['Contract staffing across Atlantic Canada.', 'Permanent hires anywhere in the country.']} latest={latest} intro={intro} />
 
   <!-- 2. WE RECRUIT. The live site's signature line, then the two services -->
+  <!-- WHAT WE STAFF: a hint at the big events and projects, without naming clients -->
+  <EventsStrip />
+
   <WeRecruit />
 
   <!-- THE SIX INDUSTRIES, then why ISL (Ross's line and four points), Dec 2026 -->
