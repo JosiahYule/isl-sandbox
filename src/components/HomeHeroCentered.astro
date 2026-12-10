@@ -5,7 +5,8 @@
 // newest openings follow underneath as a short table, so they read as a list, not as hero text.
 // long: a longer headline (ADS's) sets a size smaller and may wrap within a line
 // intro: { text, facts: [[figure, label], ...] } a dark band straight under the photo (the search bar
-//   straddles the two), carrying the longer introduction so the hero itself stays short (Dec 2026, ISL)
+//   straddles the two), carrying the longer introduction so the hero itself stays short (Dec 2026, ISL).
+//   With a band, leave out `lead`: the band says it (Josiah, Dec 10)
 //
 // <HomeHeroCentered photo={{ src, position }} lines={['Workers in hours.', 'Hires that stay.']} lead={['First sentence.', 'Second.']} latest={jobs} />
 import '@fontsource/anton/latin-400.css';
@@ -30,7 +31,7 @@ const sayCount = jobs.length >= 10;
   <div class="wrap hero-inner">
     <div class="hero-copy" data-stagger>
       <h1 class="hero-title">{lines.map((l, i) => <>{i > 0 && ' '}<span class="line">{l}</span></>)}</h1>
-      <p class="hero-lead">{[lead].flat().map((t, i) => <>{i > 0 && ' '}<span>{t}</span></>)}</p>
+      {lead && <p class="hero-lead">{[lead].flat().map((t, i) => <>{i > 0 && ' '}<span>{t}</span></>)}</p>}
     </div>
   </div>
   <div class="wrap search-wrap">

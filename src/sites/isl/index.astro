@@ -29,14 +29,14 @@ const latest = jobs.slice(0, 3);
 // The longer introduction (Ross's, Dec 2026) in the dark band under the photo, with four figures.
 // TODO confirm with Ross: 150,000+ network, COR in NS and NL, the award wording
 const intro = {
-  text: `Locally owned since ${brand.since}, Integrated Staffing connects businesses with qualified people, and people with meaningful work. Contract staffing from five offices across Atlantic Canada, and permanent recruitment anywhere in the country.`,
+  text: `Atlantic Canada’s largest staffing agency, locally owned since ${brand.since}. We connect businesses with qualified people, and people with meaningful work: contract staffing across Atlantic Canada, and permanent recruitment anywhere in the country.`,
   facts: [[String(brand.since), 'Locally owned since'], ['150,000+', 'Candidate network'], ['COR', 'Certified in NS and NL'], ['Award-winning', 'Recruitment services']],
 };
 
 ---
 <Base description="Contract staffing across Atlantic Canada and permanent recruitment anywhere in Canada. Search open jobs, or tell us who you need." schema={orgSchema}>
   <!-- 1. HERO: the photo, the promise, the job search across its edge, then the newest real openings -->
-  <HomeHeroCentered photo={{ src: photos.warehouse.src, position: '65% center' }} lines={['Workers in hours.', 'Hires that stay.']} lead={['Contract staffing across Atlantic Canada.', 'Permanent hires anywhere in the country.']} latest={latest} intro={intro} />
+  <HomeHeroCentered photo={{ src: photos.warehouse.src, position: '65% center' }} lines={['Workers in hours.', 'Hires that stay.']} latest={latest} intro={intro} />
 
   <!-- 2. WE RECRUIT. The live site's signature line, then the two services -->
   <!-- WHAT WE STAFF: a hint at the big events and projects, without naming clients -->
