@@ -10,7 +10,8 @@ import Steps from '../../components/Steps.astro';
 import UnitChart from '../../components/UnitChart.astro';
 import Reviews from '../../components/Reviews.astro';
 import PersonCard from '../../components/PersonCard.astro';
-import { stock } from '../../data/photos.js';
+import { stock, stockPhoto } from '../../data/photos.js';
+import FieldPicker from '../../components/FieldPicker.astro';
 import { team } from '../../data/team.js';
 import { stat, showFigure, links } from '../../data/site.js';
 import IntroBand from '../../components/IntroBand.astro';
@@ -49,16 +50,16 @@ const benefits = [
 ];
 // The fields the direct hire team recruits in (Ross's renderings), four examples each
 const fields = [
-  ['Engineering and technical', ['Mechanical engineers', 'Electrical engineers', 'Civil engineers', 'Technologists']],
-  ['Construction and industrial', ['Project managers', 'Estimators', 'Site superintendents', 'Construction managers']],
-  ['Management and leadership', ['General managers', 'Operations managers', 'Plant managers', 'Directors']],
-  ['Manufacturing and production', ['Production managers', 'QA managers', 'Maintenance managers', 'Supervisors']],
-  ['Supply chain and logistics', ['Logistics managers', 'Procurement specialists', 'Warehouse managers', 'Purchasing agents']],
-  ['Skilled trades and maintenance', ['Millwrights', 'Electricians', 'Welders', 'Heavy equipment technicians']],
-  ['Sales and business development', ['Sales managers', 'Account managers', 'Business development managers', 'Technical sales']],
-  ['Human resources and safety', ['HR managers', 'HR business partners', 'Health and safety managers', 'HSE advisors']],
-  ['Customer service and contact centres', ['Contact centre managers', 'Operations supervisors', 'Team leaders', 'Bilingual professionals']],
-];
+  ['Engineering and technical', ['Mechanical engineers', 'Electrical engineers', 'Civil engineers', 'Technologists'], stockPhoto('field-engineering')],
+  ['Construction and industrial', ['Project managers', 'Estimators', 'Site superintendents', 'Construction managers'], stock.construction],
+  ['Management and leadership', ['General managers', 'Operations managers', 'Plant managers', 'Directors'], stockPhoto('cand-office-team')],
+  ['Manufacturing and production', ['Production managers', 'QA managers', 'Maintenance managers', 'Supervisors'], stockPhoto('cand-factory-walk')],
+  ['Supply chain and logistics', ['Logistics managers', 'Procurement specialists', 'Warehouse managers', 'Purchasing agents'], stockPhoto('cand-warehouse-forklift-man')],
+  ['Skilled trades and maintenance', ['Millwrights', 'Electricians', 'Welders', 'Heavy equipment technicians'], stock.welder],
+  ['Sales and business development', ['Sales managers', 'Account managers', 'Business development managers', 'Technical sales'], stockPhoto('field-sales')],
+  ['Human resources and safety', ['HR managers', 'HR business partners', 'Health and safety managers', 'HSE advisors'], stockPhoto('field-safety')],
+  ['Customer service and contact centres', ['Contact centre managers', 'Operations supervisors', 'Team leaders', 'Bilingual professionals'], stockPhoto('field-contact-centre')],
+].map(([name, roles, photo]) => ({ name, roles, photo }));
 // For candidates (Ross's renderings)
 const forCandidates = [
   ['Confidential', 'Talk to us without your employer knowing.'],
@@ -95,7 +96,7 @@ const questions = [
   <section class="section">
     <div class="wrap">
       <div class="section-head"><h2>More than finding candidates.</h2></div>
-      <ul class="items" data-stagger>
+      <ul class="items benefits" data-stagger>
         {benefits.map(([t, d]) => <li class="item item--blue"><h3>{t}</h3><p>{d}</p></li>)}
       </ul>
     </div>
@@ -103,13 +104,8 @@ const questions = [
 
   <section class="section section--rule">
     <div class="wrap">
-      <div class="section-head section-head--split">
-        <h2>Fields we recruit in</h2>
-        <p class="lead">Examples only. Ask about any permanent role.</p>
-      </div>
-      <ul class="fields" data-stagger>
-        {fields.map(([f, roles]) => <li><h3>{f}</h3><p>{roles.join(' · ')}</p></li>)}
-      </ul>
+      <div class="section-head"><h2>Fields we recruit in</h2></div>
+      <FieldPicker fields={fields} />
     </div>
   </section>
 
@@ -205,6 +201,9 @@ const questions = [
   :global(.motion) .figs > li { background-size: 0% 1.5px; }
   :global(.motion) .figs.is-in > li { background-size: 100% 1.5px; }
 
+  .benefits { grid-template-columns: repeat(3, 1fr); } /* six items: two even rows of three */
+  @media (max-width: 900px) { .benefits { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .benefits { grid-template-columns: 1fr; } }
   .fields { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6) var(--s5); }
   .fields li { border-top: 1.5px solid var(--direct); padding-top: var(--s4); }
   .fields h3 { margin: 0 0 var(--s2); }

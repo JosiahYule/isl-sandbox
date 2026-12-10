@@ -131,6 +131,34 @@
       "src": "https://images.unsplash.com/photo-1742112125701-6b684d5bc98f",
       "alt": "Two supervisors checking production at an industrial site",
       "credit": "Ronnakorn Triraganon"
+    },
+    {
+      "key": "field-engineering",
+      "id": "WDCE0T4khsE",
+      "src": "https://images.unsplash.com/photo-1581092160562-40aa08e78837",
+      "alt": "An engineer measuring technical drawings with a caliper",
+      "credit": "ThisisEngineering"
+    },
+    {
+      "key": "field-sales",
+      "id": "jEpZNyFSQwQ",
+      "src": "https://images.unsplash.com/photo-1758518730384-be3d205838e8",
+      "alt": "Two professionals shaking hands across a table",
+      "credit": "Vitaly Gariev"
+    },
+    {
+      "key": "field-safety",
+      "id": "uxh0dbmNoWc",
+      "src": "https://images.unsplash.com/photo-1659353588681-a3584fce131d",
+      "alt": "A supervisor in a yellow hard hat checking a tablet on site",
+      "credit": "Fotos"
+    },
+    {
+      "key": "field-contact-centre",
+      "id": "wnpf3Q5pkXA",
+      "src": "https://images.unsplash.com/photo-1766066014237-00645c74e9c6",
+      "alt": "A smiling woman wearing a headset at a computer",
+      "credit": "BaljkanN4"
     }
   ]
 }
