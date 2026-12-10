@@ -1,0 +1,30 @@
+---
+// BIG ENOUGH TO DELIVER (ISL, Dec 2026, from Ross's renderings): his three-part line in the same
+// large light type as "We recruit. It's that simple.", then his four most concrete points.
+// TODO confirm with Ross: 150,000+, the buyout terms, the evening and weekend coordinators.
+// <Advantage />
+const {
+  lines = ['Big enough to deliver.', 'Flexible enough to adapt.', 'Local enough to care.'],
+  points = [
+    ['Decisions made here', 'Local teams decide quickly, without layers of approval.'],
+    ['150,000+ candidates', 'A network built for one hire or a full crew.'],
+    ['Temp to perm, no buyout fee', 'Hire your contractor once the agreed terms are met.'],
+    ['Evenings and weekends', 'Response Coordinators work evenings and weekends, for clients and workers.'],
+  ],
+} = Astro.props;
+---
+<section class="section section--rule adv">
+  <div class="wrap">
+    <h2 class="adv-title" data-reveal>{lines.map((l, i) => <span class:list={['line', i === 0 && 'blue']}>{l}</span>)}</h2>
+    <ul class="items adv-items" data-stagger>
+      {points.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .adv-title { font-weight: var(--fw-light); font-size: var(--fs-h1); letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 clamp(2.5rem, 5vw, 3.5rem); }
+  .adv-title .line { display: block; }
+  .adv-title .blue { color: var(--direct); }
+  .adv-items { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+</style>

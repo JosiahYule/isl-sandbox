@@ -1,0 +1,40 @@
+---
+// INDUSTRIES (ISL homepage, Dec 2026, from Ross's renderings): the six industry pages as photo
+// links, three across, each photo over its name. No cards: the photo and a name, like the rest of the site.
+// <IndustriesRow />
+import Photo from './Photo.astro';
+import { industryPages } from '../data/industries.js';
+import { stockPhoto } from '../data/photos.js';
+import { url } from '../lib/url.js';
+const { title = 'Industries we staff' } = Astro.props;
+const list = industryPages.map((i) => ({ ...i, p: stockPhoto(i.photo) }));
+---
+<section class="section section--rule">
+  <div class="wrap">
+    <div class="section-head"><h2>{title}</h2></div>
+    <ul class="ind" data-stagger>
+      {list.map((i) => (
+        <li>
+          <a href={url(`/industries/${i.slug}/`)}>
+            {i.p ? <Photo src={i.p.src} alt="" ratio="3/2" sizes="(max-width: 700px) 100vw, 33vw" /> : <span class="ph" />}
+            <span class="name">{i.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ind { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6) var(--s5); }
+  .ind a { display: block; color: var(--ink); text-decoration: none; }
+  .ind :global(.photo) { margin: 0; }
+  .ind :global(img) { transition: transform 0.6s var(--ease); }
+  .ind a:hover :global(img) { transform: scale(1.03); }
+  .ind :global(.frame) { overflow: hidden; }
+  .ph { display: block; aspect-ratio: 3/2; background: var(--mist); }
+  .name { display: block; margin-top: var(--s3); font-weight: var(--fw-bold); }
+  .ind a:hover .name { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (max-width: 900px) { .ind { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .ind { grid-template-columns: 1fr; } }
+</style>
