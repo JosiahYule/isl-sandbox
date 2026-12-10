@@ -23,11 +23,17 @@ const orgSchema = {
 };
 // The newest real postings, in the table under the hero
 const latest = jobs.slice(0, 3);
+// The longer introduction (Ross's, Dec 2026) in the dark band under the photo, with four figures.
+// TODO confirm with Ross: 150,000+ network, COR in NS and NL, the award wording
+const intro = {
+  text: `Locally owned since ${brand.since}, Integrated Staffing connects businesses with qualified people, and people with meaningful work. Contract staffing and permanent recruitment from five Atlantic Canadian offices, for employers anywhere in the country.`,
+  facts: [[String(brand.since), 'Locally owned since'], ['150,000+', 'Candidate network'], ['COR', 'Certified in NS and NL'], ['Award-winning', 'Recruitment services']],
+};
 
 ---
 <Base description="Contract and permanent staffing anywhere in Canada, from five offices in Atlantic Canada. Search open jobs, or tell us who you need." schema={orgSchema}>
   <!-- 1. HERO: the photo, the promise, the job search across its edge, then the newest real openings -->
-  <HomeHeroCentered photo={{ src: photos.warehouse.src, position: '65% center' }} lines={['Workers in hours.', 'Hires that stay.']} lead={['Contract and permanent staffing anywhere in Canada.', `Based in Atlantic Canada since ${brand.since}.`]} latest={latest} />
+  <HomeHeroCentered photo={{ src: photos.warehouse.src, position: '65% center' }} lines={['Workers in hours.', 'Hires that stay.']} lead="Contract and permanent staffing anywhere in Canada." latest={latest} intro={intro} />
 
   <!-- 2. WE RECRUIT. The live site's signature line, then the two services -->
   <WeRecruit />
