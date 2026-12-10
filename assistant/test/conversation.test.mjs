@@ -45,6 +45,7 @@ await talk('Employer: permanent outside Atlantic', ['we need a permanent control
   (r) => expect(r.contact?.name === 'Zowie Tucker', 'permanent anywhere goes to Zowie'));
 await talk('Employer: Canada-wide question', ['can you place temp workers anywhere in canada?'],
   (r) => expect(/Atlantic Canada/.test(r.reply) && /sometimes possible/.test(r.reply) && r.meta.ask === 'hire-role', 'contract is Atlantic Canada, further afield sometimes; asks who'));
+await talk('ISL: guarantee', ['We need a permanent controller in Halifax', 'is there a guarantee?'], (r) => expect(/replacement/.test(r.reply) && !/\d+[ -]?(days?|months?)/.test(r.reply), 'a replacement, no fixed period'));
 await talk('Employer: asks price', ['Looking to hire a receptionist in Charlottetown', 'how much does it cost?'],
   (r) => expect(r.contact?.name === 'Chance Skauge', 'Charlottetown goes to Chance'));
 await talk("Employer: St. John's", ["We need 4 cleaners in Mount Pearl", 'For a set time', 'Planning ahead'],

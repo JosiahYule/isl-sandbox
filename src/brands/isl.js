@@ -36,7 +36,7 @@ export const brand = {
 // `contract` is near-black in the colour key, `direct` the brand colour.
 export const services = {
   contract: { name: 'Contract staffing', href: '/contract/', jobLabel: 'Contract', ask: 'Contract workers', askMeta: 'For a set time, on site within hours' },
-  direct: { name: 'Direct hire', href: '/direct-hire/', jobLabel: 'Permanent', ask: 'A permanent hire', askMeta: 'A targeted search with a 90-day guarantee' },
+  direct: { name: 'Direct hire', href: '/direct-hire/', jobLabel: 'Permanent', ask: 'A permanent hire', askMeta: 'A targeted search with a replacement guarantee' },
 };
 
 // Links that leave the site

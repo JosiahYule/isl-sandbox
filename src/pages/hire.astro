@@ -28,7 +28,7 @@ const said = {
   brand: brand.key, // AS and ADS share one sending function, which needs to know whose form this is
   routing: hire.routing,
   temp: services.contract.ask,
-  guarantee: brand.key === 'isl' ? '90-day' : 'six-month',
+  guarantee: brand.key === 'isl' ? null : 'six-month', // ISL's terms are set for each search, so no number
   // Recruiters' headshots: the copies saved in this repo, once there are some (src/lib/img.js)
   photos: Object.fromEntries([...Object.values(PEOPLE), ...Object.values(SPECIALIST_PEOPLE)].filter((p) => p.photo).map((p) => [p.photo, asset(p.photo)])),
 };

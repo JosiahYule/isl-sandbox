@@ -26,7 +26,7 @@ const steps = [
   ['Search', 'Recruiters reach out through targeted networks instead of waiting for applicants.'],
   ['Shortlist', 'You meet candidates screened for skill, fit and real interest.'],
   ['Hire', 'We handle the paperwork through to the start date, then follow up after placement.'],
-  ['Guarantee', 'If the hire doesn’t work out within 90 days, we replace them.'],
+  ['Guarantee', 'If the hire doesn’t work out, we replace them, on terms agreed before the search.'],
 ];
 const terms = [
   ['Retainer-based', 'Terms agreed before the search starts.'],
@@ -34,7 +34,7 @@ const terms = [
   ['One invoice', 'A percentage of the hire’s annual salary.'],
 ];
 ---
-<Base assistantMode="employer" title="Direct hire recruitment" description="Permanent recruitment for hard-to-fill roles anywhere in Canada, with a 90-day replacement guarantee.">
+<Base assistantMode="employer" title="Direct hire recruitment" description="Permanent recruitment for hard-to-fill roles anywhere in Canada, with a replacement guarantee.">
   <PageHero title="Permanent hires, searched coast to coast." lead="Targeted recruitment for hard-to-fill, full-time roles." photo={{ ...stock.interview, position: 'center 40%' }}>
     <Button href="/hire/?service=direct" size="lg">Start a search</Button>
   </PageHero>
@@ -64,7 +64,7 @@ const terms = [
               <h2>Hires that last.</h2>
               <p class="lead">Of every 100 people we place permanently, {retentionN} stay.</p>
             </div>
-            <!-- The 90-day guarantee is step 05 above; the time to hire is said here only -->
+            <!-- The guarantee is step 05 above (no fixed period: its terms are agreed for each search); the time to hire is said here only -->
             {showFill && <ul class="figs" data-stagger>
               <li><span class="figure" data-countup>{fill.value}</span>days, on average, from brief to hire</li>
             </ul>}
@@ -73,7 +73,7 @@ const terms = [
       ) : (
         <div class="section-head">
           <h2>Hires that last.</h2>
-          <p class="lead">If a hire doesn’t work out within 90 days, we find a replacement.</p>
+          <p class="lead">If a hire doesn’t work out, we find a replacement.</p>
         </div>
       )}
       <ul class="items">
