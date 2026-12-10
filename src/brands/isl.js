@@ -15,8 +15,8 @@ export const brand = {
   tagline: 'Employment solutions on demand.',
   since: 2013,
   // One positioning line, used everywhere scope is mentioned.
-  scope: 'Based in Atlantic Canada. Hiring anywhere in Canada.',
-  titleTail: 'Contract and permanent staffing across Canada', // the homepage's browser-tab title
+  scope: 'Contract staffing across Atlantic Canada. Permanent hires anywhere in Canada.',
+  titleTail: 'Contract staffing and permanent recruitment', // the homepage's browser-tab title
   logo: `${cdn}/b4aaffd0-9d0e-4194-8851-2293b7d65d88/Integrated+Staffing+Full+Logo+-+Vector+File.png?format=750w`,
   footerLogoHeight: 52, // the footer's logo, a bit larger than the 40px default
   favicon: '/favicon.svg',
@@ -146,7 +146,7 @@ export const forms = { requestEndpoint: '', referralEndpoint: '', alertsEndpoint
 
 // The request form (/hire/)
 export const hire = {
-  lead: 'Contract workers and permanent hires, anywhere in Canada. A recruiter replies within one business day.',
+  lead: 'Contract workers across Atlantic Canada, permanent hires anywhere in Canada. A recruiter replies within one business day.',
   locations: ['Nova Scotia', 'New Brunswick', 'Prince Edward Island', 'Newfoundland and Labrador', 'Elsewhere in Canada'],
   routing: 'people', // the card names the recruiter, from assistant/.../routing.js
 };
