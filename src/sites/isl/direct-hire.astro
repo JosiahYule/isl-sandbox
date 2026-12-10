@@ -12,7 +12,10 @@ import Reviews from '../../components/Reviews.astro';
 import PersonCard from '../../components/PersonCard.astro';
 import { stock } from '../../data/photos.js';
 import { team } from '../../data/team.js';
-import { stat, showFigure } from '../../data/site.js';
+import { stat, showFigure, links } from '../../data/site.js';
+import IntroBand from '../../components/IntroBand.astro';
+import { brands } from '../../brands/index.js';
+import { url } from '../../lib/url.js';
 
 const recruiters = team.filter((p) => p.team === 'Direct Hire');
 // Retention and time to hire appear on live sites only once confirmed (src/brands/isl.js): until then
@@ -32,8 +35,43 @@ const steps = [
 const terms = [
   ['Retainer-based', 'Terms agreed before the search starts.'],
   ['Industry recruiters', 'Each search is led by a recruiter in your field.'],
+  ['Updates throughout', 'Candidate feedback and progress reports as the search runs.'],
   ['One invoice', 'A percentage of the hire’s annual salary.'],
 ];
+// Ross's renderings (Dec 2026): what a search gives you beyond a stack of resumes
+const benefits = [
+  ['People who aren’t looking', 'Reach professionals who don’t answer job ads.'],
+  ['Time back', 'We source, screen and coordinate, so your team doesn’t have to.'],
+  ['A short list, not a pile', 'Only candidates who fit what you asked for.'],
+  ['Market knowledge', 'Pay trends, talent supply and what candidates expect.'],
+  ['Confidential searches', 'Sensitive roles, filled discreetly.'],
+  ['Less hiring risk', 'Structured screening, credential checks and references.'],
+];
+// The fields the direct hire team recruits in (Ross's renderings), four examples each
+const fields = [
+  ['Engineering and technical', ['Mechanical engineers', 'Electrical engineers', 'Civil engineers', 'Technologists']],
+  ['Construction and industrial', ['Project managers', 'Estimators', 'Site superintendents', 'Construction managers']],
+  ['Management and leadership', ['General managers', 'Operations managers', 'Plant managers', 'Directors']],
+  ['Manufacturing and production', ['Production managers', 'QA managers', 'Maintenance managers', 'Supervisors']],
+  ['Supply chain and logistics', ['Logistics managers', 'Procurement specialists', 'Warehouse managers', 'Purchasing agents']],
+  ['Skilled trades and maintenance', ['Millwrights', 'Electricians', 'Welders', 'Heavy equipment technicians']],
+  ['Sales and business development', ['Sales managers', 'Account managers', 'Business development managers', 'Technical sales']],
+  ['Human resources and safety', ['HR managers', 'HR business partners', 'Health and safety managers', 'HSE advisors']],
+  ['Customer service and contact centres', ['Contact centre managers', 'Operations supervisors', 'Team leaders', 'Bilingual professionals']],
+];
+// For candidates (Ross's renderings)
+const forCandidates = [
+  ['Confidential', 'Talk to us without your employer knowing.'],
+  ['Specialized roles', 'Professional, technical and senior opportunities.'],
+  ['Interview help', 'Preparation and career advice along the way.'],
+  ['Never a fee', 'Candidates don’t pay us anything.'],
+];
+// The sister brands, for accounting, finance and office roles (Ross's renderings)
+const sisters = ['as', 'ads'].map((k) => ({ name: brands[k].brand.name, href: __LIVE__ ? brands[k].brand.siteUrl : `${__PREFIX__}/${k}/` }));
+const band = {
+  text: 'Finding the right person takes more than filling a role. Our direct hire recruiters find, attract and assess people who fit your goals, your culture and the long term, anywhere in Canada.',
+  facts: [['Canada-wide', 'Recruitment reach'], [String(recruiters.length), 'Dedicated direct hire recruiters'], ['Guaranteed', 'Every permanent placement']],
+};
 // The questions employers ask (Ross's renderings, Dec 2026), short; with the chat on, each opens the chat
 const fillDays = stat('timeToFill');
 const questions = [
@@ -48,9 +86,32 @@ const questions = [
 
 ---
 <Base assistantMode="employer" title="Direct hire recruitment" description="Permanent recruitment for hard-to-fill roles anywhere in Canada, with a replacement guarantee.">
-  <PageHero title="Permanent hires, searched coast to coast." lead="Targeted recruitment for hard-to-fill, full-time roles." photo={{ ...stock.interview, position: 'center 40%' }}>
+  <PageHero title="Permanent hires, searched coast to coast." photo={{ ...stock.interview, position: 'center 40%' }}>
     <Button href="/hire/?service=direct" size="lg">Start a search</Button>
   </PageHero>
+
+  <IntroBand text={band.text} facts={band.facts} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>More than finding candidates.</h2></div>
+      <ul class="items" data-stagger>
+        {benefits.map(([t, d]) => <li class="item item--blue"><h3>{t}</h3><p>{d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2>Fields we recruit in</h2>
+        <p class="lead">Examples only. Ask about any permanent role.</p>
+      </div>
+      <ul class="fields" data-stagger>
+        {fields.map(([f, roles]) => <li><h3>{f}</h3><p>{roles.join(' · ')}</p></li>)}
+      </ul>
+    </div>
+  </section>
 
   <section class="section section--rule">
     <div class="wrap">
@@ -108,6 +169,23 @@ const questions = [
     </div>
   </section>
 
+  <!-- For candidates, and the sister brands (Ross's renderings) -->
+  <section class="section section--rule">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2>Considering your next move?</h2>
+        <div class="cand-links">
+          <a class="textlink" href={url('/find-work/?type=direct')}>See permanent jobs</a>
+          <a class="textlink" href={links.resume}>Send your resume</a>
+        </div>
+      </div>
+      <ul class="items" data-stagger>
+        {forCandidates.map(([t, d]) => <li class="item item--blue"><h3>{t}</h3><p>{d}</p></li>)}
+      </ul>
+      <p class="sisters">Accounting, finance or office roles? Our sister companies specialize in them: {sisters.map((b, i) => <>{i > 0 && ' and '}<a href={b.href}>{b.name}</a></>)}.</p>
+    </div>
+  </section>
+
   <AskList items={questions} />
 
   <CtaBand title="Start your next key hire." text="Tell us about the role. A direct hire recruiter will set up a call within one business day." href="/hire/?service=direct" label="Start a search" service="direct" />
@@ -127,6 +205,16 @@ const questions = [
   :global(.motion) .figs > li { background-size: 0% 1.5px; }
   :global(.motion) .figs.is-in > li { background-size: 100% 1.5px; }
 
+  .fields { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6) var(--s5); }
+  .fields li { border-top: 1.5px solid var(--direct); padding-top: var(--s4); }
+  .fields h3 { margin: 0 0 var(--s2); }
+  .fields p { margin: 0; color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.6; }
+  .cand-links { display: flex; gap: var(--s5); flex-wrap: wrap; }
+  .cand-links a { font-weight: var(--fw-bold); }
+  .sisters { margin: var(--s7) 0 0; color: var(--ink-soft); }
+  .sisters a { font-weight: var(--fw-bold); }
+  @media (max-width: 900px) { .fields { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .fields { grid-template-columns: 1fr; } }
   .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s5); }
 
   @media (max-width: 960px) {
