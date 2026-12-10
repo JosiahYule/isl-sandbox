@@ -5,7 +5,8 @@
 #   dist/as/ and dist/ads/ (Accountant and Administrative Staffing)   4. publish dist/
 # THE TRIAL COPY: if a `next` branch exists, its three sites are built too and published beside the
 # main sandbox at /isl-sandbox/next/ (and /next/as/, /next/ads/), so ideas can be tried out there
-# first. Pushing to either branch redeploys both. Merge `next` into `main` to keep what works.
+# first. Merge `next` into `main` to keep what works. GitHub only lets `main` publish the site, so a push
+# to `next` just starts this workflow again on `main`, which builds and publishes both.
 # Before building, scripts/fetch-jobs.mjs reads the live Avionte feed, using the
 # AVIONTE_FEED_URL secret (repo Settings > Secrets and variables > Actions).
 name: Deploy to GitHub Pages
@@ -31,7 +32,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A push to `next`: run this workflow again on `main` (GitHub Pages only accepts deploys from main)
+  rerun-on-main:
+    if: github.ref == 'refs/heads/next'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   build:
+    if: github.ref != 'refs/heads/next'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Settings for every build in this job: the sandbox build in `npm test` AND the Squarespace builds
@@ -51,18 +65,17 @@ jobs:
       # Cloudflare Turnstile's site key for the request forms (the secret goes in Supabase as TURNSTILE_SECRET)
       PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
     steps:
-      # Always the main sandbox, even when a push to `next` started the run
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
       - run: npm test
-      # The trial copy: the `next` branch's three sites, into dist/next/ (skipped when there's no `next`)
+      # The trial copy: the `next` branch's three sites, into dist/next/ (skipped when there's no `next`).
+      # If it fails to build, the main sandbox still publishes, just without /next/.
       - name: Build the trial copy (next branch)
+        continue-on-error: true
         run: |
           if git ls-remote --exit-code --heads origin next > /dev/null; then
             git fetch --depth 1 origin next
