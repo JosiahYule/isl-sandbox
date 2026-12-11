@@ -11,7 +11,7 @@ import UnitChart from '../../components/UnitChart.astro';
 import Reviews from '../../components/Reviews.astro';
 import { testimonials } from '../../data/site.js';
 // The live site's direct hire testimonials, in the review layout: the client's role is the byline
-const clientQuotes = testimonials.map((t) => ({ name: t.who, who: 'Direct hire client', quote: t.quote, short: t.quote }));
+const clientQuotes = testimonials.map((t) => ({ name: t.who, who: '', quote: t.quote, short: t.quote }));
 import PersonCard from '../../components/PersonCard.astro';
 import { stock, stockPhoto } from '../../data/photos.js';
 import FieldGrid from '../../components/FieldGrid.astro';

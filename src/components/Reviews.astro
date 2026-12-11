@@ -11,6 +11,8 @@ import { reviews, stat, showFigure } from '../data/site.js';
 // The review count shows once confirmed on live sites (src/brands/isl.js, stats)
 const count = stat('reviews');
 const showCount = showFigure(count) && !Astro.props.quotes;
+// Other quotes (Direct hire's testimonials) are bylined with the client's role alone
+const showSide = !Astro.props.quotes;
 // feature="Michelle": start with that reviewer, so each page leads with its own proof (Dec 2026).
 // quotes={[...]}: other quotes in the same layout (Direct hire's client testimonials), with title as the
 // hidden heading; then there's no Google count.
@@ -36,7 +38,7 @@ const many = items.length > 3 && !dark;
         </div>}
       </div>}
       <blockquote data-r="quote" aria-live="polite">“{at(0).quote}”</blockquote>
-      {dark ? <figcaption class="byline"><span data-r="name">{at(0).name}</span> · <span data-r="side">{side(at(0))}</span></figcaption> : <figcaption>
+      {dark ? <figcaption class="byline"><span data-r="name">{at(0).name}</span>{showSide && <> · <span data-r="side">{side(at(0))}</span></>}</figcaption> : <figcaption>
         <span class="initial" aria-hidden="true" data-r="initial">{at(0).name[0]}</span>
         <span><strong data-r="name">{at(0).name}</strong><span class="who" data-r="label">{label(at(0))}</span></span>
       </figcaption>}
@@ -51,7 +53,7 @@ const many = items.length > 3 && !dark;
       {[1, 2].map((n) => (
         <figure class="mini" data-slot={n}>
           <blockquote data-r="short">“{at(n).short}”</blockquote>
-          <figcaption><strong data-r="name">{at(n).name}</strong> · <span data-r="side">{side(at(n))}</span></figcaption>
+          <figcaption><strong data-r="name">{at(n).name}</strong>{showSide && <> · <span data-r="side">{side(at(n))}</span></>}</figcaption>
         </figure>
       ))}
     </div>
