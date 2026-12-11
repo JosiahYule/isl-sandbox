@@ -3,20 +3,23 @@
 // column so it takes most of the grid (and shows its roles, if it has any); the rest shrink but stay.
 // Phones: the photos stack as strips, and the tapped one opens up (the first starts open).
 // Used for Direct hire's fields (three rows) and About's team photos (two rows): rows follow the count.
-// <FieldGrid fields={[{ name, roles?: [...], photo: { src, alt, position? } }, ...]} />
+// <FieldGrid fields={[{ name?, roles?: [...], photo: { src, alt, position? } }, ...]} />
+//   no name: the photo alone, without a caption or the shade behind one (About's team photos)
+//   a count that isn't a multiple of three: the last photo widens to fill its row
 //   position: which part of the photo to keep when cropping (CSS object-position), e.g. 'center 30%' for faces
 import { sized, srcset } from '../lib/img.js';
 const { fields = [] } = Astro.props;
 const rows = Math.ceil(fields.length / 3);
+const lastSpan = 3 - ((fields.length - 1) % 3); // how many columns the last photo takes (1 when the rows are full)
 ---
 <div class="fg" data-field-grid style={`--rows:${rows}`}>
   {fields.map((f, i) => (
-    <div class:list={['ft', i === 0 && 'is-first']} tabindex="0" data-i={i}>
+    <div class:list={['ft', i === 0 && 'is-first', !f.name && 'ft--plain']} tabindex="0" data-i={i} style={i === fields.length - 1 && lastSpan > 1 ? `grid-column: span ${lastSpan}` : undefined}>
       {f.photo && <img src={sized(f.photo.src, 1200)} srcset={srcset(f.photo.src, 1600)} sizes="(max-width: 700px) 100vw, 60vw" alt={f.photo.alt} loading="lazy" decoding="async" style={f.photo.position ? `object-position:${f.photo.position}` : undefined} />}
-      <div class="ft-text">
+      {f.name && <div class="ft-text">
         <h3>{f.name}</h3>
         {f.roles?.length > 0 && <p class="ft-roles">{f.roles.join(' · ')}</p>}
-      </div>
+      </div>}
     </div>
   ))}
 </div>
@@ -26,7 +29,10 @@ const rows = Math.ceil(fields.length / 3);
     const tiles = [...grid.querySelectorAll<HTMLElement>('.ft')];
     const phone = matchMedia('(max-width: 700px)');
     const cols = 3, rows = Math.ceil(tiles.length / cols);
-    let active = -1;
+    let active = -1, timer = 0;
+    // Hover intent: wait a moment before changing, so sweeping the pointer across the grid doesn't
+    // set every photo off in turn; leaving the grid waits a little longer before it evens out
+    const later = (i: number, ms: number) => { clearTimeout(timer); timer = window.setTimeout(() => set(i), ms); };
     const set = (i: number) => {
       active = i;
       tiles.forEach((t, k) => t.classList.toggle('is-on', k === i));
@@ -39,16 +45,16 @@ const rows = Math.ceil(fields.length / 3);
         return;
       }
       const c = i % cols, r = Math.floor(i / cols);
-      grid.style.gridTemplateColumns = Array.from({ length: cols }, (_, k) => (i >= 0 && k === c ? '2.6fr' : '1fr')).join(' ');
-      grid.style.gridTemplateRows = Array.from({ length: rows }, (_, k) => (i >= 0 && k === r ? '2.6fr' : '1fr')).join(' ');
+      grid.style.gridTemplateColumns = Array.from({ length: cols }, (_, k) => (i >= 0 && k === c ? '2.2fr' : '1fr')).join(' ');
+      grid.style.gridTemplateRows = Array.from({ length: rows }, (_, k) => (i >= 0 && k === r ? '2.2fr' : '1fr')).join(' ');
     };
     tiles.forEach((t, i) => {
-      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !phone.matches) set(i); });
+      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !phone.matches) later(i, 90); });
       t.addEventListener('focus', () => set(i));
       t.addEventListener('click', () => set(i));
       t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(i); } });
     });
-    grid.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !phone.matches) set(-1); });
+    grid.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !phone.matches) later(-1, 220); });
     phone.addEventListener('change', () => set(phone.matches ? Math.max(active, 0) : -1));
     set(phone.matches ? 0 : -1);
   });
@@ -58,12 +64,15 @@ const rows = Math.ceil(fields.length / 3);
   .fg {
     display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(var(--rows, 3), 1fr);
     gap: 6px; height: calc(var(--rows, 3) * clamp(10rem, 17.4vw, 14.7rem)); /* three rows: about 44rem tall */
-    transition: grid-template-columns 0.55s var(--ease), grid-template-rows 0.55s var(--ease);
+    /* A slow, soft ease in and out, so the photos glide into their new sizes rather than snap */
+    --glide: 0.95s cubic-bezier(0.45, 0, 0.2, 1);
+    transition: grid-template-columns var(--glide), grid-template-rows var(--glide);
   }
   .ft { position: relative; overflow: hidden; background: var(--dark); cursor: pointer; min-width: 0; min-height: 0; outline: none; }
   .ft:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .ft img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease), opacity 0.4s; }
+  .ft img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.8s; }
   .ft::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.1) 55%, rgb(0 0 0 / 0)); }
+  .ft--plain::after { content: none; }
   .ft.is-on img { transform: scale(1.03); }
   .ft-text { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: var(--s4); color: #fff; }
   .ft h3 { margin: 0; font-size: var(--fs-body); line-height: 1.25; color: #fff; }
@@ -71,7 +80,7 @@ const rows = Math.ceil(fields.length / 3);
   .ft.is-on h3 { font-size: var(--fs-h3); }
   .ft.is-on .ft-roles { max-height: 6em; opacity: 1; margin-top: var(--s2); transition-delay: 0.2s; }
   /* While one tile is open, the others dim a little so the open one leads */
-  .fg:has(.is-on) .ft:not(.is-on) img { opacity: 0.7; }
+  .fg:has(.is-on) .ft:not(.is-on) img { opacity: 0.75; }
   @media (prefers-reduced-motion: reduce) { .fg, .ft img, .ft-roles { transition: none; } }
 
   /* Phones: one column of strips, the open one tall */

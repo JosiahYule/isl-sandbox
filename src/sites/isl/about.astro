@@ -34,7 +34,6 @@ const values = [
 const gallery = [
   [photos.chamberAwards, 'At the Chamber Awards'],
   [photos.megZowie, 'Meg and Zowie'],
-  [photos.evanFirstYear, "Celebrating Evan's first year"],
   [photos.chamberTrio, 'Erika, Meg and Shelley at the Chamber Awards'],
   [photos.christmasTree, 'Beside the office Christmas tree'],
   [photos.teamMembers, 'Members of the team'],
@@ -90,7 +89,7 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
   <section class="section">
     <div class="wrap">
       <div class="section-head section-head--split gal-head"><h2>Our team</h2><p class="lead"><a href={url('/team/')}>Meet the whole team</a></p></div>
-      <FieldGrid fields={gallery.map(([p, caption]) => ({ name: caption, photo: { src: p.src, alt: p.alt, position: 'center 35%' } }))} />
+      <FieldGrid fields={gallery.map(([p]) => ({ photo: { src: p.src, alt: p.alt, position: 'center 35%' } }))} />
     </div>
   </section>
 
