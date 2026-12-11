@@ -17,7 +17,7 @@ import IntroBand from '../../../components/IntroBand.astro';
 import AfterHours from '../../../components/AfterHours.astro';
 import Photo from '../../../components/Photo.astro';
 import RollingRoles from '../../../components/RollingRoles.astro';
-import ToolCards from '../../../components/ToolCards.astro';
+import { tools } from '../../../data/tools.js';
 import IndustriesRow from '../../../components/IndustriesRow.astro';
 import { links, brand } from '../../../data/site.js';
 import { industryPages } from '../../../data/industries.js';
@@ -58,8 +58,14 @@ const svcBlocks = [
 // ---- Reading: the wage guide, then this industry's posts (the tools and other industries have their own rows)
 // topped up to three with general hiring articles, so the row never sits half empty
 const general = ['what-a-recruitment-partner-saves-you', 'temp-direct-hire-which-recruitment-model'];
-const articles = [...new Set(['wage-guide-atlantic-canada-2026', ...(ind.reading || []), ...general])].slice(0, 3)
-  .map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean);
+const articles = [...new Set([...(ind.reading || []), 'wage-guide-atlantic-canada-2026', ...general])]
+  .map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean).slice(0, 2);
+// One row of four: the two employer tools, then this industry's two best articles
+const useful = [
+  ...['true-cost-of-an-employee', 'pay-on-open-jobs'].map((k) => tools.find((t) => t.key === k)).filter(Boolean)
+    .map((t) => ({ kind: 'Tool', title: t.title, url: t.url })),
+  ...articles.map((p) => ({ kind: 'Article', title: p.title, url: p.url })),
+];
 // A photo feature for the two industries Ross gave one (events, industrial projects). Clients aren't named.
 const featurePhotos = (ind.feature?.photos || []).map(stockPhoto).filter(Boolean);
 const photo = stockPhoto(ind.photo);
@@ -75,7 +81,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
 
   <IntroBand text={ind.intro || ind.note} />
 
-  <section class="section">
+  <section class="section roles-sec">
     <div class="wrap">
       <RollingRoles roles={ind.roles} also={ind.alsoDirect} alsoLink={{ href: url('/direct-hire/'), label: 'see direct hire' }} />
     </div>
@@ -128,15 +134,11 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   )}
 
 
-  <!-- Tools (the homepage's set), then this industry's articles -->
+  <!-- Tools and reading: one row (two tools, two articles), so the end of the page isn't a stack of lists -->
   <section class="section">
     <div class="wrap">
-      <div class="section-head"><h2>Tools for hiring</h2></div>
-      <ToolCards plain compact />
-      {articles.length > 0 && <>
-        <h3 class="read-title">Reading</h3>
-        <ul class="read">{articles.map((p) => <li><a href={p.url}><span class="read-t">{p.title}</span><span class="read-go" aria-hidden="true">→</span></a></li>)}</ul>
-      </>}
+      <div class="section-head"><h2>Tools and reading</h2></div>
+      <ul class="read">{useful.map((u) => <li><a href={u.url}><span class="read-k">{u.kind}</span><span class="read-t">{u.title}</span><span class="read-go" aria-hidden="true">→</span></a></li>)}</ul>
     </div>
   </section>
 
@@ -157,22 +159,28 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   /* What we cover: on the dark colour, the heading on the left and the four points as large light statements,
      one per line, ruled off like the intro band's figures */
   .cover-grid { display: grid; grid-template-columns: 4fr 8fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-  .cover-title { font-size: var(--fs-h2); color: #fff; margin: 0; }
+  .cover-title { font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1.05; color: #fff; margin: 0; }
   .cover { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line-dark); }
   .cover li {
     border-top: 1px solid var(--line-dark); padding-block: clamp(1rem, 2vw, 1.5rem);
     font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.15; color: #fff;
   }
-  .read-title { font-size: var(--fs-h3); margin: clamp(2.5rem, 5vw, 3.5rem) 0 var(--s4); }
-  .read { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
-  .read a { display: flex; justify-content: space-between; gap: var(--s4); height: 100%; border-top: 1.5px solid var(--ink); padding-top: var(--s3); color: var(--ink); text-decoration: none; font-weight: var(--fw-bold); }
+  /* The rolling sentence is the page's main statement: extra room between it and the intro above */
+  .roles-sec { padding-top: clamp(5rem, 11vw, 9rem); }
+  .read { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); }
+  .read a { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; gap: var(--s2) var(--s4); height: 100%; border-top: 1.5px solid var(--ink); padding-top: var(--s3); color: var(--ink); text-decoration: none; font-weight: var(--fw-bold); }
+  .read-k { grid-column: 1 / -1; font-size: var(--fs-small); font-weight: var(--fw-text); color: var(--ink-soft); }
+  .read-t { font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -0.01em; }
+  .read-go { align-self: start; }
   .read-go { color: var(--accent); transition: transform 0.25s var(--ease); }
   .read a:hover .read-t { text-decoration: underline; text-underline-offset: 0.2em; }
   .read a:hover .read-go { transform: translateX(4px); }
   .jh .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
   .list { border-top: 1.5px solid var(--ink); background: var(--paper); }
   @media (max-width: 900px) {
-    .read { grid-template-columns: 1fr; gap: var(--s4); }
+    /* The rolling sentence is the page's main statement: extra room between it and the intro above */
+  .roles-sec { padding-top: clamp(5rem, 11vw, 9rem); }
+  .read { grid-template-columns: 1fr 1fr; row-gap: var(--s6); }
     .feature { grid-template-columns: 1fr; }
     .cover-grid { grid-template-columns: 1fr; }
     .jh .lead { justify-self: start; }
