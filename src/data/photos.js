@@ -25,9 +25,9 @@ export const photos = {
   teamBanners: { src: url('/images/about/team-banners.jpg'), alt: 'Team members from Integrated Staffing, Accountant Staffing and Administrative Staffing in front of the three companies’ banners' },
   teamBoat: { src: url('/images/about/team-boat.jpg'), alt: 'The team on board a sailing catamaran on the Halifax waterfront' },
   teamNightOut: { src: url('/images/about/team-night-out.jpg'), alt: 'Team members smiling together on a night out' },
-  teamBoatTrio: { src: url('/images/about/team-boat-trio.jpg'), alt: 'Three team members sitting on the catamaran' },
   teamOfficeVisit: { src: url('/images/about/team-office-visit.jpg'), alt: 'Team members in the office, one holding a newborn baby' },
   teamGolf: { src: url('/images/about/team-golf.jpg'), alt: 'Three team members at a golf tournament' },
+  teamFoodBank: { src: url('/images/about/team-food-bank.jpg'), alt: 'Team members volunteering at the Feed Nova Scotia warehouse' },
   evanFirstYear: { src: cdn('030b303f-7cda-4655-887b-592b5accda3e/IMG_0288.jpg'), alt: "The team celebrating Evan's first year" },
 };
 
