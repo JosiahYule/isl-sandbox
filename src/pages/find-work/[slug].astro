@@ -104,8 +104,7 @@ const schema = {
 <Base title={`${job.title}, ${where}`} description={job.snippet} assistantMode="seeker" assistantJob={job.id} schema={blocks.length ? schema : undefined}>
   <article class="jp" data-job-id={job.id}>
     <header class="wrap jp-head">
-      <a class="back" href={url('/find-work/')}>← All jobs</a>
-      <p class:list={['svc', `svc--${job.type}`]}>{job.typeLabel}</p>
+      <a class="back" href={url('/find-work/')}>All jobs</a>
       <h1 class="display">{job.title}</h1>
       <p class="where">{where}</p>
     </header>
@@ -177,7 +176,7 @@ const schema = {
   const back = document.querySelector<HTMLAnchorElement>('a.back');
   if (back && context) {
     back.search = context;
-    back.textContent = '← Back to results';
+    back.textContent = 'Back to results';
   }
   // Phones: show the Apply bar while neither Apply button is on screen. The chat button lifts
   // above it (--isl-chat-lift, read by the assistant widget) so the two never overlap.
