@@ -1,6 +1,6 @@
 ---
 // INDUSTRIES (ISL homepage, Dec 2026, from Ross's renderings): the six industry pages as photo
-// links, three across, each photo over its name. No cards: the photo and a name, like the rest of the site.
+// links, three across, close together (Dec 11), each name over its photo.
 // <IndustriesRow />   <IndustriesRow title="Other industries" exclude="hospitality" />
 // With one left out (on an industry page) the other five sit in one row of taller photos; phones swipe them.
 import Photo from './Photo.astro';
@@ -27,22 +27,25 @@ const list = industryPages.filter((i) => i.slug !== exclude).map((i) => ({ ...i,
 </section>
 
 <style>
-  .ind { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6) var(--s5); }
-  .ind a { display: block; color: var(--ink); text-decoration: none; }
+  /* Photos close together (6px, as in the About team grid), each name over its photo on a shade
+     rising from the bottom */
+  .ind { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ind a { position: relative; display: block; overflow: hidden; color: #fff; text-decoration: none; }
   .ind :global(.photo) { margin: 0; }
-  .ind :global(img) { transition: transform 0.6s var(--ease); }
-  .ind a:hover :global(img) { transform: scale(1.03); }
   .ind :global(.frame) { overflow: hidden; }
-  .ph { display: block; aspect-ratio: 3/2; background: var(--mist); }
-  .name { display: block; margin-top: var(--s3); font-weight: var(--fw-bold); }
+  .ind :global(img) { transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1); }
+  .ind a:hover :global(img) { transform: scale(1.04); }
+  .ind a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.1) 50%, rgb(0 0 0 / 0)); pointer-events: none; }
+  .ph { display: block; aspect-ratio: 3/2; background: var(--dark); }
+  .name { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: var(--s4); font-weight: var(--fw-bold); line-height: 1.25; }
   .ind a:hover .name { text-decoration: underline; text-underline-offset: 0.2em; }
   @media (max-width: 900px) { .ind { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 520px) { .ind { gap: var(--s5) var(--s3); } .name { font-size: var(--fs-small); } }
+  @media (max-width: 520px) { .name { font-size: var(--fs-small); padding: var(--s3); } }
   /* Five across in taller photos; below desktop a swipeable row, the next photo peeking in */
-  .ind--5 { grid-template-columns: repeat(5, 1fr); gap: var(--s4); }
+  .ind--5 { grid-template-columns: repeat(5, 1fr); }
   .ind--5 .ph { aspect-ratio: 4/5; }
   @media (max-width: 900px) {
-    .ind--5 { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: var(--s3);
+    .ind--5 { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
       margin-inline: calc(var(--gutter, 1.25rem) * -1); padding-inline: var(--gutter, 1.25rem); scroll-padding-inline: var(--gutter, 1.25rem); }
     .ind--5::-webkit-scrollbar { display: none; }
     .ind--5 li { flex: 0 0 min(42%, 15rem); scroll-snap-align: start; }
