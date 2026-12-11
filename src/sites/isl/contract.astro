@@ -3,13 +3,14 @@
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import PageHero from '../../components/PageHero.astro';
-import IndustryMatrix from '../../components/IndustryMatrix.astro';
+import IndustriesRow from '../../components/IndustriesRow.astro';
+import StatementBand from '../../components/StatementBand.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Photo from '../../components/Photo.astro';
 import RateCard from '../../components/RateCard.astro';
 import Reviews from '../../components/Reviews.astro';
-import AtlanticMap from '../../components/AtlanticMap.astro';
 import { stock } from '../../data/photos.js';
+import { brand } from '../../data/site.js';
 import { route, provinceName } from '../../../assistant/supabase/functions/_shared/routing.js';
 import { url } from '../../lib/url.js';
 import AskList from '../../components/AskList.astro';
@@ -20,16 +21,18 @@ import Steps from '../../components/Steps.astro';
 // Who takes contract requests in each province: the same routing the chatbot uses
 const local = [['NS', 'Halifax', 'halifax'], ['NB', 'Moncton', 'moncton'], ['PE', 'Charlottetown', 'charlottetown'], ['NL', "St. John's", 'st-johns']]
   .map(([province, city, key]) => ({ province, key, ...route({ audience: 'employer', service: 'contract', place: { province, city } }) }));
-const tel = (n) => `tel:+1${String(n).replace(/\D/g, '')}`;
+// The same people in the closing band: name, phone, email and photo (an office where no one is named)
+const contacts = local.map((l) => ({ label: provinceName(l.province), name: l.person?.name ?? `${l.office.city} office`, phone: l.person?.phone || l.office.phone,
+  email: l.person?.email || brand.email, photo: l.person?.photo, ini: l.person ? undefined : l.province }));
 
+// When employers call us: a statement band (as "We've got you covered." on the industry pages)
 const uses = [
-  ['Vacation and leave cover', 'Keep the work moving while someone is away, from a week of vacation to a full maternity leave.'],
-  ['Seasonal peaks', 'Add people when orders climb and scale back when they settle.'],
-  ['Steady growth', 'Staff up ahead of a new contract without committing to permanent headcount.'],
-  ['Try before you hire', 'See someone on the job first, then bring them onto your team.'],
-  // Ross's renderings, Dec 2026
   ['Urgent requests', 'A sudden vacancy or a heavier week, covered at short notice.'],
+  ['Vacation and leave cover', 'From a week of vacation to a full parental leave.'],
+  ['Seasonal peaks', 'More people when orders climb, fewer when they settle.'],
   ['Projects and events', 'Crews for construction projects, shutdowns and major events.'],
+  ['Steady growth', 'Staff up for a new contract without adding permanent headcount.'],
+  ['Try before you hire', 'See someone on the job, then bring them onto your team.'],
 ];
 
 // What the single hourly rate covers (the live About page, filled out from Ross's renderings, Dec 2026)
@@ -50,12 +53,6 @@ const steps = [
   ['Select and onboard', 'Paperwork, orientation and assignment details, arranged.'],
   ['They start', 'At your workplace, as Integrated Staffing employees.'],
   ['We manage it', 'Payroll, administration and support, adjusting as your needs change.'],
-];
-// Temp to perm (Ross's renderings). TODO confirm with Ross: the no-buyout terms
-const convert = [
-  ['Less hiring risk', 'See their work, reliability and fit before you commit.'],
-  ['Flexible terms', 'Move them to your payroll when you’re ready.'],
-  ['No buyout fee', 'Once the agreed requirements are met.'],
 ];
 // The questions employers ask (Ross's renderings, Dec 2026), short. With the chat on, each opens the
 // chat with this answer in it (AskList.astro). TODO confirm with Ross: no buyout fee, evening and weekend cover.
@@ -78,30 +75,10 @@ const questions = [
   <!-- Ross's introduction (Dec 2026), under the hero so the hero stays short -->
   <IntroBand text="As Atlantic Canada’s largest staffing agency, we place pre-screened workers across the region, from one person at short notice to a full crew. They work for you and stay on our payroll, while we handle the recruiting, screening, onboarding, payroll and support." />
 
+  <StatementBand title="When employers call us." items={uses} />
+
+  <!-- One rate: what the single hourly rate covers -->
   <section class="section">
-    <div class="wrap">
-      <div class="section-head"><h2>When employers call us</h2></div>
-      <ul class="items">
-        {uses.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
-      </ul>
-    </div>
-  </section>
-
-  <!-- Coverage: each office covers its whole province -->
-  <section class="section section--tint coverage">
-    <div class="wrap cov-grid">
-      <div class="cov-copy">
-        <div class="section-head">
-          <h2>Wherever the work is.</h2>
-          <p class="lead">Five offices, covering all four Atlantic provinces. Work further afield? Ask us.</p>
-        </div>
-      </div>
-      <AtlanticMap id="coverage-map" card={false} navigate />
-    </div>
-  </section>
-
-  <!-- One rate: five separate costs gather into a single rate card as it scrolls into view -->
-  <section class="section section--rule">
     <div class="wrap rate-grid">
       <div class="rate-copy">
         <div class="section-head">
@@ -119,79 +96,44 @@ const questions = [
     </div>
   </section>
 
-  <section class="section section--rule">
+  <!-- How it works, ending on what comes after: hiring them yourself (TODO confirm with Ross: no buyout fee) -->
+  <section class="section">
     <div class="wrap">
-      <div class="section-head"><h2>Getting started</h2></div>
+      <div class="section-head"><h2>How it works</h2></div>
       <Steps steps={steps} />
-    </div>
-  </section>
-
-  <!-- Temp to perm (Ross's renderings): the true cost tool shows why the rate isn't the whole story -->
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <h2>Try them first. Hire them after.</h2>
-        <a class="textlink" href={url('/learn/tools/true-cost-of-an-employee/')}>Compare the true cost of hiring</a>
+      <div class="after-steps">
+        <p class="after-title" data-reveal><span class="line">Try them first.</span> <span class="line blue">Hire them after.</span></p>
+        <div>
+          <p class="lead">When you want someone on your own team, move them to your payroll. Once the agreed requirements are met, there’s no buyout fee.</p>
+          <a class="textlink" href={url('/learn/tools/true-cost-of-an-employee/')}>Compare the true cost of hiring</a>
+        </div>
       </div>
-      <ul class="items">
-        {convert.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
-      </ul>
     </div>
   </section>
 
   <AfterHours />
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <h2>Where we place contract workers</h2>
-        <p class="lead">From warehouse floors to contact centres.</p>
-      </div>
-      <IndustryMatrix only="contract" />
-      <p class="perm-link">Hiring permanently? <a href={url('/direct-hire/')}>See direct hire</a></p>
-    </div>
-  </section>
+  <IndustriesRow title="Where we place contract workers" />
 
   <Reviews dark />
 
-  <section class="section" id="local">
-    <div class="wrap">
-      <div class="section-head"><h2>Your contact for each province</h2></div>
-      <ul class="items local">
-        {local.map((l) => (
-          <li class="item">
-            <p class="l-prov">{provinceName(l.province)}</p>
-            <h3>{l.person?.name ?? `${l.office.city} office`}</h3>
-            <p>{l.person?.handles}</p>
-            <a class="l-tel" href={tel(l.person?.phone || l.office.phone)}>{l.person?.phone || l.office.phone}</a>
-            <a class="more" href={url(`/offices/${l.key}/`)}>{l.office.city === 'Moncton' ? 'Moncton and Saint John' : l.office.city} office</a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
   <AskList items={questions} />
 
-  <CtaBand title="Need people this week?" text="Tell us the role and the start date. A recruiter replies within one business day." href="/hire/?service=contract" label="Request workers" service="contract" />
+  <CtaBand title="Need people this week?" text="Tell us the role and the start date. A recruiter replies within one business day." href="/hire/?service=contract" label="Request workers" service="contract"
+    secondary={{ href: '/direct-hire/', label: 'Hiring permanently?' }} contacts={contacts} />
 </Base>
 
 <style>
   .rate-note { margin: var(--s3) 0 0; font-size: var(--fs-small); color: var(--ink-soft); }
-  .perm-link { margin: var(--s6) 0 0; color: var(--ink-soft); }
-  .perm-link a { font-weight: var(--fw-bold); }
-  .l-prov { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--ink-soft) !important; margin-bottom: var(--s2); }
-  .l-tel { display: block; margin-top: var(--s3); font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
-  .local .more { display: inline-block; margin-top: var(--s2); }
-  .local .item { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; align-content: start; } /* rows shared across the cards */
-  .local .item > * { margin-bottom: 0; }
-  .local .item > p:not(.l-prov) { margin-bottom: var(--s2); }
-  .cov-grid { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-  @media (max-width: 900px) { .cov-grid { grid-template-columns: 1fr; } }
   .rate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
   .rate-copy .section-head { margin-bottom: var(--s6); }
-
+  /* Temp to perm, as the last beat of "How it works": the light statement, then one line and the link */
+  .after-steps { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: end; margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .after-title { font-weight: var(--fw-light); font-size: var(--fs-h1); letter-spacing: -0.035em; line-height: 1.02; margin: 0; }
+  .after-title .line { display: block; }
+  .after-title .blue { color: var(--direct); }
+  .after-steps .lead { margin: 0 0 var(--s4); }
   @media (max-width: 900px) {
-    .rate-grid { grid-template-columns: 1fr; }
+    .rate-grid, .after-steps { grid-template-columns: 1fr; }
   }
 </style>
