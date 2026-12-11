@@ -18,7 +18,6 @@ import FieldGrid from '../../components/FieldGrid.astro';
 import { team } from '../../data/team.js';
 import { stat, showFigure, links } from '../../data/site.js';
 import IntroBand from '../../components/IntroBand.astro';
-import { brands } from '../../brands/index.js';
 import { url } from '../../lib/url.js';
 
 const recruiters = team.filter((p) => p.team === 'Direct Hire');
@@ -35,12 +34,6 @@ const steps = [
   ['Shortlist', 'You meet candidates screened for skill, fit and real interest.'],
   ['Hire', 'We handle the paperwork through to the start date, then follow up after placement.'],
   ['Guarantee', 'If the hire doesn’t work out, we replace them, on terms agreed before the search.'],
-];
-const terms = [
-  ['Retainer-based', 'Terms agreed before the search starts.'],
-  ['Industry recruiters', 'Each search is led by a recruiter in your field.'],
-  ['Updates throughout', 'Candidate feedback and progress reports as the search runs.'],
-  ['One invoice', 'A percentage of the hire’s annual salary.'],
 ];
 // Ross's renderings (Dec 2026): what a search gives you beyond a stack of resumes
 const benefits = [
@@ -65,13 +58,11 @@ const fields = [
 ].map(([name, roles, photo]) => ({ name, roles, photo }));
 // For candidates (Ross's renderings)
 const forCandidates = [
-  ['Confidential', 'Talk to us without your employer knowing.'],
-  ['Specialized roles', 'Professional, technical and senior opportunities.'],
-  ['Interview help', 'Preparation and career advice along the way.'],
-  ['Never a fee', 'Candidates don’t pay us anything.'],
+  'Talk to us without your employer knowing.',
+  'Professional, technical and senior roles.',
+  'Interview preparation and career advice.',
+  'Never a fee for candidates.',
 ];
-// The sister brands, for accounting, finance and office roles (Ross's renderings)
-const sisters = ['as', 'ads'].map((k) => ({ name: brands[k].brand.name, href: __LIVE__ ? brands[k].brand.siteUrl : `${__PREFIX__}/${k}/` }));
 const band = {
   text: 'Our direct hire recruiters find, screen and assess people for your permanent roles anywhere in Canada, including the people who aren’t reading job ads.',
 };
@@ -80,7 +71,7 @@ const fillDays = stat('timeToFill');
 const questions = [
   ['What roles do you recruit for?', 'Professional, technical, skilled trades, management and leadership roles, from specialists to senior leaders.'],
   ['Can you reach people who aren’t looking?', 'Yes. Beyond job ads, our recruiters use their networks and reach out directly to people who aren’t searching.'],
-  ['How much does a search cost?', 'The fee depends on the search, and it’s agreed with you before the search begins.'],
+  ['How much does a search cost?', 'A percentage of the hire’s annual salary, on a one-invoice retainer. The terms are agreed with you before the search begins.'],
   ['How long does a search take?', showFigure(fillDays) ? `It depends on the role and the market. Our searches average ${fillDays.value} days from brief to hire.` : 'It depends on the role and the market. We set the timeline with you at the start.'],
   ['What if the hire doesn’t work out?', 'Every permanent hire comes with a replacement guarantee. Its terms are agreed before the search starts.'],
   ['Can you run a confidential search?', 'Yes. We can replace someone, or fill a sensitive role, discreetly.'],
@@ -148,9 +139,6 @@ const questions = [
           <p class="lead">If a hire doesn’t work out, we find a replacement.</p>
         </div>
       )}
-      <ul class="items">
-        {terms.map(([t, d]) => <li class="item item--blue"><h3>{t}</h3><p>{d}</p></li>)}
-      </ul>
     </div>
   </section>
 
@@ -168,20 +156,17 @@ const questions = [
     </div>
   </section>
 
-  <!-- For candidates, and the sister brands (Ross's renderings) -->
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head section-head--split">
+  <!-- For candidates (Ross's renderings): the heading and two buttons, the four points as plain statements -->
+  <section class="section">
+    <div class="wrap cand">
+      <div>
         <h2>Considering your next move?</h2>
-        <div class="cand-links">
-          <a class="textlink" href={url('/find-work/?type=direct')}>See permanent jobs</a>
-          <a class="textlink" href={links.resume}>Send your resume</a>
+        <div class="cand-go">
+          <Button href="/find-work/?type=direct">See permanent jobs</Button>
+          <Button href={links.resume} variant="outline">Send your resume</Button>
         </div>
       </div>
-      <ul class="items" data-stagger>
-        {forCandidates.map(([t, d]) => <li class="item item--blue"><h3>{t}</h3><p>{d}</p></li>)}
-      </ul>
-      <p class="sisters">Accounting, finance or office roles? Our sister companies specialize in them: {sisters.map((b, i) => <>{i > 0 && ' and '}<a href={b.href}>{b.name}</a></>)}.</p>
+      <ul class="cand-list" data-stagger>{forCandidates.map((c) => <li>{c}</li>)}</ul>
     </div>
   </section>
 
@@ -196,7 +181,7 @@ const questions = [
   @media (max-width: 860px) { .placed-grid { grid-template-columns: 1fr; } }
 
   /* Retention: the dot chart beside three figures */
-  .stay { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: center; margin-bottom: var(--s8); }
+  .stay { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: center; }
   .stay .section-head { margin-bottom: var(--s6); }
   .figs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--s5); max-width: 34rem; } /* one figure (47 days) spans the full width under the lead */
   .figs li { --rule: var(--direct); background: linear-gradient(var(--rule), var(--rule)) no-repeat left top / 100% 1.5px; padding-top: var(--s4); color: var(--ink-soft); font-size: var(--fs-small); }
@@ -211,10 +196,14 @@ const questions = [
   .fields li { border-top: 1.5px solid var(--direct); padding-top: var(--s4); }
   .fields h3 { margin: 0 0 var(--s2); }
   .fields p { margin: 0; color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.6; }
-  .cand-links { display: flex; gap: var(--s5); flex-wrap: wrap; }
-  .cand-links a { font-weight: var(--fw-bold); }
-  .sisters { margin: var(--s7) 0 0; color: var(--ink-soft); }
-  .sisters a { font-weight: var(--fw-bold); }
+  /* Candidates: heading and buttons on the left, the points as light statements ruled off on the right
+     (the statement band's look, on white) */
+  .cand { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .cand h2 { margin: 0 0 var(--s5); }
+  .cand-go { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .cand-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+  .cand-list li { border-top: 1px solid var(--line); padding-block: var(--s4); font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); font-weight: var(--fw-light); letter-spacing: -0.025em; line-height: 1.25; }
+  @media (max-width: 900px) { .cand { grid-template-columns: 1fr; } }
   @media (max-width: 900px) { .fields { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .fields { grid-template-columns: 1fr; } }
   .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s5); }
