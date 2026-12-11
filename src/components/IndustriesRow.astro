@@ -1,22 +1,23 @@
 ---
 // INDUSTRIES (ISL homepage, Dec 2026, from Ross's renderings): the six industry pages as photo
 // links, three across, each photo over its name. No cards: the photo and a name, like the rest of the site.
-// <IndustriesRow />
+// <IndustriesRow />   <IndustriesRow title="Other industries" exclude="hospitality" />
+// With one left out (on an industry page) the other five sit in one row of taller photos; phones swipe them.
 import Photo from './Photo.astro';
 import { industryPages } from '../data/industries.js';
 import { stockPhoto } from '../data/photos.js';
 import { url } from '../lib/url.js';
-const { title = 'Industries we staff' } = Astro.props;
-const list = industryPages.map((i) => ({ ...i, p: stockPhoto(i.photo) }));
+const { title = 'Industries we staff', exclude } = Astro.props;
+const list = industryPages.filter((i) => i.slug !== exclude).map((i) => ({ ...i, p: stockPhoto(i.photo) }));
 ---
 <section class="section section--rule">
   <div class="wrap">
     <div class="section-head"><h2>{title}</h2></div>
-    <ul class="ind" data-stagger>
+    <ul class:list={['ind', list.length === 5 && 'ind--5']} data-stagger>
       {list.map((i) => (
         <li>
           <a href={url(`/industries/${i.slug}/`)}>
-            {i.p ? <Photo src={i.p.src} alt="" ratio="3/2" sizes="(max-width: 700px) 100vw, 33vw" /> : <span class="ph" />}
+            {i.p ? <Photo src={i.p.src} alt="" ratio={list.length === 5 ? '4/5' : '3/2'} sizes="(max-width: 700px) 100vw, 33vw" /> : <span class="ph" />}
             <span class="name">{i.name}</span>
           </a>
         </li>
@@ -37,4 +38,13 @@ const list = industryPages.map((i) => ({ ...i, p: stockPhoto(i.photo) }));
   .ind a:hover .name { text-decoration: underline; text-underline-offset: 0.2em; }
   @media (max-width: 900px) { .ind { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .ind { gap: var(--s5) var(--s3); } .name { font-size: var(--fs-small); } }
+  /* Five across in taller photos; below desktop a swipeable row, the next photo peeking in */
+  .ind--5 { grid-template-columns: repeat(5, 1fr); gap: var(--s4); }
+  .ind--5 .ph { aspect-ratio: 4/5; }
+  @media (max-width: 900px) {
+    .ind--5 { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: var(--s3);
+      margin-inline: calc(var(--gutter, 1.25rem) * -1); padding-inline: var(--gutter, 1.25rem); scroll-padding-inline: var(--gutter, 1.25rem); }
+    .ind--5::-webkit-scrollbar { display: none; }
+    .ind--5 li { flex: 0 0 min(42%, 15rem); scroll-snap-align: start; }
+  }
 </style>

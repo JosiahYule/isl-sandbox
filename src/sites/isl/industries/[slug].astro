@@ -6,7 +6,7 @@
 //   open jobs   the jobs whose title matches the industry (industryOf in industries.js)
 //   contacts    who an employer talks to in each province (routing.js, as on the Contract page)
 //   services    both ways to hire (either service covers any industry)
-//   reading     related blog posts, and links to the other industry pages
+//   reading     the hiring tools, related blog posts, and the other industry pages as photos
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import Button from '../../../components/Button.astro';
@@ -17,6 +17,8 @@ import IntroBand from '../../../components/IntroBand.astro';
 import AfterHours from '../../../components/AfterHours.astro';
 import Photo from '../../../components/Photo.astro';
 import RollingRoles from '../../../components/RollingRoles.astro';
+import ToolCards from '../../../components/ToolCards.astro';
+import IndustriesRow from '../../../components/IndustriesRow.astro';
 import { links } from '../../../data/site.js';
 import { industryPages } from '../../../data/industries.js';
 import { posts } from '../../../data/posts.js';
@@ -51,16 +53,13 @@ const svcBlocks = [
     figs: [showFigure(fill) ? [`${fill.value} days`, 'average search, brief to hire'] : ['Nationwide', 'permanent searches across Canada'], ['Guaranteed', 'a replacement if a hire doesn’t work out']] },
 ];
 
-// ---- Tools and reading (Ross's renderings): the free tools, then this industry's posts; and the other industry pages
-const tools = [
-  { title: 'True cost of an employee', url: url('/learn/tools/true-cost-of-an-employee/') },
-  { title: 'Atlantic jobs report', url: url('/learn/tools/jobs-report/') },
-  { title: 'Pay on our open jobs', url: url('/learn/tools/pay-on-open-jobs/') },
-];
-const reading = [...tools, ...['wage-guide-atlantic-canada-2026', ...(ind.reading || [])].map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean)];
+// ---- Reading: the wage guide, then this industry's posts (the tools and other industries have their own rows)
+// topped up to three with general hiring articles, so the row never sits half empty
+const general = ['what-a-recruitment-partner-saves-you', 'temp-direct-hire-which-recruitment-model'];
+const articles = [...new Set(['wage-guide-atlantic-canada-2026', ...(ind.reading || []), ...general])].slice(0, 3)
+  .map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean);
 // A photo feature for the two industries Ross gave one (events, industrial projects). Clients aren't named.
 const featurePhotos = (ind.feature?.photos || []).map(stockPhoto).filter(Boolean);
-const others = industryPages.filter((i) => i.slug !== ind.slug);
 const photo = stockPhoto(ind.photo);
 // Search results show about 160 characters: three example roles, or two when the industry's name is long
 const describe = (n) => `${ind.name} staffing: ${ind.roles.slice(0, n).join(', ').toLowerCase()} and more, on contract across Atlantic Canada and permanently anywhere in Canada.`;
@@ -141,18 +140,19 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </div>
   </section>
 
-  <section class="section section--rule more-sec">
-    <div class="wrap more-grid">
-      {reading.length > 0 && <div>
-        <h2 class="h">Tools and reading</h2>
-        <ul class="links">{reading.map((p) => <li><a href={p.url}>{p.title}</a></li>)}</ul>
-      </div>}
-      <div>
-        <h2 class="h">Other industries</h2>
-        <ul class="links">{others.map((i) => <li><a href={url(`/industries/${i.slug}/`)}>{i.name}</a></li>)}</ul>
-      </div>
+  <!-- Tools (the homepage's set), then this industry's articles -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>Tools for hiring</h2></div>
+      <ToolCards plain compact />
+      {articles.length > 0 && <>
+        <h3 class="read-title">Reading</h3>
+        <ul class="read">{articles.map((p) => <li><a href={p.url}><span class="read-t">{p.title}</span><span class="read-go" aria-hidden="true">→</span></a></li>)}</ul>
+      </>}
     </div>
   </section>
+
+  <IndustriesRow title="Other industries" exclude={ind.slug} />
 
   <CtaBand title={ind.cta || `Need ${shortName} staff?`} href={hireHref} label="Request workers" service="contract" />
 </Base>
@@ -174,12 +174,12 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     border-top: 1px solid var(--line-dark); padding-block: clamp(1rem, 2vw, 1.5rem);
     font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.15; color: #fff;
   }
-  .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
-  .links { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
-  .links li { border-bottom: 1px solid var(--line); }
-  .links a { display: block; padding-block: var(--s3); font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; }
-  .links a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
-  .more { display: inline-block; margin-top: var(--s4); font-weight: var(--fw-bold); }
+  .read-title { font-size: var(--fs-h3); margin: clamp(2.5rem, 5vw, 3.5rem) 0 var(--s4); }
+  .read { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
+  .read a { display: flex; justify-content: space-between; gap: var(--s4); height: 100%; border-top: 1.5px solid var(--ink); padding-top: var(--s3); color: var(--ink); text-decoration: none; font-weight: var(--fw-bold); }
+  .read-go { color: var(--accent); transition: transform 0.25s var(--ease); }
+  .read a:hover .read-t { text-decoration: underline; text-underline-offset: 0.2em; }
+  .read a:hover .read-go { transform: translateX(4px); }
   .jh .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
   .list { border-top: 1.5px solid var(--ink); background: var(--paper); }
   .local { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: var(--s5); }
@@ -188,7 +188,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .l-name { margin: 0; font-weight: var(--fw-bold); }
   .l-tel { font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
   @media (max-width: 900px) {
-    .more-grid { grid-template-columns: 1fr; }
+    .read { grid-template-columns: 1fr; gap: var(--s4); }
     .local { grid-template-columns: 1fr 1fr; }
     .feature { grid-template-columns: 1fr; }
     .cover-grid { grid-template-columns: 1fr; }
