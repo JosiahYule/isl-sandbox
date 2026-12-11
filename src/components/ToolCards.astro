@@ -16,9 +16,7 @@ import { payByFamily, perHour } from '../lib/jobpay.js';
 import { CHECKS } from '../lib/resume.js';
 import { tools as brandTools } from '../data/site.js';
 import { lfs, GEOS, SHORT, at, monthName } from '../lib/lfs.js';
-// compact: on phones, each tool is just who it's for, its name and its link (the homepage, where
-// four tall cards made one of the longest stretches on a phone). The Learn pages keep the full cards.
-// plain: no preview panels, no audience line: a rule, the name, a line and the link (the homepage)
+// compact, plain: kept as props so old calls still work; every card now shows its visual and its name
 const { compact = false, plain = false } = Astro.props;
 
 const dollars = (v) => perHour(v).replace('/hour', '');
@@ -39,41 +37,56 @@ const areas = [...new Set(CHECKS.map((k) => k.group))].map((g) => ({ g, n: CHECK
 const ur = lfs ? GEOS.map((g) => ({ g, v: at(lfs.provinces[g]?.unemploymentRate, lfs.month) })).filter((r) => r.v != null) : [];
 const sumOf = (k) => GEOS.reduce((t, g) => t + (at(lfs.provinces[g]?.[k], lfs.month) ?? 0), 0);
 const urLo = Math.min(...ur.map((r) => r.v)), urHi = Math.max(...ur.map((r) => r.v));
+// Each card is its visual (Dec 11, Josiah: "too word heavy"): one figure, a short caption, a small
+// chart drawn from the tool's own data, then the tool's name. The whole card is the link.
+//   jobs:   a column per province, as tall as its unemployment rate
+//   cost:   one bar split into the wage and what's added on top
+//   pay:    the range of advertised pay, the middle marked, both ends labelled
+//   resume: the check areas as segments, as wide as their number of checks
 const jobsPreview = ur.length
-  ? { label: `Unemployment, ${monthName(lfs.month)}`, figure: `${((1 - sumOf('employment') / sumOf('labourForce')) * 100).toFixed(1)}%`, line: `across Atlantic Canada: ${ur.map((r) => `${SHORT[r.g]} ${r.v.toFixed(1)}%`).join(', ')}`,
-      bar: ur.map((r) => ({ w: 1, k: 'shade', s: urHi > urLo ? (r.v - urLo) / (urHi - urLo) : 0.5 })) }
-  : { label: 'Labour Force Survey', figure: 'Monthly', line: 'unemployment, jobs and wages in the four Atlantic provinces', bar: GEOS.map(() => ({ w: 1, k: 'off' })) };
+  ? { cap: `Atlantic unemployment, ${monthName(lfs.month)}`, figure: `${((1 - sumOf('employment') / sumOf('labourForce')) * 100).toFixed(1)}%`,
+      cols: ur.map((r) => ({ label: SHORT[r.g], v: `${r.v.toFixed(1)}%`, h: urHi ? r.v / urHi : 1, s: urHi > urLo ? (r.v - urLo) / (urHi - urLo) : 0.5 })) }
+  : { cap: 'Atlantic jobs, each month', figure: 'Monthly', cols: GEOS.map((g) => ({ label: SHORT[g], v: '', h: 0.6, s: 0.5 })) };
 
 const previews = {
   jobs: jobsPreview,
-  cost: { label: `A $${brandTools.cost.wage}/hour job in Nova Scotia`, figure: money(c.perHour), line: `per hour worked, ${Math.round(c.uplift * 100)}% on top of the wage`,
-    bar: [{ w: c.wage, k: 'ink' }, { w: c.perHour - c.wage, k: 'blue' }] },
-  pay: { label: top.family, figure: dollars(top.median), unit: '/hour', line: `the middle of ${top.jobs.length} open jobs, ${dollars(top.low)} to ${dollars(top.high)}`,
-    range: { lo: pos(top.low), hi: pos(top.high), mid: pos(top.median) } },
-  resume: { label: 'What it looks at', figure: String(CHECKS.length), line: `checks in ${areas.length} areas, from ${areas[0].g.toLowerCase()} to ${areas.at(-1).g.toLowerCase()}`,
+  cost: { cap: `What a $${brandTools.cost.wage}/hour wage really costs`, figure: money(c.perHour),
+    split: [{ w: c.wage, k: 'ink', label: `${money(c.wage)} wage` }, { w: c.perHour - c.wage, k: 'blue', label: `+${money(c.perHour - c.wage)}` }] },
+  pay: { cap: `${top.family}, middle of ${top.jobs.length} jobs`, figure: dollars(top.median), unit: '/hour',
+    range: { lo: pos(top.low), hi: pos(top.high), mid: pos(top.median), loLabel: dollars(top.low), hiLabel: dollars(top.high) } },
+  resume: { cap: `checks across ${areas.length} areas`, figure: String(CHECKS.length),
     bar: areas.map((a) => ({ w: a.n, k: 'ink' })) },
 };
 ---
 <ul class:list={['tools', tools.length === 3 && 'tools--3', compact && 'tools--compact', plain && 'tools--plain']} style={`--n:${tools.length}`} data-isl-live="tools">
-  {tools.map((t, i) => (
-    <li style={`--i:${i}`}>
-      <a class="card" href={t.url}>
-        {!plain && (() => { const v = previews[t.preview]; return (
+  {tools.map((t, i) => {
+    const v = previews[t.preview];
+    return (
+      <li style={`--i:${i}`}>
+        <a class="card" href={t.url}>
           <div class="vis" data-animate aria-hidden="true">
-            <p class="v-label">{v.label}</p>
             <p class="v-fig">{v.figure}{v.unit && <span class="v-unit">{v.unit}</span>}</p>
-            <p class="v-line">{v.line}</p>
-            {v.bar && <span class="v-bar">{v.bar.map((seg, j) => <span class:list={['seg', `seg--${seg.k}`]} style={`flex-grow:${seg.w};--j:${j}${seg.s != null ? `;--s:${seg.s}` : ''}`}></span>)}</span>}
-            {v.range && <span class="v-bar v-range"><span class="r-band" style={`left:${v.range.lo};right:calc(100% - ${v.range.hi})`}></span><span class="r-mid" style={`left:${v.range.mid}`}></span></span>}
+            <p class="v-cap">{v.cap}</p>
+            <div class="v-chart">
+              {v.cols && <span class="v-cols">{v.cols.map((c, j) => (
+                <span class="col" style={`--h:${c.h};--s:${c.s};--j:${j}`}><span class="col-v">{c.v}</span><span class="col-bar"></span><span class="col-l">{c.label}</span></span>
+              ))}</span>}
+              {v.split && <>
+                <span class="v-bar v-bar--thick">{v.split.map((seg, j) => <span class:list={['seg', `seg--${seg.k}`]} style={`flex-grow:${seg.w};--j:${j}`}></span>)}</span>
+                <span class="v-ends"><span>{v.split[0].label}</span><span class="blue">{v.split[1].label}</span></span>
+              </>}
+              {v.range && <>
+                <span class="v-bar v-bar--thick v-range"><span class="r-band" style={`left:${v.range.lo};right:calc(100% - ${v.range.hi})`}></span><span class="r-mid" style={`left:${v.range.mid}`}></span></span>
+                <span class="v-ends" style={`--lo:${v.range.lo};--hi:${v.range.hi}`}><span class="at-lo">{v.range.loLabel}</span><span class="at-hi">{v.range.hiLabel}</span></span>
+              </>}
+              {v.bar && <span class="v-bar v-bar--thick">{v.bar.map((seg, j) => <span class:list={['seg', `seg--${seg.k}`]} style={`flex-grow:${seg.w};--j:${j}`}></span>)}</span>}
+            </div>
           </div>
-        ); })()}
-        {!plain && <p class="who">{t.who}</p>}
-        <h3>{t.title}</h3>
-        <p class="d">{t.d}</p>
-        <span class="more">{t.cta}</span>
-      </a>
-    </li>
-  ))}
+          <h3>{t.title}</h3>
+        </a>
+      </li>
+    );
+  })}
 </ul>
 
 <style>
@@ -81,59 +94,60 @@ const previews = {
   /* Three tools (AS, ADS): one row until there isn't room, then one column */
   .tools { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: var(--s6) var(--s5); }
   @media (max-width: 1180px) { .tools { grid-template-columns: repeat(2, 1fr); gap: var(--s7) var(--s6); } .tools--3 { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 900px) { .tools--3 { grid-template-columns: 1fr; } .tools--3 .vis { height: auto; } .tools--3 .v-bar { margin-top: var(--s5); } }
+  @media (max-width: 900px) { .tools--3 { grid-template-columns: 1fr; } }
   .card { display: flex; flex-direction: column; height: 100%; color: var(--ink); text-decoration: none; }
   .card:hover h3 { text-decoration: underline; text-underline-offset: 0.15em; text-decoration-thickness: 1.5px; }
-  .card:hover .more { color: var(--accent-deep); }
   .card:hover .vis { border-top-color: var(--ink); }
 
-  /* The preview: the same height and the same four parts in every card, opened by a rule (no grey box) */
-  .vis { height: 176px; padding-top: var(--s4); border-top: 1.5px solid #c8c8c8; margin-bottom: var(--s5); display: flex; flex-direction: column; transition: border-color 0.2s; }
-  .v-label { margin: 0; font-size: var(--fs-tiny); font-weight: var(--fw-bold); color: var(--ink-soft); }
-  .v-fig { margin: var(--s3) 0 0; font-size: var(--fs-figure); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* The visual: the same height and the same three parts in every card, opened by a rule (no grey box) */
+  .vis { height: 214px; padding-top: var(--s4); border-top: 1.5px solid #c8c8c8; margin-bottom: var(--s4); display: flex; flex-direction: column; transition: border-color 0.2s; }
+  .v-fig { margin: 0; font-size: var(--fs-figure); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .v-unit { font-size: var(--fs-small); font-weight: var(--fw-text); letter-spacing: 0; color: var(--ink-soft); margin-left: 0.15em; }
-  .v-line { margin: var(--s2) 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.4; }
+  .v-cap { margin: var(--s2) 0 0; font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.4; }
+  .v-chart { margin-top: auto; font-size: var(--fs-tiny); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 
-  /* The bar: always at the bottom, always 8px */
-  .v-bar { position: relative; display: flex; gap: 3px; height: 8px; margin-top: auto; }
+  /* Columns (jobs report): each as tall as its rate, shaded by it, the province under it */
+  .v-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-items: end; height: 92px; }
+  .col { display: grid; grid-template-rows: auto 1fr auto; height: 100%; text-align: center; }
+  .col-v { line-height: 1.2; }
+  .col-bar { align-self: end; height: calc(var(--h) * 100%); min-height: 6px; margin-top: 2px; background: color-mix(in srgb, var(--accent) calc(30% + var(--s) * 70%), var(--paper)); }
+  .col-l { padding-top: 4px; font-weight: var(--fw-bold); color: var(--ink); line-height: 1; }
+
+  /* Bars (cost, pay, resume): 14px, labels underneath */
+  .v-bar { position: relative; display: flex; gap: 3px; height: 8px; }
+  .v-bar--thick { height: 14px; }
   .seg { display: block; min-width: 2px; }
   .seg--ink { background: var(--ink); }
   .seg--blue { background: var(--accent); }
-  .seg--off { background: rgb(0 0 0 / 0.1); }
-  .seg--shade { background: color-mix(in srgb, var(--accent) calc(22% + var(--s) * 78%), var(--paper)); }
   .v-range { background: rgb(0 0 0 / 0.08); }
   .r-band { position: absolute; top: 0; bottom: 0; background: var(--ink); opacity: 0.35; }
-  .r-mid { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; background: var(--ink); }
+  .r-mid { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; background: var(--ink); }
+  .v-ends { position: relative; display: flex; justify-content: space-between; margin-top: 6px; line-height: 1.2; }
+  .v-ends .blue { color: var(--accent); font-weight: var(--fw-bold); }
+  .v-ends .at-lo, .v-ends .at-hi { position: absolute; top: 0; white-space: nowrap; }
+  .v-ends .at-lo { left: var(--lo); transform: translateX(-50%); }
+  .v-ends .at-hi { left: var(--hi); transform: translateX(-50%); }
+  .v-range + .v-ends { height: 1.2em; }
 
-  .who { font-size: var(--fs-tiny); font-weight: var(--fw-text); color: var(--ink-soft); margin-bottom: var(--s2); }
-  h3 { font-size: var(--fs-h3); margin-bottom: var(--s2); }
-  .d { color: var(--ink-soft); }
-  .more { margin-top: auto; padding-top: var(--s3); font-weight: var(--fw-bold); color: var(--accent); }
+  h3 { font-size: var(--fs-h3); margin: 0; }
 
-  /* Motion: cards rise in; each bar draws in from the left once */
+  /* Motion: cards rise in; bars draw in from the left, columns grow up, once */
   :global(.motion) .tools > li { opacity: 0; transform: translateY(12px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); transition-delay: calc(var(--i) * 40ms); }
   :global(.motion) .tools > li:has(.is-in) { opacity: 1; transform: none; }
-  :global(.motion) .v-bar { clip-path: inset(-6px 100% -6px 0); transition: clip-path 0.5s var(--ease) 0.15s; }
+  :global(.motion) .v-bar { clip-path: inset(-6px 100% -6px 0); transition: clip-path 0.6s var(--ease) 0.15s; }
   :global(.motion) .is-in .v-bar { clip-path: inset(-6px 0 -6px 0); }
+  :global(.motion) .col-bar { transform: scaleY(0); transform-origin: bottom; transition: transform 0.6s var(--ease); transition-delay: calc(0.15s + var(--j) * 60ms); }
+  :global(.motion) .is-in .col-bar { transform: none; }
 
-  /* Plain: a grey rule over each tool, then its name, a line and the link */
-  .tools--plain { gap: var(--s6) var(--s5); }
-  .tools--plain .card { border-top: 1.5px solid #c8c8c8; padding-top: var(--s4); }
-  .tools--plain h3 { font-size: var(--fs-body); font-weight: var(--fw-bold); letter-spacing: -0.005em; }
-  .tools--plain .d { font-size: var(--fs-small); line-height: 1.5; }
-  .tools--plain .more { font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1.5px; }
-  .tools--plain .card:hover { border-top-color: var(--ink); }
-  :global(.motion) .tools--plain > li { opacity: 1; transform: none; }
+  /* Plain (kept for a page that wants the tools as a text list): the same cards, smaller titles */
+  .tools--plain h3 { font-size: var(--fs-body); }
 
-  @media (max-width: 700px) { .tools { grid-template-columns: 1fr; } .vis { height: auto; } .v-bar { margin-top: var(--s5); } } /* stacked: no row to line up with */
   @media (max-width: 700px) {
-    .tools--compact { gap: 0; border-top: 1.5px solid var(--ink); }
-    .tools--compact > li { border-bottom: 1px solid var(--line); }
-    .tools--compact .vis, .tools--compact .d { display: none; }
-    .tools--compact .card { padding-block: var(--s4); }
-    .tools--compact h3 { margin-bottom: var(--s1); }
-    .tools--compact .more { padding-top: var(--s1); }
-    /* the previews are what trigger the rise-in, and they're hidden here */
-    :global(.motion) .tools--compact > li { opacity: 1; transform: none; }
+    .tools { grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s4); }
+    .vis { height: 168px; }
+    .v-cols { height: 72px; gap: 4px; }
+    h3 { font-size: var(--fs-body); }
   }
+  /* One column: no row to line up with, so each visual takes only the height it needs */
+  @media (max-width: 400px) { .tools { grid-template-columns: 1fr; } .vis { height: auto; } .v-chart { margin-top: var(--s4); } }
 </style>
