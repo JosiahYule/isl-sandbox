@@ -94,10 +94,10 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   )}
 
   {ind.cover && (
-    <section class="section section--rule">
-      <div class="wrap">
-        <h2 class="h">What we cover</h2>
-        <ol class="cover">{ind.cover.map((c, i) => <li><span class="n">{String(i + 1).padStart(2, '0')}</span>{c}</li>)}</ol>
+    <section class="section on-dark cover-sec">
+      <div class="wrap cover-grid">
+        <h2 class="cover-title">What we cover</h2>
+        <ul class="cover" data-stagger>{ind.cover.map((c) => <li>{c}</li>)}</ul>
       </div>
     </section>
   )}
@@ -170,9 +170,15 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .f-photos { display: grid; gap: 6px; }
   .f-photos--2 { grid-template-columns: 4fr 3fr; align-items: end; }
   .f-copy h2 { margin-bottom: var(--s4); }
-  .cover { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); }
-  .cover li { border-top: 1.5px solid var(--ink); padding-top: var(--s3); font-size: var(--fs-h3); font-weight: var(--fw-bold); line-height: 1.25; letter-spacing: -0.01em; }
-  .cover .n { display: block; font-size: var(--fs-small); color: var(--accent); margin-bottom: var(--s2); font-variant-numeric: tabular-nums; }
+  /* What we cover: on the dark colour, the heading on the left and the four points as large light statements,
+     one per line, ruled off like the intro band's figures */
+  .cover-grid { display: grid; grid-template-columns: 4fr 8fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .cover-title { font-size: var(--fs-h2); color: #fff; margin: 0; }
+  .cover { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line-dark); }
+  .cover li {
+    border-top: 1px solid var(--line-dark); padding-block: clamp(1rem, 2vw, 1.5rem);
+    font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.15; color: #fff;
+  }
   .after-title { font-weight: var(--fw-light); font-size: var(--fs-h1); letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 var(--s5); }
   .after-title .line { display: block; }
   .after-title .blue { color: var(--direct); }
@@ -193,7 +199,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     .more-grid { grid-template-columns: 1fr; }
     .local { grid-template-columns: 1fr 1fr; }
     .feature { grid-template-columns: 1fr; }
-    .cover { grid-template-columns: 1fr 1fr; }
+    .cover-grid { grid-template-columns: 1fr; }
     .jh .lead { justify-self: start; }
   }
 </style>
