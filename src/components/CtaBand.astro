@@ -15,7 +15,13 @@ const {
   href = '/hire/',
   label = 'Request talent',
   service,
+  // Optional (industry pages): a second button, and the people to contact, shown in a row under the band:
+  // secondary { href, label }   contacts [{ label, name, phone, email, photo }]
+  secondary,
+  contacts = [],
 } = Astro.props;
+const telOf = (n) => `tel:+1${n.replace(/\D/g, '')}`;
+const initials = (n) => n.split(' ').filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('').slice(0, 2);
 const provincial = ['meg', 'kelli', 'chance'].map((k) => PEOPLE[k]).filter(Boolean)
   .map((p) => ({ name: p.name, first: p.first, photo: asset(p.photo) }));
 const directTeam = team.filter((p) => p.team === 'Direct Hire').map((p) => ({ name: p.name, first: p.name.split(' ')[0], photo: p.photo && sized(p.photo, 500) }));
@@ -35,17 +41,34 @@ const tel = `tel:+1${brand.mainPhone.replaceAll('-', '')}`;
     <h2>{title}</h2>
     <div class="side">
       <p>{text}</p>
-      {repliers.length > 0 && <div class="who">
+      {repliers.length > 0 && !contacts.length && <div class="who">
         <span class="faces" aria-hidden="true">{repliers.map((p) => <span class="face"><span class="ini">{p.name.split(' ').map((w) => w[0]).join('')}</span>{p.photo && <img src={p.photo} alt="" width="40" height="40" loading="lazy" onerror="this.remove()" />}</span>)}</span>
         <span class="names">{promise}</span>
       </div>}
       <div class="actions">
         <Button href={href} variant="light" size="lg">{label}</Button>
+        {secondary && <Button href={secondary.href} variant="ghost-light" size="lg">{secondary.label}</Button>}
         {cta.candidateLink && !Astro.props.href && <a class="candidate" href={url('/find-work/')}>Find your next job</a>}
         <a class="phone" href={tel}>Or call {brand.mainPhone}</a>
       </div>
     </div>
   </div>
+  {contacts.length > 0 && (
+    <div class="wrap contacts">
+      <h3 class="c-title">Who you’ll talk to</h3>
+      <ul class="c-list" style={`--n:${contacts.length}`}>
+        {contacts.map((c) => (
+          <li>
+            <span class="face" aria-hidden="true"><span class="ini">{c.ini ?? initials(c.name)}</span>{c.photo && <img src={asset(c.photo)} alt="" width="40" height="40" loading="lazy" onerror="this.remove()" />}</span>
+            <p class="c-prov">{c.label}</p>
+            <p class="c-name">{c.name}</p>
+            <a class="c-tel" href={telOf(c.phone)}>{c.phone}</a>
+            {c.email ? <a class="c-mail" href={`mailto:${c.email}`}>Email</a> : <span />}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
 </section>
 
 <style>
@@ -71,5 +94,18 @@ const tel = `tel:+1${brand.mainPhone.replaceAll('-', '')}`;
   .cta--bright { background: var(--bright, var(--dark)); color: var(--bright-ink, var(--on-dark)); border-bottom: 0; }
   .cta--bright h2, .cta--bright .phone, .cta--bright .candidate { color: var(--bright-ink, var(--on-dark)); }
   .cta--bright .side p { color: var(--bright-ink, var(--on-dark-soft)); }
-  @media (max-width: 860px) { .inner { grid-template-columns: 1fr; } }
+  /* The contacts row: under the band, before the footer, ruled like the intro band's figures */
+  .contacts { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .c-title { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--on-dark-soft); margin: 0 0 var(--s4); }
+  .c-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: var(--s5); row-gap: 0; }
+  /* Each person's five lines share rows across the row (subgrid), so a label that wraps doesn't push one name down */
+  .c-list li { border-top: 1px solid var(--line-dark); padding-top: var(--s4); display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 2px; justify-items: start; align-content: start; }
+  .c-list .face { margin-bottom: var(--s3); }
+  .c-prov { margin: 0; font-size: var(--fs-small); color: var(--on-dark-soft); }
+  .c-name { margin: 0; font-weight: var(--fw-bold); color: #fff; }
+  .c-tel { margin-top: var(--s2); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-decoration: none; }
+  .c-tel:hover, .c-mail:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .c-mail { font-size: var(--fs-small); color: var(--on-dark-soft) !important; }
+  @media (max-width: 860px) { .inner { grid-template-columns: 1fr; } .c-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } .c-list li { margin-bottom: var(--s6); } }
+  @media (max-width: 560px) { .c-list { grid-template-columns: 1fr 1fr; } }
 </style>

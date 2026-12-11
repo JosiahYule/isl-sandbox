@@ -4,7 +4,7 @@
 // built from data the site already has, so it stays current with the job feed:
 //   roles       every role ISL fills there, rolling in "We fill ..." (industries.js)
 //   open jobs   the jobs whose title matches the industry (industryOf in industries.js)
-//   contacts    who an employer talks to in each province (routing.js, as on the Contract page)
+//   contacts    who an employer talks to in each province (routing.js), in the closing dark band
 //   services    both ways to hire (either service covers any industry)
 //   reading     the hiring tools, related blog posts, and the other industry pages as photos
 import Base from '../../../layouts/Base.astro';
@@ -19,7 +19,7 @@ import Photo from '../../../components/Photo.astro';
 import RollingRoles from '../../../components/RollingRoles.astro';
 import ToolCards from '../../../components/ToolCards.astro';
 import IndustriesRow from '../../../components/IndustriesRow.astro';
-import { links } from '../../../data/site.js';
+import { links, brand } from '../../../data/site.js';
 import { industryPages } from '../../../data/industries.js';
 import { posts } from '../../../data/posts.js';
 import { stockPhoto } from '../../../data/photos.js';
@@ -41,7 +41,9 @@ const local = [['NS', 'Halifax', 'halifax'], ['NB', 'Moncton', 'moncton'], ['PE'
   .map(([province, city, key]) => ({ province, key, label: provinceName(province), ...route({ audience: 'employer', service: 'contract', place: { province, city } }) }));
 // Permanent searches in any industry: Zowie's team, anywhere in Canada
 local.push({ key: 'direct', label: 'Permanent, all of Canada', ...route({ audience: 'employer', service: 'direct', place: null }) });
-const tel = (n) => `tel:+1${n.replace(/\D/g, '')}`;
+// The people in the closing band: name, phone, email and photo; an office stands in where no one is named
+const contacts = local.map((l) => ({ label: l.label, name: l.person?.name ?? `${l.office.city} office`, phone: l.person?.phone || l.office.phone,
+  email: l.person?.email || brand.email, photo: l.person?.photo, ini: l.person ? undefined : l.office.province }));
 
 
 // ---- Both ways to hire: the same blocks as the homepage
@@ -125,20 +127,6 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </section>
   )}
 
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head"><h2>Who you’ll talk to</h2></div>
-      <ul class="local" style={`--n:${local.length}`}>
-        {local.map((l) => (
-          <li>
-            <p class="l-prov">{l.label}</p>
-            <p class="l-name">{l.person?.name ?? `${l.office.city} office`}</p>
-            <a class="l-tel" href={tel(l.person?.phone || l.office.phone)}>{l.person?.phone || l.office.phone}</a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
 
   <!-- Tools (the homepage's set), then this industry's articles -->
   <section class="section">
@@ -154,7 +142,8 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
 
   <IndustriesRow title="Other industries" exclude={ind.slug} />
 
-  <CtaBand title={ind.cta || `Need ${shortName} staff?`} href={hireHref} label="Request workers" service="contract" />
+  <CtaBand title={ind.cta || `Need ${shortName} staff?`} href={hireHref} label="Request workers" service="contract"
+    secondary={{ href: `/find-work/?industry=${ind.slug}`, label: 'Find work' }} contacts={contacts} />
 </Base>
 
 <style>
@@ -182,14 +171,8 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .read a:hover .read-go { transform: translateX(4px); }
   .jh .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
   .list { border-top: 1.5px solid var(--ink); background: var(--paper); }
-  .local { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: var(--s5); }
-  .local li { border-top: 1.5px solid var(--ink); padding-top: var(--s3); display: grid; gap: 2px; }
-  .l-prov { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); }
-  .l-name { margin: 0; font-weight: var(--fw-bold); }
-  .l-tel { font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
   @media (max-width: 900px) {
     .read { grid-template-columns: 1fr; gap: var(--s4); }
-    .local { grid-template-columns: 1fr 1fr; }
     .feature { grid-template-columns: 1fr; }
     .cover-grid { grid-template-columns: 1fr; }
     .jh .lead { justify-self: start; }
