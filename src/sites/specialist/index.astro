@@ -55,7 +55,7 @@ const svcs = [
         {why.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
       </ul>
     </div>
-    <div class="wrap"><ServiceBlocks services={svcs} /></div>
+    <div class="wrap svcs-wrap"><ServiceBlocks services={svcs} /></div>
   </section>
 
   <!-- 3. WHAT OUR CLIENTS ARE LOOKING FOR: the roles at each level -->
@@ -88,6 +88,7 @@ const svcs = [
 </Base>
 
 <style>
+  .svcs-wrap { margin-top: clamp(3rem, 6vw, 5rem); }
   /* Three reasons: one row on wide screens */
   .why { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 </style>

@@ -30,7 +30,7 @@ const photoOf = (s) => stockPhoto(s.photo || defaults[s.key]);
 </ul>
 
 <style>
-  .svcs { list-style: none; margin: clamp(3rem, 6vw, 5rem) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
+  .svcs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
   /* The photo, the name over it on a shade rising from the bottom, the service colour along the bottom edge */
   .sb { position: relative; display: block; overflow: hidden; border-bottom: 4px solid var(--contract); color: #fff; text-decoration: none; }
   .sb--direct { border-bottom-color: var(--direct); }

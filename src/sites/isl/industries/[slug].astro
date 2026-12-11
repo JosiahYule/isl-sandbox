@@ -126,7 +126,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   <section class="section">
     <div class="wrap">
       <div class="section-head"><h2>Tools and reading</h2></div>
-      <ul class="read">{useful.map((u) => <li><a href={u.url}><span class="read-k">{u.kind}</span><span class="read-t">{u.title}</span><span class="read-go" aria-hidden="true">→</span></a></li>)}</ul>
+      <ul class="read">{useful.map((u) => <li><a href={u.url}><span class="read-k">{u.kind}</span><span class="read-t">{u.title}</span></a></li>)}</ul>
     </div>
   </section>
 
@@ -147,13 +147,10 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   /* The rolling sentence is the page's main statement: extra room between it and the intro above */
   .roles-sec { padding-top: clamp(5rem, 11vw, 9rem); }
   .read { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); }
-  .read a { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; gap: var(--s2) var(--s4); height: 100%; border-top: 1.5px solid var(--ink); padding-top: var(--s3); color: var(--ink); text-decoration: none; font-weight: var(--fw-bold); }
-  .read-k { grid-column: 1 / -1; font-size: var(--fs-small); font-weight: var(--fw-text); color: var(--ink-soft); }
-  .read-t { font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -0.01em; }
-  .read-go { align-self: start; }
-  .read-go { color: var(--accent); transition: transform 0.25s var(--ease); }
-  .read a:hover .read-t { text-decoration: underline; text-underline-offset: 0.2em; }
-  .read a:hover .read-go { transform: translateX(4px); }
+  .read a { display: grid; align-content: start; gap: var(--s3); height: 100%; border-top: 1.5px solid var(--ink); padding-top: var(--s4); color: var(--ink); text-decoration: none; }
+  .read-k { font-size: var(--fs-small); color: var(--ink-soft); }
+  .read-t { font-size: clamp(1.35rem, 1rem + 0.9vw, 1.9rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.15; transition: color 0.2s var(--ease); }
+  .read a:hover .read-t { color: var(--accent); }
   .jh .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
   .list { border-top: 1.5px solid var(--ink); background: var(--paper); }
   @media (max-width: 900px) {

@@ -72,7 +72,7 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
     <div class="wrap story">
       <h2>Started in Nova Scotia in 2013.</h2>
       <div class="story-text">
-        <p>Integrated Staffing has since grown into Atlantic Canada’s largest staffing agency, with five offices across all four provinces and a direct hire team that recruits anywhere in Canada.</p>
+        <p>From our first office in Nova Scotia, we’ve grown to five offices across all four Atlantic provinces and a direct hire team that recruits anywhere in Canada.</p>
         <p>Decisions are still made here, by people who know the local labour market.</p>
       </div>
     </div>
@@ -106,7 +106,7 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
       {safetyPhoto && <Photo src={safetyPhoto.src} alt={safetyPhoto.alt} ratio="4/3" sizes="(max-width: 900px) 100vw, 50vw" />}
       <div>
         <img class="cor" src={asset(images.badgeCor)} alt="" width="48" height="48" loading="lazy" onerror="this.remove()" />
-        <h2>COR certified in Nova Scotia and Newfoundland and Labrador.</h2>
+        <h2>COR certified in NS and NL.</h2>
         <p class="lead">Our health and safety program covers every worker we place: screening, an orientation before the first shift, and ongoing work with each client on site safety.</p>
       </div>
     </div>
@@ -114,7 +114,7 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head"><h2>In the community</h2><p class="lead">As a locally owned company, we give back to the communities that built us.</p></div>
+      <div class="section-head"><h2>In the community</h2></div>
       <ul class="items" data-stagger>
         {community.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
       </ul>

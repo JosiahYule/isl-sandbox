@@ -106,7 +106,7 @@ export const testimonials = [
 // hand-picked ones below follow (any already among them aren't repeated).
 const handPicked = [
   {
-    name: 'Michelle, Charlottetown Bottle & Metal', who: 'Employer',
+    name: 'Michelle', who: 'Employer',
     quote: 'On several occasions, they have been able to supply qualified team members the very same day, helping us meet our staffing needs quickly and efficiently. The staff at Integrated Staffing are professional, responsive, and easy to work with.',
     short: 'On several occasions, they have been able to supply qualified team members the very same day, helping us meet our staffing needs quickly and efficiently.',
   },
