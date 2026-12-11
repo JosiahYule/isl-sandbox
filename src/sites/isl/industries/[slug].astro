@@ -13,6 +13,9 @@ import Button from '../../../components/Button.astro';
 import JobRow from '../../../components/JobRow.astro';
 import CtaBand from '../../../components/CtaBand.astro';
 import ServiceBlocks from '../../../components/ServiceBlocks.astro';
+import IntroBand from '../../../components/IntroBand.astro';
+import Photo from '../../../components/Photo.astro';
+import { links } from '../../../data/site.js';
 import { industryPages } from '../../../data/industries.js';
 import { posts } from '../../../data/posts.js';
 import { stockPhoto } from '../../../data/photos.js';
@@ -41,13 +44,20 @@ const tel = (n) => `tel:+1${n.replace(/\D/g, '')}`;
 const fill = stat('timeToFill');
 const svcBlocks = [
   { key: 'contract', name: 'Contract staffing', href: '/contract/', go: 'How contract staffing works',
-    figs: [['One rate', 'per worker, payroll included'], ['Temp to perm', 'try someone, then hire them']] },
+    figs: [['One rate', 'per worker, payroll included'], ['Temp to perm', 'no buyout fee once agreed terms are met']] },
   { key: 'direct', name: 'Direct hire', href: '/direct-hire/', go: 'How direct hire works',
     figs: [showFigure(fill) ? [`${fill.value} days`, 'average search, brief to hire'] : ['Nationwide', 'permanent searches across Canada'], ['Guaranteed', 'a replacement if a hire doesn’t work out']] },
 ];
 
-// ---- Reading: this industry's posts, then the wage guide; and the other industry pages
-const reading = [...(ind.reading || []), 'wage-guide-atlantic-canada-2026'].map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean);
+// ---- Tools and reading (Ross's renderings): the free tools, then this industry's posts; and the other industry pages
+const tools = [
+  { title: 'True cost of an employee', url: url('/learn/tools/true-cost-of-an-employee/') },
+  { title: 'Atlantic jobs report', url: url('/learn/tools/jobs-report/') },
+  { title: 'Pay on our open jobs', url: url('/learn/tools/pay-on-open-jobs/') },
+];
+const reading = [...tools, ...['wage-guide-atlantic-canada-2026', ...(ind.reading || [])].map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean)];
+// A photo feature for the two industries Ross gave one (events, industrial projects). Clients aren't named.
+const featurePhotos = (ind.feature?.photos || []).map(stockPhoto).filter(Boolean);
 const others = industryPages.filter((i) => i.slug !== ind.slug);
 const photo = stockPhoto(ind.photo);
 // Search results show about 160 characters: three example roles, or two when the industry's name is long
@@ -55,25 +65,61 @@ const describe = (n) => `${ind.name} staffing: ${ind.roles.slice(0, n).join(', '
 const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
 ---
 <Base title={`${ind.name} staffing`} description={metaDescription} assistantMode="employer">
-  <PageHero compact={!photo} photo={photo || undefined} title={`${ind.name}.`} lead={ind.note}>
+  <PageHero compact={!photo} photo={photo || undefined} title={`${ind.name}.`}>
     <Button href={hireHref}>Request workers</Button>
     <Button href={`/find-work/?industry=${ind.slug}`} variant="outline">See open jobs</Button>
   </PageHero>
 
-  <section class="section section--rule">
+  <IntroBand text={ind.intro || ind.note} />
+
+  <section class="section">
     <div class="wrap">
-      <div>
-        <h2 class="h">Roles we fill</h2>
-        <ul class="roles">{ind.roles.map((r) => <li>{r}</li>)}</ul>
-      </div>
+      <h2 class="h">Roles we fill</h2>
+      <ul class="roles">{ind.roles.map((r) => <li>{r}</li>)}</ul>
+      {ind.alsoDirect && <>
+        <h3 class="h h--sub">Also recruited permanently</h3>
+        <ul class="roles">{ind.alsoDirect.map((r) => <li>{r}</li>)}</ul>
+        <p class="aside">Permanent and specialized roles run through <a href={url('/direct-hire/')}>direct hire</a>.</p>
+      </>}
     </div>
   </section>
+
+  {ind.feature && (
+    <section class="section section--rule">
+      <div class="wrap feature">
+        <div class={`f-photos f-photos--${featurePhotos.length}`}>
+          {featurePhotos.map((ph, i) => <Photo src={ph.src} alt={ph.alt} ratio={featurePhotos.length > 1 ? (i ? '3/5' : '4/5') : '4/3'} sizes="(max-width: 900px) 60vw, 30vw" />)}
+        </div>
+        <div class="f-copy">
+          <h2>{ind.feature.title}</h2>
+          <p class="lead">{ind.feature.text}</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {ind.cover && (
+    <section class="section section--rule">
+      <div class="wrap">
+        <h2 class="h">What we cover</h2>
+        <ol class="cover">{ind.cover.map((c, i) => <li><span class="n">{String(i + 1).padStart(2, '0')}</span>{c}</li>)}</ol>
+      </div>
+    </section>
+  )}
 
 
   <section class="section section--tint">
     <div class="wrap">
       <div class="section-head"><h2>Two ways to hire</h2></div>
       <ServiceBlocks services={svcBlocks} />
+    </div>
+  </section>
+
+  <!-- After hours (Ross's renderings). TODO confirm with Ross: Response Coordinators evenings and weekends -->
+  <section class="section section--rule">
+    <div class="wrap">
+      <h2 class="after-title" data-reveal><span class="line">Your business doesn’t stop at 5.</span> <span class="line blue">Neither do we.</span></h2>
+      <p class="lead">Our Response Coordinators work evenings and weekends{ind.after ? `, so ${ind.after} are covered` : ', for clients and workers'}.</p>
     </div>
   </section>
 
@@ -85,6 +131,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
           <p class="lead"><a href={url(`/find-work/?industry=${ind.slug}`)}>See all {open.length}</a></p>
         </div>
         <div class="list">{open.slice(0, 6).map((j) => <JobRow job={j} />)}</div>
+        <p class="aside">Nothing that fits? <a href={links.resume}>Send your resume</a> and we’ll call when something does.</p>
       </div>
     </section>
   )}
@@ -107,7 +154,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   <section class="section section--rule more-sec">
     <div class="wrap more-grid">
       {reading.length > 0 && <div>
-        <h2 class="h">Reading</h2>
+        <h2 class="h">Tools and reading</h2>
         <ul class="links">{reading.map((p) => <li><a href={p.url}>{p.title}</a></li>)}</ul>
       </div>}
       <div>
@@ -117,13 +164,26 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </div>
   </section>
 
-  <CtaBand title={`Need ${shortName} staff?`} href={hireHref} label="Request workers" />
+  <CtaBand title={ind.cta || `Need ${shortName} staff?`} href={hireHref} label="Request workers" service="contract" />
 </Base>
 
 <style>
   .h { font-size: var(--fs-h3); margin-bottom: var(--s4); }
   .roles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s5); border-top: 1.5px solid var(--ink); } /* the full width now: three columns */
   .roles li { padding: var(--s3) var(--s3) var(--s3) 0; border-bottom: 1px solid var(--line); font-weight: var(--fw-bold); }
+  .h--sub { margin-top: var(--s7); }
+  .aside { margin: var(--s5) 0 0; color: var(--ink-soft); }
+  .aside a { font-weight: var(--fw-bold); }
+  .feature { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .f-photos { display: grid; gap: 6px; }
+  .f-photos--2 { grid-template-columns: 4fr 3fr; align-items: end; }
+  .f-copy h2 { margin-bottom: var(--s4); }
+  .cover { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); }
+  .cover li { border-top: 1.5px solid var(--ink); padding-top: var(--s3); font-size: var(--fs-h3); font-weight: var(--fw-bold); line-height: 1.25; letter-spacing: -0.01em; }
+  .cover .n { display: block; font-size: var(--fs-small); color: var(--accent); margin-bottom: var(--s2); font-variant-numeric: tabular-nums; }
+  .after-title { font-weight: var(--fw-light); font-size: var(--fs-h1); letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 var(--s5); }
+  .after-title .line { display: block; }
+  .after-title .blue { color: var(--direct); }
   .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
   .links { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
   .links li { border-bottom: 1px solid var(--line); }
@@ -141,7 +201,13 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     .more-grid { grid-template-columns: 1fr; }
     .local { grid-template-columns: 1fr 1fr; }
     .roles { grid-template-columns: 1fr 1fr; }
+    .feature { grid-template-columns: 1fr; }
+    .cover { grid-template-columns: 1fr 1fr; }
     .jh .lead { justify-self: start; }
   }
-  @media (max-width: 480px) { .roles { grid-template-columns: 1fr; } }
+  /* Phones: roles stay two across in smaller type, so the longer lists (35 for construction) stay short */
+  @media (max-width: 480px) {
+    .roles { column-gap: var(--s4); }
+    .roles li { font-size: var(--fs-small); padding-right: 0; font-weight: var(--fw-text); }
+  }
 </style>
