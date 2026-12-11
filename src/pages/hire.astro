@@ -13,6 +13,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Steps from '../components/Steps.astro';
+import Reviews from '../components/Reviews.astro';
 import { brand, forms, hire, services } from '../data/site.js';
 import { url } from '../lib/url.js';
 import { asset } from '../lib/img.js';
@@ -80,6 +81,15 @@ const afterSteps = [
             <textarea id="f-role" name="role" rows="3" required placeholder={example} aria-describedby="e-role"></textarea>
             <span class="err" id="e-role" hidden>Tell us the role, even roughly.</span>
           </div>
+          <!-- Ross's renderings: how many and when, optional, so a recruiter can plan before the first call -->
+          <fieldset class="field">
+            <legend>How many people? <span class="opt-tag">(optional)</span></legend>
+            <div class="chips">{['1', '2 to 5', '6 to 10', '11 to 25', '26 or more'].map((n) => <label class="chip"><input type="radio" name="people" value={n} /><span>{n}</span></label>)}</div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>When do they start? <span class="opt-tag">(optional)</span></legend>
+            <div class="chips">{['As soon as possible', 'Within a month', 'Planning ahead'].map((n) => <label class="chip"><input type="radio" name="start" value={n} /><span>{n}</span></label>)}</div>
+          </fieldset>
 
           <!-- 2. Then the person -->
           <div class="field">
@@ -143,6 +153,9 @@ const afterSteps = [
       <Steps steps={afterSteps} />
     </div>
   </section>
+
+  <!-- The page's own proof: a client on how they understand the need (shown for brands with reviews) -->
+  <Reviews dark feature="Justin" />
 </Base>
 
 <script>

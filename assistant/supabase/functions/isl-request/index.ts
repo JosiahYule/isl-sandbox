@@ -82,6 +82,9 @@ Deno.serve(async (req) => {
     email: clean(body.email, LIMITS.short),
     company: clean(body.company, LIMITS.short),
     phone: clean(body.phone, LIMITS.short),
+    // How many people and when they start (Dec 2026, optional choices on the form)
+    people: clean(body.people, LIMITS.short),
+    start: clean(body.start, LIMITS.short),
     page: pagePath(body.page) || '/hire/',
   };
   const leadId = isLeadId(body.lead_id) ? String(body.lead_id) : 'lead_' + crypto.randomUUID();
@@ -106,6 +109,8 @@ Deno.serve(async (req) => {
     ["Lead reference", leadId],
     ["Needs", SERVICES[f.service]],
     ["Where", f.location],
+    ...(f.people ? [["How many", f.people] as [string, string]] : []),
+    ...(f.start ? [["Start", f.start] as [string, string]] : []),
     ["Name", f.name],
     ["Email", f.email],
     ["Company", f.company || "Not given"],
