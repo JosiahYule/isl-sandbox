@@ -1,11 +1,11 @@
 ---
-// INTRO BAND (Dec 2026): the longer introduction under a photo hero, in white on the dark colour,
+// INTRO BAND (Dec 2026): the longer introduction under a photo hero, on white (it was dark until 11 Dec),
 // so the hero keeps just its title and one line. Optional figures underneath. The homepage's version
 // is built into HomeHeroCentered (the search bar straddles it); this one follows a PageHero.
 // <IntroBand text="..." facts={[['150,000+', 'Candidate network'], ...]} />
 const { text, facts = [] } = Astro.props;
 ---
-<section class="intro on-dark">
+<section class="intro">
   <div class="wrap">
     <p class="intro-text" data-animate>{text}</p>
     {facts.length > 0 && <ul class="intro-facts" data-stagger>
@@ -15,20 +15,20 @@ const { text, facts = [] } = Astro.props;
 </section>
 
 <style>
-  .intro { background: var(--dark); color: #fff; padding-block: clamp(3rem, 6vw, 4.5rem); }
+  .intro { background: var(--paper); color: var(--ink); padding-block: clamp(3rem, 6vw, 4.5rem) 0; } /* the next section supplies the gap below */
   /* Light and large with tight tracking, like the statements in "What we cover" */
-  .intro-text { font-size: clamp(1.35rem, 0.95rem + 1.25vw, 1.95rem); font-weight: var(--fw-light); letter-spacing: -0.025em; line-height: 1.3; max-width: 44ch; margin: 0; color: #fff; }
-  .intro-facts { list-style: none; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); border-top: 1px solid var(--line-dark); }
+  .intro-text { font-size: clamp(1.35rem, 0.95rem + 1.25vw, 1.95rem); font-weight: var(--fw-light); letter-spacing: -0.025em; line-height: 1.3; max-width: 44ch; margin: 0; color: var(--ink); }
+  .intro-facts { list-style: none; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); border-top: 1px solid var(--line); }
   .intro-facts li { padding: var(--s5) var(--s5) 0 0; }
-  .intro-facts li + li { padding-left: var(--s5); border-left: 1px solid var(--line-dark); }
+  .intro-facts li + li { padding-left: var(--s5); border-left: 1px solid var(--line); }
   .intro-facts .fig { display: block; white-space: nowrap; font-size: clamp(1.6rem, 1rem + 1.5vw, 2.25rem); letter-spacing: -0.02em; line-height: 1.1; }
-  .intro-facts .lab { display: block; margin-top: var(--s2); color: var(--on-dark-soft); font-size: var(--fs-small); }
+  .intro-facts .lab { display: block; margin-top: var(--s2); color: var(--ink-soft); font-size: var(--fs-small); }
   /* Phones: figures two across, each row ruled off, dividers only between the pair */
   @media (max-width: 760px) {
     .intro-facts { grid-template-columns: 1fr 1fr; justify-content: stretch; }
     .intro-facts li, .intro-facts li + li { padding: var(--s4) var(--s4) 0 0; border-left: 0; margin: 0; border-top: 0; }
-    .intro-facts li:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--line-dark); }
-    .intro-facts li:nth-child(n+3) { border-top: 1px solid var(--line-dark); margin-top: var(--s4); }
+    .intro-facts li:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--line); }
+    .intro-facts li:nth-child(n+3) { border-top: 1px solid var(--line); margin-top: var(--s4); }
     .intro-facts .fig { font-size: 1.4rem; }
   }
 </style>

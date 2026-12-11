@@ -48,7 +48,7 @@ const sayCount = jobs.length >= 10;
   </div>
 </section>
 
-{intro && <section class="intro on-dark">
+{intro && <section class="intro">
   <div class="wrap intro-inner">
     <p class="intro-text" data-animate>{intro.text}</p>
     {intro.facts?.length > 0 && <ul class="intro-facts" data-stagger>
@@ -85,15 +85,15 @@ const sayCount = jobs.length >= 10;
   .hero-bg { position: absolute; inset: 0; z-index: -1; background: var(--dark); overflow: hidden; }
   /* With the intro band the photo meets the band directly; the bar's lower half sits on the dark */
   .hero--intro { margin-bottom: 0; }
-  .intro { --col: 56rem; background: var(--dark); color: #fff; padding-block: calc(var(--bar, 72px) / 2 + clamp(3rem, 6vw, 4.5rem)) clamp(3rem, 6vw, 4.5rem); }
+  .intro { --col: 56rem; background: var(--paper); color: var(--ink); padding-block: calc(var(--bar, 72px) / 2 + clamp(3rem, 6vw, 4.5rem)) 0; } /* white: the next section supplies the gap below */
   .intro-inner { max-width: calc(var(--col) + 2 * var(--gutter, 1.5rem)); }
   /* Light and large with tight tracking, like the statements in "What we cover" */
-  .intro-text { font-size: clamp(1.35rem, 0.95rem + 1.25vw, 1.95rem); font-weight: var(--fw-light); letter-spacing: -0.025em; line-height: 1.3; max-width: 44ch; margin: 0; color: #fff; }
-  .intro-facts { list-style: none; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-top: 1px solid var(--line-dark); }
+  .intro-text { font-size: clamp(1.35rem, 0.95rem + 1.25vw, 1.95rem); font-weight: var(--fw-light); letter-spacing: -0.025em; line-height: 1.3; max-width: 44ch; margin: 0; color: var(--ink); }
+  .intro-facts { list-style: none; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-top: 1px solid var(--line); }
   .intro-facts li { padding: var(--s5) var(--s5) 0 0; }
-  .intro-facts li + li { padding-left: var(--s5); border-left: 1px solid var(--line-dark); }
+  .intro-facts li + li { padding-left: var(--s5); border-left: 1px solid var(--line); }
   .intro-facts .fig { display: block; white-space: nowrap; font-size: clamp(1.6rem, 1rem + 1.5vw, 2.25rem); font-weight: var(--fw-text); letter-spacing: -0.02em; line-height: 1.1; }
-  .intro-facts .lab { display: block; margin-top: var(--s2); color: var(--on-dark-soft); font-size: var(--fs-small); }
+  .intro-facts .lab { display: block; margin-top: var(--s2); color: var(--ink-soft); font-size: var(--fs-small); }
   .hero-bg :global(.photo), .hero-bg :global(.frame) { height: 100%; margin: 0; }
   .hero-bg :global(.frame) { aspect-ratio: auto !important; }
   /* An even wash: the words sit in the middle, so the whole photo is darkened, a little more at the top for the menu */
@@ -165,8 +165,8 @@ const sayCount = jobs.length >= 10;
   @media (max-width: 760px) {
     .intro-facts { grid-template-columns: 1fr 1fr; justify-content: stretch; }
     .intro-facts li, .intro-facts li + li { padding: var(--s4) var(--s4) 0 0; border-left: 0; margin: 0; border-top: 0; }
-    .intro-facts li:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--line-dark); }
-    .intro-facts li:nth-child(n+3) { border-top: 1px solid var(--line-dark); margin-top: var(--s4); }
+    .intro-facts li:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--line); }
+    .intro-facts li:nth-child(n+3) { border-top: 1px solid var(--line); margin-top: var(--s4); }
     .intro-facts .fig { font-size: 1.4rem; }
   }
 </style>

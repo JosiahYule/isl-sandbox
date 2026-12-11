@@ -2,15 +2,27 @@
 // SERVICE BLOCKS: the two services side by side, each with a coloured top edge (near-black for
 // contract or temporary, the brand colour for permanent), two figures and a link to its page.
 // Used under "We recruit." on ISL's homepage and under "Why Choose..." on AS and ADS's.
-// <ServiceBlocks services={[{ key: 'contract' | 'direct', name, href, go, figs: [[figure, what], ...] }]} />
+// <ServiceBlocks services={[{ key: 'contract' | 'direct', name, href, go, figs: [[figure, what], ...], photo? }]} />
+// Each opens with a photo (Dec 2026): a crew at work for contract, a handshake for a permanent hire,
+// with the service's name over it and its colour along the bottom edge. photo: a stock.json key, to override.
+import Photo from './Photo.astro';
 import { url } from '../lib/url.js';
+import { stockPhoto } from '../data/photos.js';
+import { brand } from '../data/site.js';
 const { services = [] } = Astro.props;
+const defaults = brand.key === 'isl'
+  ? { contract: 'cand-warehouse-aisle', direct: 'field-sales' }
+  : { contract: 'cand-office-documents', direct: 'field-sales' };
+const photoOf = (s) => stockPhoto(s.photo || defaults[s.key]);
 ---
 <ul class="svcs" data-stagger>
       {services.map((s) => (
         <li>
           <a class:list={['sb', `sb--${s.key}`]} href={url(s.href)}>
-            <span class="sb-name">{s.name}</span>
+            <span class="sb-pic">
+              {(() => { const ph = photoOf(s); return ph ? <Photo src={ph.src} alt="" ratio="16/10" sizes="(max-width: 900px) 100vw, 50vw" /> : <span class="sb-ph" />; })()}
+              <span class="sb-name">{s.name}</span>
+            </span>
             <span class="sb-figs">{s.figs.map(([f, d]) => <span class="sb-fig"><span class="figure">{f}</span><span class="fd">{d}</span></span>)}</span>
             <span class="sb-go">{s.go}</span>
           </a>
@@ -22,9 +34,16 @@ const { services = [] } = Astro.props;
   /* The two services: a coloured rule across the top (near-black contract, blue direct hire), then
      the name, two figures and a link. No card: the rule and the space do the work. */
   .svcs { list-style: none; margin: clamp(3rem, 6vw, 5rem) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s7); }
-  .sb { display: grid; gap: var(--s4); align-content: start; height: 100%; padding-top: var(--s5); border-top: 2px solid var(--contract); color: var(--ink); text-decoration: none; }
-  .sb--direct { border-top-color: var(--direct); }
-  .sb-name { font-weight: var(--fw-bold); font-size: clamp(1.4rem, 1.1rem + 0.8vw, 1.85rem); letter-spacing: -0.02em; line-height: 1.15; }
+  .sb { display: grid; gap: var(--s4); align-content: start; height: 100%; color: var(--ink); text-decoration: none; }
+  /* The photo: the name over it in white, on a shade rising from the bottom; the service colour along the bottom edge */
+  .sb-pic { position: relative; display: block; overflow: hidden; border-bottom: 4px solid var(--contract); margin-bottom: var(--s2); }
+  .sb--direct .sb-pic { border-bottom-color: var(--direct); }
+  .sb-pic :global(.photo) { margin: 0; }
+  .sb-pic :global(img) { transition: transform 0.7s var(--ease); }
+  .sb:hover .sb-pic :global(img) { transform: scale(1.04); }
+  .sb-pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(10 10 10 / 0.7) 0%, rgb(10 10 10 / 0.1) 55%, transparent 100%); pointer-events: none; }
+  .sb-ph { display: block; aspect-ratio: 16/10; background: var(--mist); }
+  .sb-name { position: absolute; left: var(--s5); bottom: var(--s4); z-index: 1; color: #fff; font-weight: var(--fw-bold); font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem); letter-spacing: -0.02em; line-height: 1.15; }
   .sb-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--s4); } /* two side by side, stacked when there isn't room for "Temp to perm" */
   .sb-fig { display: grid; gap: var(--s1); }
   .sb .figure { font-size: var(--fs-figure); }
