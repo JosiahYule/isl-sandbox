@@ -15,6 +15,7 @@ import CtaBand from '../../../components/CtaBand.astro';
 import ServiceBlocks from '../../../components/ServiceBlocks.astro';
 import IntroBand from '../../../components/IntroBand.astro';
 import Photo from '../../../components/Photo.astro';
+import RoleSorter from '../../../components/RoleSorter.astro';
 import { links } from '../../../data/site.js';
 import { industryPages } from '../../../data/industries.js';
 import { posts } from '../../../data/posts.js';
@@ -74,8 +75,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
 
   <section class="section">
     <div class="wrap">
-      <h2 class="h">Roles we fill</h2>
-      <ul class="roles">{ind.roles.map((r) => <li>{r}</li>)}</ul>
+      <RoleSorter groups={ind.groups} />
       {ind.alsoDirect && <>
         <h3 class="h h--sub">Also recruited permanently</h3>
         <ul class="roles">{ind.alsoDirect.map((r) => <li>{r}</li>)}</ul>
