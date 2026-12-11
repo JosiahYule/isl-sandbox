@@ -9,6 +9,10 @@
 // or widens to fit it. The last role in the column is a copy of the first, so after it the column jumps
 // back to the top with no animation, and nobody can see the jump: an endless loop.
 // It only rolls while it's on screen. With reduced motion it shows one role and stays still.
+//
+// No role ever wraps onto a second line. Once the fonts load, the script measures every role and sets
+// the sentence's size so this page's longest role fits on one line (down to 72% of the design size).
+// A role that still wouldn't fit (a long one on a phone) shrinks on its own just enough to fit.
 const { roles, also, alsoLabel = 'Also recruited permanently', alsoLink } = Astro.props;
 
 // Mixed up (the same way on every build), so the roll doesn't run through one kind of role at a time
@@ -22,7 +26,7 @@ const inSentence = (r) => (/^[A-Z][a-z]/.test(r) && !/^Class\b/.test(r) ? r[0].t
 ---
 <div class="rr">
   <h2 class="visually-hidden">Roles we fill</h2>
-  <p class="roll" aria-hidden="true">We fill <span class="roll-win" data-roll><span class="roll-list">{[...mixed, mixed[0]].map((r) => <span class="roll-item">{inSentence(r)}<span class="dot">.</span></span>)}</span></span></p>
+  <p class="roll" aria-hidden="true"><span class="roll-lead">We fill </span><span class="roll-win" data-roll><span class="roll-list">{[...mixed, mixed[0]].map((r) => <span class="roll-item">{inSentence(r)}<span class="dot">.</span></span>)}</span></span></p>
   <p class="roll-all">{roles.map((r, i) => <>{i > 0 && ' · '}<span class="r">{r}</span></>)}</p>
   {also && <p class="roll-all roll-also"><strong>{alsoLabel}:</strong> {also.map((r, i) => <>{i > 0 && ' · '}<span class="r">{r}</span></>)}{alsoLink && <> · <a href={alsoLink.href}>{alsoLink.label}</a></>}</p>}
 </div>
@@ -42,13 +46,31 @@ const inSentence = (r) => (/^[A-Z][a-z]/.test(r) && !/^Class\b/.test(r) ? r[0].t
       list.style.transform = `translateY(${-items[i].offsetTop}px)`;
       fit();
     };
+    // Fit: the sentence size for the longest role, then any role still too wide shrinks itself
+    const roll = win.parentElement as HTMLElement;
+    const lead = roll.querySelector('.roll-lead') as HTMLElement;
+    const fitSizes = () => {
+      roll.style.fontSize = ''; items.forEach((el) => (el.style.fontSize = ''));
+      const base = parseFloat(getComputedStyle(roll).fontSize);
+      const ownLine = getComputedStyle(win).display === 'block'; // phones: the role sits under "We fill"
+      const room = () => roll.clientWidth - (ownLine ? 0 : lead.offsetWidth) - 2;
+      const longest = Math.max(...items.map((el) => el.offsetWidth));
+      const scale = Math.max(0.72, Math.min(1, room() / longest));
+      roll.style.fontSize = `${base * scale}px`;
+      const space = room();
+      items.forEach((el) => { if (el.offsetWidth > space) el.style.fontSize = `${(space / el.offsetWidth).toFixed(3)}em`; });
+      place(false);
+    };
+
     const next = () => {
       i += 1;
       place(true);
       if (i === items.length - 1) setTimeout(() => { i = 0; place(false); }, 750); // the copy of the first: jump back
     };
     place(false);
-    addEventListener('resize', () => place(false));
+    document.fonts.ready.then(fitSizes);
+    let rt = 0;
+    addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(fitSizes, 150); });
     if (still) return;
 
     // Roll only while it's on screen
@@ -62,18 +84,18 @@ const inSentence = (r) => (/^[A-Z][a-z]/.test(r) && !/^Class\b/.test(r) ? r[0].t
 <style>
   .roll { font-size: clamp(2rem, 1rem + 4vw, 4.5rem); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1.1; margin: 0 0 var(--s6); }
   .roll-win {
-    display: inline-block; vertical-align: bottom; height: 1.1em; overflow: hidden; color: var(--accent);
+    display: inline-block; vertical-align: bottom; height: 1.1em; max-width: 100%; overflow: hidden; color: var(--accent);
     transition: width 0.7s cubic-bezier(0.7, 0, 0.2, 1), height 0.7s cubic-bezier(0.7, 0, 0.2, 1);
   }
   .roll-list { display: block; }
-  .roll-item { display: block; width: max-content; max-width: calc(100vw - 2 * var(--gutter, 1.25rem)); }
+  .roll-item { display: block; width: max-content; white-space: nowrap; }
   .dot { color: var(--ink); }
   .roll-all { color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.9; max-width: 90ch; margin: 0; }
   .roll-all .r { white-space: nowrap; } /* a role never splits across two lines */
   .roll-all strong { color: var(--ink); font-weight: var(--fw-bold); }
   .roll-all a { font-weight: var(--fw-bold); }
   .roll-also { margin-top: var(--s4); }
-  /* Phones: the role gets its own line under "We fill", and a long one wraps instead of running off */
+  /* Phones: the role gets its own line under "We fill" */
   @media (max-width: 600px) {
     .roll-win { display: block; }
   }
