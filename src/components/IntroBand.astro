@@ -16,6 +16,8 @@ const { text, facts = [] } = Astro.props;
 
 <style>
   .intro { background: var(--paper); color: var(--ink); padding-block: clamp(3rem, 6vw, 4.5rem) 0; } /* the next section supplies the gap below */
+  /* ...unless that section is dark: then the band keeps the standard section gap itself */
+  .intro:has(+ :global(.on-dark)) { padding-bottom: clamp(3.5rem, 7vw, 5.5rem); }
   /* Light and large with tight tracking, like the statements in "What we cover" */
   .intro-text { font-size: clamp(1.35rem, 0.95rem + 1.25vw, 1.95rem); font-weight: var(--fw-light); letter-spacing: -0.025em; line-height: 1.3; max-width: 44ch; margin: 0; color: var(--ink); }
   .intro-facts { list-style: none; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); border-top: 1px solid var(--line); }
