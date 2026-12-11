@@ -1,0 +1,80 @@
+---
+// ROLLING ROLES (Dec 2026): "We fill [role]." with the role rolling up to the next one every two seconds,
+// and the full list underneath as quiet text. It shows the range without a count, so it doesn't
+// read as a closed list.
+// <RollingRoles roles={[...]} also={[...]} />   also: an optional second list (e.g. roles recruited permanently)
+//
+// How the roll works: the roles sit in a tall column inside a one-line window with the overflow hidden.
+// Every two seconds the column slides up so the next role shows in the window, and the window narrows
+// or widens to fit it. The last role in the column is a copy of the first, so after it the column jumps
+// back to the top with no animation, and nobody can see the jump: an endless loop.
+// It only rolls while it's on screen. With reduced motion it shows one role and stays still.
+const { roles, also, alsoLabel = 'Also recruited permanently', alsoLink } = Astro.props;
+
+// Mixed up (the same way on every build), so the roll doesn't run through one kind of role at a time
+const mixed = (() => {
+  const a = roles.slice(); let s = 9;
+  for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+})();
+// Mid-sentence, a role starts lower case, unless it begins with a capital that belongs (HSE, Class 1)
+const inSentence = (r) => (/^[A-Z][a-z]/.test(r) && !/^Class\b/.test(r) ? r[0].toLowerCase() + r.slice(1) : r);
+---
+<div class="rr">
+  <h2 class="visually-hidden">Roles we fill</h2>
+  <p class="roll" aria-hidden="true">We fill <span class="roll-win" data-roll><span class="roll-list">{[...mixed, mixed[0]].map((r) => <span class="roll-item">{inSentence(r)}<span class="dot">.</span></span>)}</span></span></p>
+  <p class="roll-all">{roles.map((r, i) => <>{i > 0 && ' · '}<span class="r">{r}</span></>)}</p>
+  {also && <p class="roll-all roll-also"><strong>{alsoLabel}:</strong> {also.map((r, i) => <>{i > 0 && ' · '}<span class="r">{r}</span></>)}{alsoLink && <> · <a href={alsoLink.href}>{alsoLink.label}</a></>}</p>}
+</div>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-roll]').forEach((win) => {
+    const list = win.firstElementChild as HTMLElement;
+    const items = [...list.children] as HTMLElement[];
+    let i = 0, timer = 0;
+
+    // Size the window to the role showing (its width, and its height if a long role wraps on a phone)
+    const fit = () => { win.style.width = `${items[i].offsetWidth}px`; win.style.height = `${items[i].offsetHeight}px`; };
+    const place = (animate: boolean) => {
+      list.style.transition = animate ? 'transform 0.7s cubic-bezier(0.7, 0, 0.2, 1)' : 'none';
+      list.style.transform = `translateY(${-items[i].offsetTop}px)`;
+      fit();
+    };
+    const next = () => {
+      i += 1;
+      place(true);
+      if (i === items.length - 1) setTimeout(() => { i = 0; place(false); }, 750); // the copy of the first: jump back
+    };
+    place(false);
+    addEventListener('resize', () => place(false));
+    if (still) return;
+
+    // Roll only while it's on screen
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) timer = window.setInterval(next, 2000);
+    }).observe(win);
+  });
+</script>
+
+<style>
+  .roll { font-size: clamp(2rem, 1rem + 4vw, 4.5rem); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1.1; margin: 0 0 var(--s6); }
+  .roll-win {
+    display: inline-block; vertical-align: bottom; height: 1.1em; overflow: hidden; color: var(--accent);
+    transition: width 0.7s cubic-bezier(0.7, 0, 0.2, 1), height 0.7s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .roll-list { display: block; }
+  .roll-item { display: block; width: max-content; max-width: calc(100vw - 2 * var(--gutter, 1.25rem)); }
+  .dot { color: var(--ink); }
+  .roll-all { color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.9; max-width: 90ch; margin: 0; }
+  .roll-all .r { white-space: nowrap; } /* a role never splits across two lines */
+  .roll-all strong { color: var(--ink); font-weight: var(--fw-bold); }
+  .roll-all a { font-weight: var(--fw-bold); }
+  .roll-also { margin-top: var(--s4); }
+  /* Phones: the role gets its own line under "We fill", and a long one wraps instead of running off */
+  @media (max-width: 600px) {
+    .roll-win { display: block; }
+  }
+</style>

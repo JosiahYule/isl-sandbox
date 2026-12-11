@@ -2,7 +2,7 @@
 // INDUSTRY PAGE  →  /industries/<slug>/
 // One template for the six industries with a `slug` in src/data/industries.js. Each page is
 // built from data the site already has, so it stays current with the job feed:
-//   roles       the roles ISL fills most often (industries.js)
+//   roles       every role ISL fills there, rolling in "We fill ..." (industries.js)
 //   open jobs   the jobs whose title matches the industry (industryOf in industries.js)
 //   contacts    who an employer talks to in each province (routing.js, as on the Contract page)
 //   services    both ways to hire (either service covers any industry)
@@ -15,7 +15,7 @@ import CtaBand from '../../../components/CtaBand.astro';
 import ServiceBlocks from '../../../components/ServiceBlocks.astro';
 import IntroBand from '../../../components/IntroBand.astro';
 import Photo from '../../../components/Photo.astro';
-import RoleSorter from '../../../components/RoleSorter.astro';
+import RollingRoles from '../../../components/RollingRoles.astro';
 import { links } from '../../../data/site.js';
 import { industryPages } from '../../../data/industries.js';
 import { posts } from '../../../data/posts.js';
@@ -75,12 +75,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
 
   <section class="section">
     <div class="wrap">
-      <RoleSorter groups={ind.groups} />
-      {ind.alsoDirect && <>
-        <h3 class="h h--sub">Also recruited permanently</h3>
-        <ul class="roles">{ind.alsoDirect.map((r) => <li>{r}</li>)}</ul>
-        <p class="aside">Permanent and specialized roles run through <a href={url('/direct-hire/')}>direct hire</a>.</p>
-      </>}
+      <RollingRoles roles={ind.roles} also={ind.alsoDirect} alsoLink={{ href: url('/direct-hire/'), label: 'see direct hire' }} />
     </div>
   </section>
 
@@ -169,9 +164,6 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
 
 <style>
   .h { font-size: var(--fs-h3); margin-bottom: var(--s4); }
-  .roles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s5); border-top: 1.5px solid var(--ink); } /* the full width now: three columns */
-  .roles li { padding: var(--s3) var(--s3) var(--s3) 0; border-bottom: 1px solid var(--line); font-weight: var(--fw-bold); }
-  .h--sub { margin-top: var(--s7); }
   .aside { margin: var(--s5) 0 0; color: var(--ink-soft); }
   .aside a { font-weight: var(--fw-bold); }
   .feature { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
@@ -200,14 +192,8 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   @media (max-width: 900px) {
     .more-grid { grid-template-columns: 1fr; }
     .local { grid-template-columns: 1fr 1fr; }
-    .roles { grid-template-columns: 1fr 1fr; }
     .feature { grid-template-columns: 1fr; }
     .cover { grid-template-columns: 1fr 1fr; }
     .jh .lead { justify-self: start; }
-  }
-  /* Phones: roles stay two across in smaller type, so the longer lists (35 for construction) stay short */
-  @media (max-width: 480px) {
-    .roles { column-gap: var(--s4); }
-    .roles li { font-size: var(--fs-small); padding-right: 0; font-weight: var(--fw-text); }
   }
 </style>
