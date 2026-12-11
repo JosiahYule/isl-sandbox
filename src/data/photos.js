@@ -21,6 +21,13 @@ export const photos = {
   colleaguesTogether: { src: cdn('a4b5b6d4-7ca9-42ba-80ea-33ce468563af/IMG_5863.png'), alt: 'Integrated Staffing colleagues together' },
   megZowie: { src: cdn('9a251d7d-94cd-40f3-819a-70ed26b0c428/381fda9a-3a01-416b-a169-ba90a4c90a41.jpg'), alt: 'Meg and Zowie' },
   chamberTrio: { src: cdn('ff44a3f4-fe47-49ca-be62-8fb535ac88e0/IMG_7571.jpg'), alt: 'Erika, Meg and Shelley at the Chamber Awards' },
+  // Team photos Josiah sent (Dec 11, 2026), saved in public/images/about/ at each width (name-1000w.jpg ...)
+  teamBanners: { src: url('/images/about/team-banners.jpg'), alt: 'Team members from Integrated Staffing, Accountant Staffing and Administrative Staffing in front of the three companies’ banners' },
+  teamBoat: { src: url('/images/about/team-boat.jpg'), alt: 'The team on board a sailing catamaran on the Halifax waterfront' },
+  teamNightOut: { src: url('/images/about/team-night-out.jpg'), alt: 'Team members smiling together on a night out' },
+  teamBoatTrio: { src: url('/images/about/team-boat-trio.jpg'), alt: 'Three team members sitting on the catamaran' },
+  teamOfficeVisit: { src: url('/images/about/team-office-visit.jpg'), alt: 'Team members in the office, one holding a newborn baby' },
+  teamGolf: { src: url('/images/about/team-golf.jpg'), alt: 'Three team members at a golf tournament' },
   evanFirstYear: { src: cdn('030b303f-7cda-4655-887b-592b5accda3e/IMG_0288.jpg'), alt: "The team celebrating Evan's first year" },
 };
 

@@ -15,7 +15,7 @@ const lastSpan = 3 - ((fields.length - 1) % 3); // how many columns the last pho
 <div class="fg" data-field-grid style={`--rows:${rows}`}>
   {fields.map((f, i) => (
     <div class:list={['ft', i === 0 && 'is-first', !f.name && 'ft--plain']} tabindex="0" data-i={i} style={i === fields.length - 1 && lastSpan > 1 ? `grid-column: span ${lastSpan}` : undefined}>
-      {f.photo && <img src={sized(f.photo.src, 1200)} srcset={srcset(f.photo.src, 1600)} sizes="(max-width: 700px) 100vw, 60vw" alt={f.photo.alt} loading="lazy" decoding="async" style={f.photo.position ? `object-position:${f.photo.position}` : undefined} />}
+      {f.photo && <img src={sized(f.photo.src, 1000)} srcset={srcset(f.photo.src, 1500)} sizes="(max-width: 700px) 100vw, 60vw" alt={f.photo.alt} loading="lazy" decoding="async" style={f.photo.position ? `object-position:${f.photo.position}` : undefined} />}
       {f.name && <div class="ft-text">
         <h3>{f.name}</h3>
         {f.roles?.length > 0 && <p class="ft-roles">{f.roles.join(' · ')}</p>}

@@ -31,13 +31,18 @@ const values = [
   ['Honesty', 'Clear terms and straight answers, before and after the hire.'],
   ['Communication', 'Responsive at every stage, including after someone starts.'],
 ];
+// Our team: nine photos in a three by three grid. position: where to crop, so faces stay in frame
 const gallery = [
-  [photos.chamberAwards, 'At the Chamber Awards'],
-  [photos.megZowie, 'Meg and Zowie'],
-  [photos.chamberTrio, 'Erika, Meg and Shelley at the Chamber Awards'],
-  [photos.christmasTree, 'Beside the office Christmas tree'],
-  [photos.teamMembers, 'Members of the team'],
-];
+  [photos.teamBanners, 'center 40%'],
+  [photos.teamBoat, 'center 65%'],
+  [photos.teamNightOut, 'center 35%'],
+  [photos.chamberAwards, 'center 35%'],
+  [photos.teamBoatTrio, 'center 40%'],
+  [photos.teamOfficeVisit, 'center 35%'],
+  [photos.megZowie, 'center 35%'],
+  [photos.teamGolf, 'center 40%'],
+  [photos.chamberTrio, 'center 35%'],
+]
 const awards = [
   ['Top 50 CEO Hall of Fame', 'Greg White · Atlantic Business Magazine · five-time Top 50 CEO'],
   ['Best Places to Work', 'Atlantic Business Magazine · consecutive years'],
@@ -89,7 +94,7 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
   <section class="section">
     <div class="wrap">
       <div class="section-head section-head--split gal-head"><h2>Our team</h2><p class="lead"><a href={url('/team/')}>Meet the whole team</a></p></div>
-      <FieldGrid fields={gallery.map(([p]) => ({ photo: { src: p.src, alt: p.alt, position: 'center 35%' } }))} />
+      <FieldGrid fields={gallery.map(([p, position]) => ({ photo: { src: p.src, alt: p.alt, position } }))} />
     </div>
   </section>
 
