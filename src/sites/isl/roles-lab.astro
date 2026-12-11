@@ -1,0 +1,182 @@
+---
+// ROLES LAB (Dec 2026, trial copy only): four ways to show the roles on an industry page, side by side,
+// so Josiah can pick one. Not linked from anywhere. Uses the construction roles as the example.
+import Base from '../../layouts/Base.astro';
+import { industryPages } from '../../data/industries.js';
+import { url } from '../../lib/url.js';
+
+const ind = industryPages.find((i) => i.slug === 'construction-and-trades');
+const roles = ind.roles;
+const everyRole = [...new Set(industryPages.flatMap((i) => i.roles))];
+
+// A shuffle that comes out the same on every build, so the page doesn't change between deploys
+const seeded = (list, seed = 7) => {
+  const a = list.slice(); let s = seed;
+  for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+
+// A: three rows, the roles dealt out between them like cards
+const rows = [0, 1, 2].map((r) => seeded(roles, r + 3).filter((_, i) => i % 3 === r).concat(seeded(roles, r + 11).filter((_, i) => i % 3 !== r).slice(0, 4)));
+// D: every role from every industry, this industry's in dark, the rest light
+const wall = seeded(everyRole, 5);
+const mine = new Set(roles);
+---
+<Base title="Roles lab" description="Options for the roles section">
+  <section class="section">
+    <div class="wrap">
+      <h1 class="lab-title">Roles: four options</h1>
+      <p class="lead">Each one is shown with the construction roles.</p>
+    </div>
+  </section>
+
+  <!-- A: TICKER -->
+  <section class="section section--rule opt">
+    <div class="wrap"><p class="opt-label">A · Ticker</p><h2 class="h">Roles we fill</h2></div>
+    <div class="tk" aria-hidden="true">
+      {rows.map((row, i) => (
+        <div class="tk-row" style={`--dur:${70 + i * 15}s;--dir:${i % 2 ? 'reverse' : 'normal'}`}>
+          <div class="tk-track">{[...row, ...row].map((r) => <span>{r}</span>)}</div>
+        </div>
+      ))}
+    </div>
+    <ul class="visually-hidden">{roles.map((r) => <li>{r}</li>)}</ul>
+    <div class="wrap"><p class="tail">And anything like them. <a href={url('/hire/?service=contract')}>Tell us the role</a></p></div>
+  </section>
+
+  <!-- B: ROLLING SENTENCE -->
+  <section class="section section--rule opt">
+    <div class="wrap">
+      <p class="opt-label">B · Rolling sentence</p>
+      <p class="roll" aria-hidden="true">We fill <span class="roll-win" data-roll><span class="roll-list">{[...seeded(roles, 9), seeded(roles, 9)[0]].map((r) => <span class="roll-item">{r.toLowerCase()}</span>)}</span></span>.</p>
+      <p class="roll-all"><span class="visually-hidden">Roles we fill: </span>{roles.join(' · ')} · and anything like them</p>
+    </div>
+  </section>
+
+  <!-- C: ASK FOR ANY ROLE -->
+  <section class="section section--rule opt">
+    <div class="wrap">
+      <p class="opt-label">C · Ask for any role</p>
+      <form class="ask" action={url('/hire/')} method="get" data-ask-role data-roles={JSON.stringify(everyRole)}>
+        <label class="ask-label" for="role-need">What role do you need?</label>
+        <div class="ask-row">
+          <input id="role-need" name="details" autocomplete="off" data-type-roles={JSON.stringify(seeded(roles, 4))} />
+          <input type="hidden" name="service" value="contract" />
+          <button type="submit">Request</button>
+        </div>
+        <p class="ask-note" data-note aria-live="polite"></p>
+      </form>
+      <p class="roll-all">Recently filled: {roles.join(' · ')}</p>
+    </div>
+  </section>
+
+  <!-- D: THE WALL -->
+  <section class="section section--rule opt">
+    <div class="wrap"><p class="opt-label">D · The wall</p><h2 class="h">Roles we fill</h2></div>
+    <div class="wall" aria-hidden="true">
+      <div class="wall-move">
+        {[0, 1].map(() => <p class="wall-text">{wall.map((r) => <span class={mine.has(r) ? 'on' : ''}>{r}</span>)}</p>)}
+      </div>
+    </div>
+    <ul class="visually-hidden">{roles.map((r) => <li>{r}</li>)}</ul>
+    <div class="wrap"><p class="tail">Dark: construction. Light: everything else we fill.</p></div>
+  </section>
+</Base>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // B: the word rolls up one place every couple of seconds; the box narrows or widens to fit each word.
+  // The last word is a copy of the first, so after it we jump back to the start without anyone seeing.
+  document.querySelectorAll<HTMLElement>('[data-roll]').forEach((win) => {
+    const list = win.firstElementChild as HTMLElement;
+    const items = [...list.children] as HTMLElement[];
+    let i = 0;
+    const fit = () => { win.style.width = `${items[i].offsetWidth}px`; };
+    fit();
+    if (still) return;
+    setInterval(() => {
+      i += 1;
+      list.style.transition = 'transform 0.7s cubic-bezier(0.7, 0, 0.2, 1)';
+      list.style.transform = `translateY(${-i * 100 / items.length}%)`;
+      fit();
+      if (i === items.length - 1) setTimeout(() => { list.style.transition = 'none'; i = 0; list.style.transform = 'none'; }, 750);
+    }, 2000);
+  });
+
+  // C: the empty box types out example roles; once someone types, it says whether we've filled that before
+  document.querySelectorAll<HTMLFormElement>('[data-ask-role]').forEach((form) => {
+    const input = form.querySelector<HTMLInputElement>('input[name=details]')!;
+    const note = form.querySelector('[data-note]')!;
+    const known: string[] = JSON.parse(form.dataset.roles!).map((r: string) => r.toLowerCase());
+    const examples: string[] = JSON.parse(input.dataset.typeRoles!);
+    let n = 0, c = 0, back = false;
+    const tick = () => {
+      if (document.activeElement !== input && !input.value) {
+        const word = examples[n % examples.length];
+        c += back ? -1 : 1;
+        input.placeholder = word.slice(0, c);
+        if (c === word.length) { back = true; return setTimeout(tick, 1400); }
+        if (c === 0 && back) { back = false; n += 1; }
+      }
+      setTimeout(tick, back ? 30 : 70);
+    };
+    if (still) input.placeholder = examples[0]; else tick();
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase().replace(/s$/, '');
+      note.textContent = q.length < 3 ? '' : known.some((r) => r.includes(q)) ? 'We’ve filled this before.' : 'We fill roles like this. A recruiter will call to learn more.';
+    });
+  });
+</script>
+
+<style>
+  .lab-title { font-size: var(--fs-h1); margin-bottom: var(--s3); }
+  .opt-label { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--accent); margin: 0 0 var(--s3); }
+  .h { font-size: var(--fs-h3); margin-bottom: var(--s5); }
+  .tail { margin: var(--s5) 0 0; color: var(--ink-soft); }
+  .tail a { font-weight: var(--fw-bold); }
+
+  /* A: each row holds its roles twice, end to end, and slides left by exactly one copy, then repeats.
+     Because the second copy is identical to the first, the jump back is invisible: an endless loop. */
+  .tk { display: grid; gap: var(--s2); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .tk-track { display: flex; width: max-content; animation: tk var(--dur) linear infinite; animation-direction: var(--dir); }
+  .tk:hover .tk-track { animation-play-state: paused; }
+  .tk span { font-size: clamp(1.6rem, 1rem + 2.4vw, 3.2rem); font-weight: var(--fw-light); letter-spacing: -0.035em; line-height: 1.25; white-space: nowrap; padding-inline: 0.5em; display: inline-flex; align-items: center; gap: 1em; }
+  .tk span::after { content: ''; width: 0.18em; height: 0.18em; background: var(--accent); margin-left: 0.5em; }
+  .tk-row:nth-child(2) span { color: var(--ink-soft); }
+  @keyframes tk { to { transform: translateX(-50%); } }
+
+  /* B */
+  .roll { font-size: clamp(2rem, 1rem + 4vw, 4.5rem); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1.1; margin: 0 0 var(--s6); }
+  .roll-win { display: inline-block; vertical-align: bottom; height: 1.1em; overflow: hidden; color: var(--accent); transition: width 0.7s cubic-bezier(0.7, 0, 0.2, 1); }
+  .roll-list { display: block; }
+  .roll-item { display: block; width: max-content; height: 1.1em; }
+  .roll-all { color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.9; max-width: 80ch; margin: 0; }
+
+  /* C */
+  .ask { max-width: 46rem; margin-bottom: var(--s6); }
+  .ask-label { display: block; font-size: var(--fs-h2); font-weight: var(--fw-light); letter-spacing: -0.03em; margin-bottom: var(--s4); }
+  .ask-row { display: flex; border: 1.5px solid var(--ink); }
+  .ask-row input { flex: 1; min-width: 0; font: inherit; font-size: 1.25rem; padding: 1rem 1.1rem; border: 0; outline: 0; background: transparent; }
+  .ask-row input::placeholder { color: var(--ink-soft); }
+  .ask-row button { font: inherit; font-weight: var(--fw-bold); padding: 0 1.4rem; border: 0; background: var(--ink); color: #fff; cursor: pointer; }
+  .ask-row:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ask-note { min-height: 1.5em; margin: var(--s3) 0 0; font-weight: var(--fw-bold); color: var(--accent); }
+
+  /* D: a wall of every role, wider than the screen so it runs off both sides, drifting slowly upward.
+     Two copies stacked, moving up by one copy, so it never runs out. */
+  .wall { height: clamp(22rem, 40vw, 30rem); overflow: hidden; mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+  .wall-move { margin-inline: -12vw; animation: wall 140s linear infinite; }
+  .wall:hover .wall-move { animation-play-state: paused; }
+  .wall-text { margin: 0; font-size: clamp(1.4rem, 0.9rem + 1.8vw, 2.6rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.3; text-align: center; color: #c9cdd2; }
+  .wall-text span { display: inline-block; white-space: nowrap; } /* inline-block: the line can break between roles */
+  .wall-text span + span::before { content: '·'; color: var(--line); padding-inline: 0.35em; }
+  .wall-text .on { color: var(--ink); }
+  .wall-text span:hover { color: var(--accent); }
+  @keyframes wall { to { transform: translateY(-50%); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tk-track, .wall-move { animation: none; }
+    .tk-track { flex-wrap: wrap; width: auto; }
+  }
+</style>
