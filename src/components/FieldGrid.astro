@@ -1,18 +1,21 @@
 ---
-// FIELDS AS A PHOTO GRID (ISL Direct hire, Dec 2026): three by three, each photo named. Pointing at one
-// grows its row and column so it takes most of the grid and shows its roles; the rest shrink but stay.
+// EXPANDING PHOTO GRID (Dec 2026): three across, each photo named. Pointing at one grows its row and
+// column so it takes most of the grid (and shows its roles, if it has any); the rest shrink but stay.
 // Phones: the photos stack as strips, and the tapped one opens up (the first starts open).
-// <FieldGrid fields={[{ name, roles: [...], photo: { src, alt } }, ...]} />
+// Used for Direct hire's fields (three rows) and About's team photos (two rows): rows follow the count.
+// <FieldGrid fields={[{ name, roles?: [...], photo: { src, alt, position? } }, ...]} />
+//   position: which part of the photo to keep when cropping (CSS object-position), e.g. 'center 30%' for faces
 import { sized, srcset } from '../lib/img.js';
 const { fields = [] } = Astro.props;
+const rows = Math.ceil(fields.length / 3);
 ---
-<div class="fg" data-field-grid>
+<div class="fg" data-field-grid style={`--rows:${rows}`}>
   {fields.map((f, i) => (
     <div class:list={['ft', i === 0 && 'is-first']} tabindex="0" data-i={i}>
-      {f.photo && <img src={sized(f.photo.src, 1200)} srcset={srcset(f.photo.src, 1600)} sizes="(max-width: 700px) 100vw, 60vw" alt={f.photo.alt} loading="lazy" decoding="async" />}
+      {f.photo && <img src={sized(f.photo.src, 1200)} srcset={srcset(f.photo.src, 1600)} sizes="(max-width: 700px) 100vw, 60vw" alt={f.photo.alt} loading="lazy" decoding="async" style={f.photo.position ? `object-position:${f.photo.position}` : undefined} />}
       <div class="ft-text">
         <h3>{f.name}</h3>
-        <p class="ft-roles">{f.roles.join(' · ')}</p>
+        {f.roles?.length > 0 && <p class="ft-roles">{f.roles.join(' · ')}</p>}
       </div>
     </div>
   ))}
@@ -53,8 +56,8 @@ const { fields = [] } = Astro.props;
 
 <style>
   .fg {
-    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-    gap: 6px; height: clamp(30rem, 52vw, 44rem);
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(var(--rows, 3), 1fr);
+    gap: 6px; height: calc(var(--rows, 3) * clamp(10rem, 17.4vw, 14.7rem)); /* three rows: about 44rem tall */
     transition: grid-template-columns 0.55s var(--ease), grid-template-rows 0.55s var(--ease);
   }
   .ft { position: relative; overflow: hidden; background: var(--dark); cursor: pointer; min-width: 0; min-height: 0; outline: none; }

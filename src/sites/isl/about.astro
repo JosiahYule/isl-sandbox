@@ -12,6 +12,7 @@ import Advantage from '../../components/Advantage.astro';
 import StatementBand from '../../components/StatementBand.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Photo from '../../components/Photo.astro';
+import FieldGrid from '../../components/FieldGrid.astro';
 import { url } from '../../lib/url.js';
 import { asset } from '../../lib/img.js';
 import { photos, stockPhoto } from '../../data/photos.js';
@@ -89,11 +90,7 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
   <section class="section">
     <div class="wrap">
       <div class="section-head section-head--split gal-head"><h2>Our team</h2><p class="lead"><a href={url('/team/')}>Meet the whole team</a></p></div>
-      <div class="gallery" data-stagger>
-        {gallery.map(([p]) => (
-          <Photo src={p.src} alt={p.alt} ratio="4/3" sizes="(max-width: 900px) 50vw, 33vw" />
-        ))}
-      </div>
+      <FieldGrid fields={gallery.map(([p, caption]) => ({ name: caption, photo: { src: p.src, alt: p.alt, position: 'center 35%' } }))} />
     </div>
   </section>
 
@@ -142,10 +139,6 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
   dt { font-weight: var(--fw-bold); font-size: var(--fs-h3); letter-spacing: -0.01em; line-height: 1.25; }
   dd { margin: 0; color: var(--ink-soft); font-size: var(--fs-lead); font-weight: var(--fw-light); max-width: 40ch; }
 
-  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6) var(--s4); }
-  .gallery :global(.frame) { overflow: hidden; }
-  .gallery :global(img) { transition: transform 0.7s var(--ease); }
-  .gallery :global(.photo:hover img) { transform: scale(1.04); }
 
   .feature { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .feature :global(.photo) { margin: 0; }
@@ -156,6 +149,5 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
   @media (max-width: 900px) {
     .story, .feature { grid-template-columns: 1fr; }
     .value { grid-template-columns: 1fr; gap: var(--s2); }
-    .gallery { grid-template-columns: 1fr 1fr; }
   }
 </style>
