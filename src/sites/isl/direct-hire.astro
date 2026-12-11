@@ -11,7 +11,7 @@ import UnitChart from '../../components/UnitChart.astro';
 import Reviews from '../../components/Reviews.astro';
 import PersonCard from '../../components/PersonCard.astro';
 import { stock, stockPhoto } from '../../data/photos.js';
-import FieldPicker from '../../components/FieldPicker.astro';
+import FieldGrid from '../../components/FieldGrid.astro';
 import { team } from '../../data/team.js';
 import { stat, showFigure, links } from '../../data/site.js';
 import IntroBand from '../../components/IntroBand.astro';
@@ -105,7 +105,7 @@ const questions = [
   <section class="section section--rule">
     <div class="wrap">
       <div class="section-head"><h2>Fields we recruit in</h2></div>
-      <FieldPicker fields={fields} />
+      <FieldGrid fields={fields} />
     </div>
   </section>
 

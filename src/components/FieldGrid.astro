@@ -1,0 +1,80 @@
+---
+// FIELDS AS A PHOTO GRID (ISL Direct hire, Dec 2026): three by three, each photo named. Pointing at one
+// grows its row and column so it takes most of the grid and shows its roles; the rest shrink but stay.
+// Phones: the photos stack as strips, and the tapped one opens up (the first starts open).
+// <FieldGrid fields={[{ name, roles: [...], photo: { src, alt } }, ...]} />
+import { sized, srcset } from '../lib/img.js';
+const { fields = [] } = Astro.props;
+---
+<div class="fg" data-field-grid>
+  {fields.map((f, i) => (
+    <div class:list={['ft', i === 0 && 'is-first']} tabindex="0" data-i={i}>
+      {f.photo && <img src={sized(f.photo.src, 1200)} srcset={srcset(f.photo.src, 1600)} sizes="(max-width: 700px) 100vw, 60vw" alt={f.photo.alt} loading="lazy" decoding="async" />}
+      <div class="ft-text">
+        <h3>{f.name}</h3>
+        <p class="ft-roles">{f.roles.join(' · ')}</p>
+      </div>
+    </div>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-field-grid]').forEach((grid) => {
+    const tiles = [...grid.querySelectorAll<HTMLElement>('.ft')];
+    const phone = matchMedia('(max-width: 700px)');
+    const cols = 3, rows = Math.ceil(tiles.length / cols);
+    let active = -1;
+    const set = (i: number) => {
+      active = i;
+      tiles.forEach((t, k) => t.classList.toggle('is-on', k === i));
+      if (phone.matches) {
+        // One column: the open strip is tall, the rest are slim
+        const open = i < 0 ? 0 : i;
+        tiles.forEach((t, k) => t.classList.toggle('is-on', k === open));
+        grid.style.gridTemplateColumns = '';
+        grid.style.gridTemplateRows = tiles.map((_, k) => (k === open ? '15rem' : '4rem')).join(' ');
+        return;
+      }
+      const c = i % cols, r = Math.floor(i / cols);
+      grid.style.gridTemplateColumns = Array.from({ length: cols }, (_, k) => (i >= 0 && k === c ? '2.6fr' : '1fr')).join(' ');
+      grid.style.gridTemplateRows = Array.from({ length: rows }, (_, k) => (i >= 0 && k === r ? '2.6fr' : '1fr')).join(' ');
+    };
+    tiles.forEach((t, i) => {
+      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !phone.matches) set(i); });
+      t.addEventListener('focus', () => set(i));
+      t.addEventListener('click', () => set(i));
+      t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(i); } });
+    });
+    grid.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !phone.matches) set(-1); });
+    phone.addEventListener('change', () => set(phone.matches ? Math.max(active, 0) : -1));
+    set(phone.matches ? 0 : -1);
+  });
+</script>
+
+<style>
+  .fg {
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    gap: 6px; height: clamp(30rem, 52vw, 44rem);
+    transition: grid-template-columns 0.55s var(--ease), grid-template-rows 0.55s var(--ease);
+  }
+  .ft { position: relative; overflow: hidden; background: var(--dark); cursor: pointer; min-width: 0; min-height: 0; outline: none; }
+  .ft:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ft img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease), opacity 0.4s; }
+  .ft::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.1) 55%, rgb(0 0 0 / 0)); }
+  .ft.is-on img { transform: scale(1.03); }
+  .ft-text { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: var(--s4); color: #fff; }
+  .ft h3 { margin: 0; font-size: var(--fs-body); line-height: 1.25; color: #fff; }
+  .ft-roles { margin: 0; max-height: 0; opacity: 0; overflow: hidden; font-size: var(--fs-small); color: rgb(255 255 255 / 0.88); transition: opacity 0.3s, max-height 0.4s var(--ease); }
+  .ft.is-on h3 { font-size: var(--fs-h3); }
+  .ft.is-on .ft-roles { max-height: 6em; opacity: 1; margin-top: var(--s2); transition-delay: 0.2s; }
+  /* While one tile is open, the others dim a little so the open one leads */
+  .fg:has(.is-on) .ft:not(.is-on) img { opacity: 0.7; }
+  @media (prefers-reduced-motion: reduce) { .fg, .ft img, .ft-roles { transition: none; } }
+
+  /* Phones: one column of strips, the open one tall */
+  @media (max-width: 700px) {
+    .fg { grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
+    .ft { min-height: 4rem; }
+    .ft-text { padding: var(--s3) var(--s4); }
+  }
+</style>
