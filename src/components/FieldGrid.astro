@@ -6,13 +6,15 @@
 // <FieldGrid fields={[{ name?, roles?: [...], photo: { src, alt, position? } }, ...]} />
 //   no name: the photo alone, without a caption or the shade behind one (About's team photos)
 //   a count that isn't a multiple of three: the last photo widens to fill its row
+// <FieldGrid open={1} ... />: that photo is open when nothing is pointed at (and first on phones); the
+//   grid returns to it when the pointer leaves. Without it, the grid rests even.
 //   position: which part of the photo to keep when cropping (CSS object-position), e.g. 'center 30%' for faces
 import { sized, srcset } from '../lib/img.js';
-const { fields = [] } = Astro.props;
+const { fields = [], open } = Astro.props;
 const rows = Math.ceil(fields.length / 3);
 const lastSpan = 3 - ((fields.length - 1) % 3); // how many columns the last photo takes (1 when the rows are full)
 ---
-<div class="fg" data-field-grid style={`--rows:${rows}`}>
+<div class="fg" data-field-grid data-open={open} style={`--rows:${rows}`}>
   {fields.map((f, i) => (
     <div class:list={['ft', i === 0 && 'is-first', !f.name && 'ft--plain']} tabindex="0" data-i={i} style={i === fields.length - 1 && lastSpan > 1 ? `grid-column: span ${lastSpan}` : undefined}>
       {f.photo && <img src={sized(f.photo.src, 1000)} srcset={srcset(f.photo.src, 1500)} sizes="(max-width: 700px) 100vw, 60vw" alt={f.photo.alt} loading="lazy" decoding="async" style={f.photo.position ? `object-position:${f.photo.position}` : undefined} />}
@@ -29,6 +31,7 @@ const lastSpan = 3 - ((fields.length - 1) % 3); // how many columns the last pho
     const tiles = [...grid.querySelectorAll<HTMLElement>('.ft')];
     const phone = matchMedia('(max-width: 700px)');
     const cols = 3, rows = Math.ceil(tiles.length / cols);
+    const rest = grid.dataset.open ? Number(grid.dataset.open) : -1; // the open photo at rest (-1: even)
     let active = -1, timer = 0;
     // Hover intent: wait a moment before changing, so sweeping the pointer across the grid doesn't
     // set every photo off in turn; leaving the grid waits a little longer before it evens out
@@ -38,7 +41,7 @@ const lastSpan = 3 - ((fields.length - 1) % 3); // how many columns the last pho
       tiles.forEach((t, k) => t.classList.toggle('is-on', k === i));
       if (phone.matches) {
         // One column: the open strip is tall, the rest are slim
-        const open = i < 0 ? 0 : i;
+        const open = i < 0 ? Math.max(rest, 0) : i;
         tiles.forEach((t, k) => t.classList.toggle('is-on', k === open));
         grid.style.gridTemplateColumns = '';
         grid.style.gridTemplateRows = tiles.map((_, k) => (k === open ? '15rem' : '4rem')).join(' ');
@@ -54,9 +57,9 @@ const lastSpan = 3 - ((fields.length - 1) % 3); // how many columns the last pho
       t.addEventListener('click', () => set(i));
       t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(i); } });
     });
-    grid.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !phone.matches) later(-1, 220); });
-    phone.addEventListener('change', () => set(phone.matches ? Math.max(active, 0) : -1));
-    set(phone.matches ? 0 : -1);
+    grid.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !phone.matches) later(rest, 220); });
+    phone.addEventListener('change', () => set(phone.matches ? Math.max(active, rest, 0) : rest));
+    set(phone.matches ? Math.max(rest, 0) : rest);
   });
 </script>
 
