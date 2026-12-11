@@ -21,5 +21,10 @@ const { levels = [] } = Astro.props;
   h3 { font-size: var(--fs-h3); margin-bottom: var(--s4); }
   ul { list-style: none; margin: 0; padding: 0; }
   li { padding-block: var(--s2); border-bottom: 1px solid var(--line); }
-  @media (max-width: 760px) { .levels { grid-template-columns: 1fr; } }
+  /* Phones: levels stack, and each level's roles sit two across so the list stays short */
+  @media (max-width: 760px) {
+    .levels { grid-template-columns: 1fr; }
+    ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s4); }
+    li { font-size: var(--fs-small); }
+  }
 </style>

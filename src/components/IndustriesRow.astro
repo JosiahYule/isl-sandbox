@@ -36,5 +36,5 @@ const list = industryPages.map((i) => ({ ...i, p: stockPhoto(i.photo) }));
   .name { display: block; margin-top: var(--s3); font-weight: var(--fw-bold); }
   .ind a:hover .name { text-decoration: underline; text-underline-offset: 0.2em; }
   @media (max-width: 900px) { .ind { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 520px) { .ind { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .ind { gap: var(--s5) var(--s3); } .name { font-size: var(--fs-small); } }
 </style>

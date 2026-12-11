@@ -146,9 +146,6 @@ const sayCount = jobs.length >= 10;
   @media (max-width: 760px) {
     .hero { --bar: auto; margin-bottom: 0; }
     .intro { padding-top: var(--s7); }
-    .intro-facts { grid-template-columns: 1fr 1fr; }
-    .intro-facts li:nth-child(odd) { padding-left: 0; border-left: 0; }
-    .intro-facts li:nth-child(n+3) { border-top: 1px solid var(--line-dark); margin-top: var(--s5); }
     .hero { min-height: max(540px, 100svh); }
     .hero-inner { min-height: 0; justify-content: flex-end; padding-block: calc(var(--s7) + var(--header-h)) var(--s5); }
     /* Phones: the search sits inside the hero, under the words, its parts stacked */
@@ -162,5 +159,13 @@ const sayCount = jobs.length >= 10;
     .latest-list a { grid-template-columns: 1fr auto; gap: var(--s1) var(--s4); }
     .latest-list strong { grid-column: 1 / -1; white-space: normal; }
     .latest-list .pay { text-align: right; }
+  }
+  /* Phones: figures two across, each row ruled off, dividers only between the pair */
+  @media (max-width: 760px) {
+    .intro-facts { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+    .intro-facts li, .intro-facts li + li { padding: var(--s4) var(--s4) 0 0; border-left: 0; margin: 0; border-top: 0; }
+    .intro-facts li:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--line-dark); }
+    .intro-facts li:nth-child(n+3) { border-top: 1px solid var(--line-dark); margin-top: var(--s4); }
+    .intro-facts .fig { font-size: 1.4rem; }
   }
 </style>

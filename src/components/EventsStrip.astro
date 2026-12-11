@@ -30,5 +30,10 @@ const list = items.map(([key, label]) => ({ label, p: stockPhoto(key) }));
   .ev :global(.photo) { margin: 0; }
   .ph { display: block; aspect-ratio: 4/3; background: var(--mist); }
   .label { display: block; margin-top: var(--s3); font-weight: var(--fw-bold); }
-  @media (max-width: 700px) { .ev { grid-template-columns: 1fr; } }
+  /* Phones: a row to swipe through, the next photo peeking in */
+  @media (max-width: 700px) {
+    .ev { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: var(--s3); margin-inline: calc(-1 * var(--gutter, 1.25rem)); padding-inline: var(--gutter, 1.25rem); scrollbar-width: none; scroll-padding-inline: var(--gutter, 1.25rem); }
+    .ev::-webkit-scrollbar { display: none; }
+    .ev li { flex: 0 0 78%; scroll-snap-align: start; }
+  }
 </style>

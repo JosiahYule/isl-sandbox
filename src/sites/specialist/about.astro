@@ -51,4 +51,5 @@ const facts = [
   .story { display: grid; gap: var(--s5); max-width: 62ch; }
   .story p { font-size: var(--fs-lead); font-weight: var(--fw-light); line-height: 1.55; }
   .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: var(--s6) var(--s4); }
+  @media (max-width: 560px) { .people { grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s3); } }
 </style>

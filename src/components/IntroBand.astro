@@ -22,4 +22,12 @@ const { text, facts = [] } = Astro.props;
   .intro-facts li + li { padding-left: var(--s5); border-left: 1px solid var(--line-dark); }
   .intro-facts .fig { display: block; white-space: nowrap; font-size: clamp(1.6rem, 1rem + 1.5vw, 2.25rem); letter-spacing: -0.02em; line-height: 1.1; }
   .intro-facts .lab { display: block; margin-top: var(--s2); color: var(--on-dark-soft); font-size: var(--fs-small); }
+  /* Phones: figures two across, each row ruled off, dividers only between the pair */
+  @media (max-width: 760px) {
+    .intro-facts { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+    .intro-facts li, .intro-facts li + li { padding: var(--s4) var(--s4) 0 0; border-left: 0; margin: 0; border-top: 0; }
+    .intro-facts li:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--line-dark); }
+    .intro-facts li:nth-child(n+3) { border-top: 1px solid var(--line-dark); margin-top: var(--s4); }
+    .intro-facts .fig { font-size: 1.4rem; }
+  }
 </style>
