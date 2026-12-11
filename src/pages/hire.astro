@@ -13,7 +13,6 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Steps from '../components/Steps.astro';
-import IntroBand from '../components/IntroBand.astro';
 import { brand, forms, hire, services } from '../data/site.js';
 import { url } from '../lib/url.js';
 import { asset } from '../lib/img.js';
@@ -137,10 +136,6 @@ const afterSteps = [
       </div>
     </div>
   </section>
-
-  <!-- Ross's renderings: the proof under the form (ISL; claims to confirm with Ross) -->
-  {brand.key === 'isl' && <IntroBand text="Atlantic Canada’s largest staffing agency, COR certified in Nova Scotia and Newfoundland and Labrador."
-    facts={[[String(brand.since), 'Locally owned since'], ['150,000+', 'Candidate network'], ['5', 'Atlantic Canadian offices'], ['Award-winning', 'Staffing and recruitment']]} />}
 
   <section class="section section--tint after">
     <div class="wrap">

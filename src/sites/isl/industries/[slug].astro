@@ -15,7 +15,6 @@ import CtaBand from '../../../components/CtaBand.astro';
 import ServiceBlocks from '../../../components/ServiceBlocks.astro';
 import IntroBand from '../../../components/IntroBand.astro';
 import StatementBand from '../../../components/StatementBand.astro';
-import AfterHours from '../../../components/AfterHours.astro';
 import Photo from '../../../components/Photo.astro';
 import RollingRoles from '../../../components/RollingRoles.astro';
 import { tools } from '../../../data/tools.js';
@@ -98,7 +97,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </section>
   )}
 
-  {ind.cover && <StatementBand title="We’ve got you covered." items={ind.cover} />}
+  {ind.cover && <StatementBand title="We’ve got you covered." items={[...ind.cover, ...(ind.after ? [['Evenings and weekends', `Response Coordinators cover ${ind.after}.`]] : [])]} />}
 
 
   <section class="section section--tint">
@@ -108,7 +107,6 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </div>
   </section>
 
-  <AfterHours detail={ind.after} />
 
   {open.length > 0 && (
     <section class="section" data-isl-live="open">

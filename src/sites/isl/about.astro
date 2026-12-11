@@ -17,21 +17,12 @@ import { asset } from '../../lib/img.js';
 import { photos, stockPhoto } from '../../data/photos.js';
 import { brand, images, offices } from '../../data/site.js';
 
-const facts = [
-  [String(brand.since), 'Locally owned since'],
-  [String(offices.length), 'Atlantic Canadian offices'],
-  ['150,000+', 'Candidate network'],
-  ['Award-winning', 'Leadership and service'],
-];
+// The four of Ross's eight points that carry a checkable fact
 const advantage = [
-  ['Local offices, local knowledge', 'Teams in every Atlantic province who know their labour markets firsthand.'],
+  [`${offices.length} Atlantic offices`, 'Teams in all four provinces who know their local labour markets.'],
   ['Decisions made here', 'Local teams decide quickly, without layers of approval.'],
-  ['Flexible by design', 'Services and processes shaped around each client.'],
-  ['A team that knows you', 'The same people, who take the time to understand your business.'],
   ['150,000+ candidates', 'A network built for one hire or a full crew.'],
-  ['Direct accountability', 'Leaders you can reach, and teams who own the relationship.'],
   ['Temp to perm, no buyout fee', 'Hire your contractor once the agreed terms are met.'],
-  ['Evenings and weekends', 'Response Coordinators work evenings and weekends, for clients and workers.'],
 ];
 const values = [
   ['Impact', 'A placement should make a measurable difference for the employer and the person hired.'],
@@ -64,20 +55,20 @@ const community = [
 const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safety is on the Direct hire page;
 ---
 <Base title="About" description="Atlantic Canada's largest staffing agency, locally owned since 2013. Contract staffing across Atlantic Canada and permanent recruitment anywhere in Canada.">
-  <PageHero title="Built on relationships. Driven by people." />
+  <PageHero title="Atlantic Canada’s largest staffing agency." />
 
   <div class="wrap team-photo" data-reveal>
     <Photo src={photos.teamTogether.src} alt={photos.teamTogether.alt} ratio="21/9" sizes="(max-width: 1280px) 100vw, 1200px" position="center 85%" eager />
   </div>
 
-  <IntroBand text="Locally owned since 2013, Integrated Staffing has grown into Atlantic Canada’s largest staffing agency: contract staffing across the region, and permanent recruitment anywhere in Canada." facts={facts} />
+  <IntroBand text="Locally owned since 2013, with contract staffing across the four Atlantic provinces and permanent recruitment anywhere in Canada." />
 
   <section class="section">
     <div class="wrap story">
-      <h2>Local roots. A growing national reach.</h2>
+      <h2>Started in Nova Scotia in 2013.</h2>
       <div class="story-text">
-        <p>Integrated Staffing started in Nova Scotia in 2013 on a simple belief: businesses are built by great people, and great people deserve meaningful work.</p>
-        <p>It has since grown into Atlantic Canada’s largest staffing agency, with offices in all four provinces and a direct hire team that recruits anywhere in Canada. The personal, local service it started with is still how we work.</p>
+        <p>Integrated Staffing has since grown into Atlantic Canada’s largest staffing agency, with five offices across all four provinces and a direct hire team that recruits anywhere in Canada.</p>
+        <p>Decisions are still made here, by people who know the local labour market.</p>
       </div>
     </div>
   </section>
@@ -97,7 +88,7 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head section-head--split gal-head"><h2>The people behind the placements</h2><p class="lead"><a href={url('/team/')}>Meet the whole team</a></p></div>
+      <div class="section-head section-head--split gal-head"><h2>Our team</h2><p class="lead"><a href={url('/team/')}>Meet the whole team</a></p></div>
       <div class="gallery" data-stagger>
         {gallery.map(([p]) => (
           <Photo src={p.src} alt={p.alt} ratio="4/3" sizes="(max-width: 900px) 50vw, 33vw" />
@@ -106,33 +97,30 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
     </div>
   </section>
 
-  <StatementBand title="Recognized for excellence." items={awards} />
+  <StatementBand title="Awards" items={awards} />
 
   <!-- Safety: the same photo-beside-text layout as the industry pages' features -->
   <section class="section">
     <div class="wrap feature">
       {safetyPhoto && <Photo src={safetyPhoto.src} alt={safetyPhoto.alt} ratio="4/3" sizes="(max-width: 900px) 100vw, 50vw" />}
       <div>
-        <h2>Safety is a shared responsibility.</h2>
+        <img class="cor" src={asset(images.badgeCor)} alt="" width="48" height="48" loading="lazy" onerror="this.remove()" />
+        <h2>COR certified in Nova Scotia and Newfoundland and Labrador.</h2>
         <p class="lead">Our health and safety program covers every worker we place: screening, an orientation before the first shift, and ongoing work with each client on site safety.</p>
-        <p class="cor">
-          <img src={asset(images.badgeCor)} alt="" width="48" height="48" loading="lazy" onerror="this.remove()" />
-          <span>COR certified in Nova Scotia and Newfoundland and Labrador</span>
-        </p>
       </div>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head"><h2>Beyond the workplace.</h2><p class="lead">As a locally owned company, we give back to the communities that built us.</p></div>
+      <div class="section-head"><h2>In the community</h2><p class="lead">As a locally owned company, we give back to the communities that built us.</p></div>
       <ul class="items" data-stagger>
         {community.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
       </ul>
     </div>
   </section>
 
-  <CtaBand title="Great relationships start with a conversation." secondary={{ href: '/find-work/', label: 'Find work' }} />
+  <CtaBand secondary={{ href: '/find-work/', label: 'Find work' }} />
 </Base>
 
 <style>
@@ -162,9 +150,8 @@ const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safe
   .feature { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
   .feature :global(.photo) { margin: 0; }
   .feature h2 { margin-bottom: var(--s4); }
-  .cor { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s5); font-weight: var(--fw-bold); }
-  /* The badge is white artwork made for dark backgrounds (as in the footer), so it's inverted on white */
-  .cor img { width: 48px; height: 48px; object-fit: contain; flex: none; filter: invert(1); }
+  /* The COR badge over the heading. It's white artwork made for dark backgrounds (as in the footer), so it's inverted on white */
+  .cor { display: block; width: 48px; height: 48px; object-fit: contain; filter: invert(1); margin-bottom: var(--s4); }
 
   @media (max-width: 900px) {
     .story, .feature { grid-template-columns: 1fr; }

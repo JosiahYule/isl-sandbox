@@ -9,6 +9,9 @@ import CtaBand from '../../components/CtaBand.astro';
 import Steps from '../../components/Steps.astro';
 import UnitChart from '../../components/UnitChart.astro';
 import Reviews from '../../components/Reviews.astro';
+import { testimonials } from '../../data/site.js';
+// The live site's direct hire testimonials, in the review layout: the client's role is the byline
+const clientQuotes = testimonials.map((t) => ({ name: t.who, who: 'Direct hire client', quote: t.quote, short: t.quote }));
 import PersonCard from '../../components/PersonCard.astro';
 import { stock, stockPhoto } from '../../data/photos.js';
 import FieldGrid from '../../components/FieldGrid.astro';
@@ -70,8 +73,7 @@ const forCandidates = [
 // The sister brands, for accounting, finance and office roles (Ross's renderings)
 const sisters = ['as', 'ads'].map((k) => ({ name: brands[k].brand.name, href: __LIVE__ ? brands[k].brand.siteUrl : `${__PREFIX__}/${k}/` }));
 const band = {
-  text: 'Finding the right person takes more than filling a role. Our direct hire recruiters find, attract and assess people who fit your goals, your culture and the long term, anywhere in Canada.',
-  facts: [['Canada-wide', 'Recruitment reach'], [String(recruiters.length), 'Dedicated direct hire recruiters'], ['Guaranteed', 'Every permanent placement']],
+  text: 'Our direct hire recruiters find, screen and assess people for your permanent roles anywhere in Canada, including the people who aren’t reading job ads.',
 };
 // The questions employers ask (Ross's renderings, Dec 2026), short; with the chat on, each opens the chat
 const fillDays = stat('timeToFill');
@@ -91,11 +93,11 @@ const questions = [
     <Button href="/hire/?service=direct" size="lg">Start a search</Button>
   </PageHero>
 
-  <IntroBand text={band.text} facts={band.facts} />
+  <IntroBand text={band.text} />
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head"><h2>More than finding candidates.</h2></div>
+      <div class="section-head"><h2>What a search includes</h2></div>
       <ul class="items benefits" data-stagger>
         {benefits.map(([t, d]) => <li class="item item--blue"><h3>{t}</h3><p>{d}</p></li>)}
       </ul>
@@ -152,7 +154,8 @@ const questions = [
     </div>
   </section>
 
-  <Reviews dark />
+  <!-- The direct hire clients' own words, from the live site (src/brands/isl.js, testimonials) -->
+  <Reviews dark title="What direct hire clients say" quotes={clientQuotes} />
 
   <section class="section section--rule">
     <div class="wrap">
@@ -184,7 +187,7 @@ const questions = [
 
   <AskList items={questions} />
 
-  <CtaBand title="Start your next key hire." text="Tell us about the role. A direct hire recruiter will set up a call within one business day." href="/hire/?service=direct" label="Start a search" service="direct" />
+  <CtaBand title="Hiring for a key role?" text="Tell us about the role. A direct hire recruiter will set up a call within one business day." href="/hire/?service=direct" label="Start a search" service="direct" />
 </Base>
 
 <style>

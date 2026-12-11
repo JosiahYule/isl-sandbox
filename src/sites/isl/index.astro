@@ -11,7 +11,6 @@ import ToolCards from '../../components/ToolCards.astro';
 import Reviews from '../../components/Reviews.astro';
 import WeRecruit from '../../components/WeRecruit.astro';
 import IndustriesRow from '../../components/IndustriesRow.astro';
-import Advantage from '../../components/Advantage.astro';
 import { photos } from '../../data/photos.js';
 import { brand, offices, social } from '../../data/site.js';
 import { jobs } from '../../data/jobs.js';
@@ -28,8 +27,8 @@ const latest = jobs.slice(0, 3);
 // The longer introduction (Ross's, Dec 2026) in the dark band under the photo, with four figures.
 // TODO confirm with Ross: 150,000+ network, COR in NS and NL, the award wording
 const intro = {
-  text: `Atlantic Canada’s largest staffing agency, locally owned since ${brand.since}. We connect businesses with qualified people, and people with meaningful work: contract staffing across Atlantic Canada, and permanent recruitment anywhere in the country.`,
-  facts: [[String(brand.since), 'Locally owned since'], ['150,000+', 'Candidate network'], ['COR', 'Certified in NS and NL'], ['Award-winning', 'Recruitment services']],
+  text: `Atlantic Canada’s largest staffing agency, locally owned since ${brand.since}. Contract staffing across Atlantic Canada, and permanent recruitment anywhere in the country.`,
+  facts: [[String(brand.since), 'Locally owned since'], ['150,000+', 'Candidate network'], ['COR', 'Certified in NS and NL'], ['Best Places to Work', 'Atlantic Business Magazine']],
 };
 
 ---
@@ -44,13 +43,12 @@ const intro = {
 
   <!-- THE SIX INDUSTRIES, then why ISL (Ross's line and four points), Dec 2026 -->
   <IndustriesRow />
-  <Advantage />
 
   <!-- 3. WHERE WE ARE -->
-  <OfficesSection lines={['Based in Atlantic Canada.', 'Hiring across the country.']} lead="Contract staffing in all four Atlantic provinces. Permanent searches anywhere in Canada." />
+  <OfficesSection lines={['Five offices across Atlantic Canada.']} lead="Contract staffing in all four Atlantic provinces. Permanent searches anywhere in Canada." />
 
   <!-- 4. PROOF: real Google reviews on near-black, the count over the featured one, two more beside it -->
-  <Reviews dark />
+  <Reviews dark feature="Katie" />
 
   <!-- 5. RECRUITMENT INTELLIGENCE: ISL's own tools (src/data/tools.js) -->
   <section class="section tools">
@@ -63,6 +61,6 @@ const intro = {
     </div>
   </section>
 
-  <CtaBand title="Let’s build your workforce." />
+  <CtaBand secondary={{ href: '/find-work/', label: 'Find work' }} />
 </Base>
 

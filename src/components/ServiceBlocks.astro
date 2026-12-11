@@ -1,6 +1,6 @@
 ---
 // SERVICE BLOCKS: the two services side by side, as two photos (Dec 2026, Josiah: "just the two pictures").
-// Each photo links to its service page: a crew at work for contract, a handshake for a permanent hire,
+// Each photo links to its service page: a crew at work for contract, an interview for a permanent hire,
 // the service's name over it, and its colour along the bottom edge (near-black for
 // contract or temporary, the brand colour for permanent).
 // Used under "We recruit." on ISL's homepage, "Two ways to hire" on industry pages, and AS and ADS's homepages.
@@ -11,8 +11,8 @@ import { stockPhoto } from '../data/photos.js';
 import { brand } from '../data/site.js';
 const { services = [] } = Astro.props;
 const defaults = brand.key === 'isl'
-  ? { contract: 'cand-warehouse-aisle', direct: 'field-sales' }
-  : { contract: 'cand-office-documents', direct: 'field-sales' };
+  ? { contract: 'cand-warehouse-aisle', direct: 'interview' }
+  : { contract: 'cand-office-documents', direct: 'interview' };
 const photoOf = (s) => stockPhoto(s.photo || defaults[s.key]);
 ---
 <ul class="svcs" data-stagger>

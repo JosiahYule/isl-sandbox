@@ -10,16 +10,21 @@
 import { reviews, stat, showFigure } from '../data/site.js';
 // The review count shows once confirmed on live sites (src/brands/isl.js, stats)
 const count = stat('reviews');
-const showCount = showFigure(count);
-const items = reviews?.items ?? [];
+const showCount = showFigure(count) && !Astro.props.quotes;
+// feature="Michelle": start with that reviewer, so each page leads with its own proof (Dec 2026).
+// quotes={[...]}: other quotes in the same layout (Direct hire's client testimonials), with title as the
+// hidden heading; then there's no Google count.
+const { dark = false, feature, quotes, title = 'Google reviews' } = Astro.props;
+const all = quotes ?? reviews?.items ?? [];
+const start = feature ? Math.max(0, all.findIndex((r) => r.name.startsWith(feature))) : 0;
+const items = [...all.slice(start), ...all.slice(0, start)];
 const label = (r) => (r.who ? `${r.who} · Google review` : 'Google review');
 const side = (r) => (r.who ? r.who : 'Google review');
 const at = (i) => items[i % items.length];
-const { dark = false } = Astro.props;
 const many = items.length > 3 && !dark;
 ---
 {items.length >= 3 && <section class:list={['section reviews', dark && 'reviews--dark on-dark']} aria-labelledby="reviews-title" data-reviews>
-  <h2 id="reviews-title" class="visually-hidden">Google reviews</h2>
+  <h2 id="reviews-title" class="visually-hidden">{title}</h2>
   <div class="wrap reviews-grid">
     <figure class="featured" data-slot="0">
       {dark ? (showCount && <p class="headline"><span class="headline-n">{count.value}</span> <span>five-star Google reviews</span></p>) : <div class="top">

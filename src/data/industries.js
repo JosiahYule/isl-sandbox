@@ -22,7 +22,7 @@ export const industries = [
     feature: { title: 'Industrial and technical services', photos: ['project-industrial-site', 'welder'],
       text: 'We crew major industrial construction projects, plant maintenance, shutdowns and turnarounds across Atlantic Canada. That includes specialized trades, safety professionals, supervisors, and engineering and technical staff for mining, oil and gas, energy and heavy industry.' },
     cover: ['Specialized trades and technical staff', 'Shutdowns and turnarounds', 'Crews that scale with the project', 'Health and safety management'],
-    after: 'weekend projects and time-sensitive shutdowns', cta: 'Keep your projects moving.',
+    after: 'weekend projects and time-sensitive shutdowns', cta: 'Need a crew?',
     match: /carpent|construction|electric|erector|foreman|labou?rer|landscap|technician|inspector|plumb|weld|scaffold|pipefit|steamfit|ironwork|rigger|insulat|drywall|framer|concrete|painter|traffic control/i,
     contract: true, direct: true,
     note: 'Trades and labour professionals who keep sites productive and timelines on track.' },
@@ -34,7 +34,7 @@ export const industries = [
       ['Coordination and supervision', ['Dispatchers', 'Logistics coordinators', 'Shipping and receiving coordinators', 'Warehouse supervisors', 'Distribution centre supervisors']]],  // roles, sorted into the filters on the page
     intro: 'We supply safety-conscious workers for warehousing, distribution, logistics and transportation, from inventory and order fulfilment to freight handling and driving.',
     cover: ['Peak-season scaling', 'Qualified drivers and equipment operators', 'Multi-shift coverage', 'Supply chain continuity'],
-    after: 'extended shifts and weekend freight', cta: 'Keep your supply chain moving.',
+    after: 'extended shifts and weekend freight', cta: 'Need warehouse or driving staff?',
     match: /forklift|warehouse|shipper|receiver|picker|packer|dock|inventory|material handler|driver|logistics|courier|freight|shunter|dispatch|unload|reach truck|pallet/i,
     contract: true, direct: true,
     note: 'Safety-focused people who keep inventory moving and shipments on schedule.' },
@@ -46,7 +46,7 @@ export const industries = [
       ['Leads and supervisors', ['Production technicians', 'Production coordinators', 'Line leaders', 'Shift supervisors', 'Production supervisors', 'Plant supervisors']]],  // roles, sorted into the filters on the page
     intro: 'We supply safety-conscious workers for manufacturing, processing, assembly and packaging, from seasonal production runs to ongoing multi-shift operations.',
     cover: ['Production and shift coverage', 'Crews that scale with demand', 'Safety and quality awareness', 'Less downtime'],
-    after: 'night shifts and production deadlines', cta: 'Build a workforce that delivers.',
+    after: 'night shifts and production deadlines', cta: 'Need people on the line?',
     match: /assembl|production|manufactur|machine|millwright|plant|kitting|fabricat|process(ing|or)|packag|seafood|sanitation|batch|line lead/i,
     contract: true, direct: true,
     note: 'Detail-oriented people who keep lines running and quality standards met.' },
@@ -62,7 +62,7 @@ export const industries = [
     feature: { title: 'Large-scale event staffing', photos: ['event-race-catamaran', 'event-outdoor-festival'],
       text: 'We staff some of Atlantic Canada’s largest sporting, entertainment and convention venues, and internationally recognized events: food and beverage teams, event crews and arena conversions, often on short notice.' },
     cover: ['Venue and arena crews', 'Seasonal and peak-period cover', 'Customer-focused people', 'Short-notice deployments'],
-    after: 'evening events, weekend functions and peak periods', cta: 'Great people. Great experiences.',
+    after: 'evening events, weekend functions and peak periods', cta: 'Staffing an event?',
     match: /server|cook|banquet|kitchen|steward|event|hospitality|retail|cashier|housekeep|cleaner|bartend|dishwash|concession|usher|merchandis|front desk/i,
     contract: true, direct: true,
     note: 'Front-of-house and back-of-house talent, plus customer-facing roles that represent your brand.' },
@@ -74,7 +74,7 @@ export const industries = [
       ['Finance and HR', ['Billing clerks', 'Payroll clerks', 'AP/AR clerks', 'Human resources assistants', 'Recruitment coordinators']]],  // roles, sorted into the filters on the page
     intro: 'We supply administrative, clerical, office and contact centre staff across many industries, from short-term cover and special projects to large contact centre teams.',
     cover: ['Bilingual recruiting', 'Short and long-term office cover', 'Large contact centre teams', 'Professional and specialized staff'],
-    after: 'extended contact centre hours and special projects', cta: 'The right people keep business moving.',
+    after: 'extended contact centre hours and special projects', cta: 'Need office or contact centre staff?',
     match: /admin|payroll|accounts|clerk|reception|assistant|agent|data entry|coordinator|office|customer service|contact centre|call centre|collections|billing/i,
     contract: true, direct: false,
     note: 'Organized professionals who keep offices and day-to-day operations running smoothly.' },
@@ -85,7 +85,7 @@ export const industries = [
       ['Industrial and liquid waste', ['Vacuum truck labourers', 'High-pressure water blasting technicians', 'Industrial cleaning labourers', 'Liquid waste technicians', 'Environmental services technicians']]],  // roles, sorted into the filters on the page
     intro: 'We supply safety-conscious workers for solid and liquid waste collection, recycling, processing, industrial cleaning and environmental services, from municipal routes to industrial waste management.',
     cover: ['Safety-conscious workers', 'Seasonal and volume swings', 'Specialized equipment operators', 'Reliable route coverage'],
-    after: 'early collection routes and unexpected gaps', cta: 'Keep your operations moving.',
+    after: 'early collection routes and unexpected gaps', cta: 'Short on drivers or labourers?',
     match: /garbage|recycl|waste|sort|landfill|vacuum truck|roll-off|transfer station|water blast/i,
     contract: true, direct: false,
     note: 'Personnel who keep collection, processing and disposal running efficiently and in compliance.' },
