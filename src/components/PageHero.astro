@@ -23,13 +23,15 @@ const hasAside = Astro.slots.has('aside');
   )}
   <div class="wrap grid">
     <div class="copy">
-      <h1 class="display">{title}</h1>
+      <h1 class="display" data-fit-lines="2">{title}</h1>
       {lead && <p class="lead">{lead}</p>}
       {Astro.slots.has('default') && <div class="actions"><slot /></div>}
     </div>
     {hasAside && <div class="aside"><slot name="aside" /></div>}
   </div>
 </section>
+
+<script>import '../scripts/fit-title.ts';</script>
 
 <style>
   .intro { position: relative; padding-block: clamp(2.75rem, 6vw, 5rem) clamp(2.25rem, 4vw, 3.25rem); }
@@ -43,14 +45,15 @@ const hasAside = Astro.slots.has('aside');
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s6); } /* a text link beside a button sits on its centre line */
 
   /* Titles are in the display face (global.css, .display): a little larger, since Anton is narrow */
-  h1.display { font-size: clamp(2.8rem, 1rem + 5.4vw, 6rem); letter-spacing: 0.005em; max-width: 16ch; }
-  .intro--compact h1.display { font-size: clamp(2.5rem, 1rem + 4vw, 4.75rem); max-width: 20ch; }
+  /* Titles run to two lines at most (fit-title.ts trims the longest); text-wrap: balance evens the two lines */
+  h1.display { font-size: clamp(2.8rem, 1rem + 5.4vw, 6rem); letter-spacing: 0.005em; max-width: 24ch; text-wrap: balance; }
+  .intro--compact h1.display { font-size: clamp(2.5rem, 1rem + 4vw, 4.75rem); max-width: 26ch; }
 
   /* With a photo: the photo fills the intro behind the words, darkened from the left like the homepage,
      and the intro slides up under the header, which stays clear over it until the page scrolls */
   .intro--photo { --header-h: 73px; margin-top: calc(-1 * var(--header-h)); padding-block: calc(var(--header-h) + clamp(3.5rem, 8vw, 6.5rem)) clamp(3.5rem, 8vw, 6.5rem); isolation: isolate; overflow: hidden; background: var(--dark); }
   .intro--photo .grid { min-height: min(56vh, 520px); align-items: end; }
-  .intro--photo .copy { max-width: 720px; }
+  .intro--photo .copy { max-width: 960px; }
   .intro--photo h1 { color: #fff; }
   .intro--photo .lead { color: #fff; }
   .bleed { position: absolute; inset: 0; z-index: -1; }

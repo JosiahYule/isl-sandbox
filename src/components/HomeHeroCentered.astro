@@ -30,7 +30,7 @@ const sayCount = jobs.length >= 10;
   </div>
   <div class="wrap hero-inner">
     <div class="hero-copy" data-stagger>
-      <h1 class="hero-title">{lines.map((l, i) => <>{i > 0 && ' '}<span class="line">{l}</span></>)}</h1>
+      <h1 class="hero-title" data-fit-lines="2">{lines.map((l, i) => <>{i > 0 && ' '}<span class="line">{l}</span></>)}</h1>
       {lead && <p class="hero-lead">{[lead].flat().map((t, i) => <>{i > 0 && ' '}<span>{t}</span></>)}</p>}
     </div>
   </div>
@@ -75,6 +75,8 @@ const sayCount = jobs.length >= 10;
     </ul>
   </div>
 </section>}
+
+<script>import '../scripts/fit-title.ts';</script>
 
 <style>
   /* The hero slides up under the header (data-hero-under), which stays clear over the photo until
