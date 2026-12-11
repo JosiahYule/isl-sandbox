@@ -4,6 +4,7 @@
 // Used under "We recruit." on ISL's homepage and under "Why Choose..." on AS and ADS's.
 // <ServiceBlocks services={[{ key: 'contract' | 'direct', name, href, go, figs: [[figure, what], ...], photo? }]} />
 // Each opens with a photo (Dec 2026): a crew at work for contract, a handshake for a permanent hire,
+// and its two facts sit quietly underneath (small, with a square in the service colour),
 // with the service's name over it and its colour along the bottom edge. photo: a stock.json key, to override.
 import Photo from './Photo.astro';
 import { url } from '../lib/url.js';
@@ -23,7 +24,7 @@ const photoOf = (s) => stockPhoto(s.photo || defaults[s.key]);
               {(() => { const ph = photoOf(s); return ph ? <Photo src={ph.src} alt="" ratio="16/10" sizes="(max-width: 900px) 100vw, 50vw" /> : <span class="sb-ph" />; })()}
               <span class="sb-name">{s.name}</span>
             </span>
-            <span class="sb-figs">{s.figs.map(([f, d]) => <span class="sb-fig"><span class="figure">{f}</span><span class="fd">{d}</span></span>)}</span>
+            <span class="sb-figs">{s.figs.map(([f, d]) => <span class="sb-fig"><span class="sb-f">{f}</span><span class="fd">{d}</span></span>)}</span>
             <span class="sb-go">{s.go}</span>
           </a>
         </li>
@@ -33,8 +34,10 @@ const photoOf = (s) => stockPhoto(s.photo || defaults[s.key]);
 <style>
   /* The two services: a coloured rule across the top (near-black contract, blue direct hire), then
      the name, two figures and a link. No card: the rule and the space do the work. */
-  .svcs { list-style: none; margin: clamp(3rem, 6vw, 5rem) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s7); }
-  .sb { display: grid; gap: var(--s4); align-content: start; height: 100%; color: var(--ink); text-decoration: none; }
+  .svcs { list-style: none; margin: clamp(3rem, 6vw, 5rem) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s7); row-gap: 0; }
+  /* Photo, facts and link share rows across the two services (subgrid), so the links line up */
+  .svcs li { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+  .sb { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--s4); color: var(--ink); text-decoration: none; }
   /* The photo: the name over it in white, on a shade rising from the bottom; the service colour along the bottom edge */
   .sb-pic { position: relative; display: block; overflow: hidden; border-bottom: 4px solid var(--contract); margin-bottom: var(--s2); }
   .sb--direct .sb-pic { border-bottom-color: var(--direct); }
@@ -44,13 +47,15 @@ const photoOf = (s) => stockPhoto(s.photo || defaults[s.key]);
   .sb-pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(10 10 10 / 0.7) 0%, rgb(10 10 10 / 0.1) 55%, transparent 100%); pointer-events: none; }
   .sb-ph { display: block; aspect-ratio: 16/10; background: var(--mist); }
   .sb-name { position: absolute; left: var(--s5); bottom: var(--s4); z-index: 1; color: #fff; font-weight: var(--fw-bold); font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem); letter-spacing: -0.02em; line-height: 1.15; }
-  .sb-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--s4); } /* two side by side, stacked when there isn't room for "Temp to perm" */
-  .sb-fig { display: grid; gap: var(--s1); }
-  .sb .figure { font-size: var(--fs-figure); }
-  .sb--direct .figure { color: var(--direct); }
+  /* The two facts, kept quiet under the photo: a small square in the service colour, the fact, a line under it */
+  .sb-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--s4); }
+  .sb-fig { display: grid; gap: 2px; align-content: start; padding-left: 1rem; position: relative; }
+  .sb-fig::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 6px; height: 6px; background: var(--contract); }
+  .sb--direct .sb-fig::before { background: var(--direct); }
+  .sb-f { font-weight: var(--fw-bold); }
   .fd { color: var(--ink-soft); font-size: var(--fs-small); }
   .sb-go { justify-self: start; margin-top: var(--s2); font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.3em; text-decoration-color: rgb(0 0 0 / 0.35); transition: text-decoration-color 0.2s, color 0.2s; }
   .sb:hover .sb-go { text-decoration-color: currentColor; }
   .sb--direct:hover .sb-go { color: var(--direct); }
-  @media (max-width: 900px) { .svcs { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .svcs { grid-template-columns: 1fr; } .svcs li + li { margin-top: var(--s7); } }
 </style>
