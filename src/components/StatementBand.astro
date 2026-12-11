@@ -1,0 +1,27 @@
+---
+// STATEMENT BAND (Dec 2026): a dark band with a light heading on the left and its points as large, light
+// statements ruled off on the right. One look for the site's "brand statement" bands, so they read as a set:
+// "We've got you covered." on industry pages, "Recognized for excellence." on About.
+// <StatementBand title="We’ve got you covered." items={['Shutdowns and turnarounds', ...]} />
+// An item can carry a small note under it: ['Best Places to Work', 'Atlantic Business Magazine'].
+const { title, items = [] } = Astro.props;
+const rows = items.map((i) => (Array.isArray(i) ? i : [i, null]));
+---
+<section class="section on-dark sb-band">
+  <div class="wrap sb-grid">
+    <h2 class="sb-title">{title}</h2>
+    <ul class="sb-list" data-stagger>
+      {rows.map(([t, note]) => <li><span class="sb-t">{t}</span>{note && <span class="sb-note">{note}</span>}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .sb-grid { display: grid; grid-template-columns: 4fr 8fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .sb-title { font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1.05; color: #fff; margin: 0; }
+  .sb-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line-dark); }
+  .sb-list li { border-top: 1px solid var(--line-dark); padding-block: clamp(1rem, 2vw, 1.5rem); display: grid; gap: var(--s1); }
+  .sb-t { font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.15; color: #fff; }
+  .sb-note { font-size: var(--fs-small); color: var(--on-dark-soft); }
+  @media (max-width: 900px) { .sb-grid { grid-template-columns: 1fr; } }
+</style>

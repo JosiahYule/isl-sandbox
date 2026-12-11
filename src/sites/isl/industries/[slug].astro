@@ -14,6 +14,7 @@ import JobRow from '../../../components/JobRow.astro';
 import CtaBand from '../../../components/CtaBand.astro';
 import ServiceBlocks from '../../../components/ServiceBlocks.astro';
 import IntroBand from '../../../components/IntroBand.astro';
+import StatementBand from '../../../components/StatementBand.astro';
 import AfterHours from '../../../components/AfterHours.astro';
 import Photo from '../../../components/Photo.astro';
 import RollingRoles from '../../../components/RollingRoles.astro';
@@ -101,14 +102,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </section>
   )}
 
-  {ind.cover && (
-    <section class="section on-dark cover-sec">
-      <div class="wrap cover-grid">
-        <h2 class="cover-title">We’ve got you covered.</h2>
-        <ul class="cover" data-stagger>{ind.cover.map((c) => <li>{c}</li>)}</ul>
-      </div>
-    </section>
-  )}
+  {ind.cover && <StatementBand title="We’ve got you covered." items={ind.cover} />}
 
 
   <section class="section section--tint">
@@ -156,15 +150,6 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .f-photos { display: grid; gap: 6px; }
   .f-photos--2 { grid-template-columns: 4fr 3fr; align-items: end; }
   .f-copy h2 { margin-bottom: var(--s4); }
-  /* What we cover: on the dark colour, the heading on the left and the four points as large light statements,
-     one per line, ruled off like the intro band's figures */
-  .cover-grid { display: grid; grid-template-columns: 4fr 8fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-  .cover-title { font-size: clamp(2rem, 1.2rem + 2.4vw, 3.4rem); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1.05; color: #fff; margin: 0; }
-  .cover { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line-dark); }
-  .cover li {
-    border-top: 1px solid var(--line-dark); padding-block: clamp(1rem, 2vw, 1.5rem);
-    font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.15; color: #fff;
-  }
   /* The rolling sentence is the page's main statement: extra room between it and the intro above */
   .roles-sec { padding-top: clamp(5rem, 11vw, 9rem); }
   .read { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); }
@@ -182,7 +167,6 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .roles-sec { padding-top: clamp(5rem, 11vw, 9rem); }
   .read { grid-template-columns: 1fr 1fr; row-gap: var(--s6); }
     .feature { grid-template-columns: 1fr; }
-    .cover-grid { grid-template-columns: 1fr; }
     .jh .lead { justify-self: start; }
   }
 </style>

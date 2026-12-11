@@ -2,7 +2,7 @@
 // BIG ENOUGH TO DELIVER (ISL, Dec 2026, from Ross's renderings): his three-part line in the same
 // large light type as "We recruit. It's that simple.", then his four most concrete points.
 // TODO confirm with Ross: 150,000+, the buyout terms, the evening and weekend coordinators.
-// <Advantage />
+// <Advantage />   <Advantage dark points={[...]} />   dark: on the near-black, as a statement band (About)
 const {
   lines = ['Big enough to deliver.', 'Flexible enough to adapt.', 'Local enough to care.'],
   points = [
@@ -11,9 +11,10 @@ const {
     ['Temp to perm, no buyout fee', 'Hire your contractor once the agreed terms are met.'],
     ['Evenings and weekends', 'Response Coordinators work evenings and weekends, for clients and workers.'],
   ],
+  dark = false,
 } = Astro.props;
 ---
-<section class="section section--rule adv">
+<section class:list={['section adv', dark && 'on-dark adv--dark']}>
   <div class="wrap">
     <h2 class="adv-title" data-reveal>{lines.map((l, i) => <span class:list={['line', i === 0 && 'blue']}>{l}</span>)}</h2>
     <ul class="items adv-items" data-stagger>
@@ -26,5 +27,10 @@ const {
   .adv-title { font-weight: var(--fw-light); font-size: var(--fs-h1); letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 clamp(2.5rem, 5vw, 3.5rem); }
   .adv-title .line { display: block; }
   .adv-title .blue { color: var(--direct); }
+  .adv--dark .adv-title { color: #fff; }
+  .adv--dark .adv-title .blue { color: var(--accent-on-dark); }
+  .adv--dark .item { --rule: var(--line-dark); }
+  .adv--dark .item h3 { color: #fff; }
+  .adv--dark .item p { color: var(--on-dark-soft); }
   .adv-items { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 </style>
