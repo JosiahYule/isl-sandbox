@@ -10,12 +10,13 @@
 //
 // Apply goes to the live application form, as on the board.
 // JobPosting structured data lets Google show the job in its job search once the site is indexed.
+import CtaBand from '../../components/CtaBand.astro';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import JobRow from '../../components/JobRow.astro';
 import { jobs, provinces } from '../../data/jobs.js';
 import { areas } from '../../data/areas.js';
-import { brand, offices, provinceOffice, field } from '../../data/site.js';
+import { brand, offices, provinceOffice, field, links } from '../../data/site.js';
 import { jobBlocks, payFromBlocks, PAY_LABEL } from '../../lib/jobtext.js';
 import { url } from '../../lib/url.js';
 import { asset } from '../../lib/img.js';
@@ -167,6 +168,7 @@ const schema = {
       </div>
     </section>
   )}
+  <CtaBand title="Don’t see the right role?" text="Send your resume and we’ll contact you when something fits." href={links.resume} label="Send your resume" people={false} secondary={{ href: '/hire/', label: 'Hiring? Request talent' }} />
 </Base>
 
 <script>

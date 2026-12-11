@@ -15,6 +15,7 @@
 //
 // Charts are drawn here as plain SVG and HTML, so the page reads without any charting code;
 // the script only adds the hover readout on the line charts and the province buttons.
+import CtaBand from '../../../../components/CtaBand.astro';
 import Base from '../../../../layouts/Base.astro';
 import PageHero from '../../../../components/PageHero.astro';
 import { atlanticMap as map } from '../../../../data/maps.js';
@@ -428,20 +429,7 @@ const TABLES = [
   </section>
   </>)}
 
-  <section class="section section--rule">
-    <div class="wrap two">
-      <div>
-        <h2>Hiring in this market?</h2>
-        <p class="lead">Tell us the role and where. A recruiter replies within one business day.</p>
-        <a class="go" href={url('/hire/')}>Request talent</a>
-      </div>
-      <div>
-        <h2>Looking for work?</h2>
-        <p class="lead">See every job we’re filling.</p>
-        <a class="go go--ink" href={url('/find-work/')}>See open jobs</a>
-      </div>
-    </div>
-  </section>
+  <CtaBand title="Hiring in this market?" secondary={{ href: '/find-work/', label: 'See open jobs' }} />
 </Base>
 
 <script>

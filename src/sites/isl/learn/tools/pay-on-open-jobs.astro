@@ -12,6 +12,7 @@
 // readout says how many of the open jobs it beats. The filters and the offer live in the
 // address (?province=NB&family=Drivers&offer=21), so a view can be shared.
 // Pick a province and a line marks its minimum wage (src/lib/minwage.js) on every row.
+import CtaBand from '../../../../components/CtaBand.astro';
 import Base from '../../../../layouts/Base.astro';
 import PageHero from '../../../../components/PageHero.astro';
 import { jobs, snapshotDate } from '../../../../data/jobs.js';
@@ -121,20 +122,7 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
     </div>
   </section>
 
-  <section class="section section--tint">
-    <div class="wrap two">
-      <div>
-        <h2>Hiring for one of these?</h2>
-        <p class="lead">Tell us the role and where. A recruiter replies within one business day.</p>
-        <a class="go" href={url('/hire/')}>Request talent</a>
-      </div>
-      <div>
-        <h2>Looking for work?</h2>
-        <p class="lead">Every job above is open now, with more added each week.</p>
-        <a class="go go--ink" href={url('/find-work/')}>See open jobs</a>
-      </div>
-    </div>
-  </section>
+  <CtaBand title="Hiring for one of these?" secondary={{ href: '/find-work/', label: 'See open jobs' }} />
 </Base>
 
 <script>

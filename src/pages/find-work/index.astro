@@ -4,6 +4,7 @@
 // Jobs are a real snapshot of the Avionte feed (src/data/jobs.js); later the page reads the feed live.
 // Linking with ?q=forklift pre-fills the search (the homepage search does this).
 // Linking with ?area=halifax shows jobs near that office (the footer's "Jobs near" links do this).
+import CtaBand from '../../components/CtaBand.astro';
 import Base from '../../layouts/Base.astro';
 import JobRow from '../../components/JobRow.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -78,15 +79,6 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
     </div>
   </section>
 
-  <section class="section section--tint general">
-    <div class="wrap general-grid">
-      <h2>Don't see the right role?</h2>
-      <div>
-        <p class="lead">Send your resume and we'll contact you when something fits.</p>
-        <a class="apply" href={links.resume}>Send your resume</a>
-      </div>
-    </div>
-  </section>
 
   {copy?.jobs?.inclusion && (
     <section class="section inclusion">
@@ -101,6 +93,7 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
     </section>
   )}
 
+  <CtaBand title="Don’t see the right role?" text="Send your resume and we’ll contact you when something fits." href={links.resume} label="Send your resume" people={false} secondary={{ href: '/hire/', label: 'Hiring? Request talent' }} />
 </Base>
 
 <script>

@@ -19,6 +19,8 @@ const {
   // secondary { href, label }   contacts [{ label, name, phone, email, photo }]
   secondary,
   contacts = [],
+  // people={false}: no recruiter faces or reply promise (bands for job seekers)
+  people = true,
 } = Astro.props;
 const telOf = (n) => `tel:+1${n.replace(/\D/g, '')}`;
 const initials = (n) => n.split(' ').filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('').slice(0, 2);
@@ -41,14 +43,14 @@ const tel = `tel:+1${brand.mainPhone.replaceAll('-', '')}`;
     <h2>{title}</h2>
     <div class="side">
       <p>{text}</p>
-      {repliers.length > 0 && !contacts.length && <div class="who">
+      {people && repliers.length > 0 && !contacts.length && <div class="who">
         <span class="faces" aria-hidden="true">{repliers.map((p) => <span class="face"><span class="ini">{p.name.split(' ').map((w) => w[0]).join('')}</span>{p.photo && <img src={p.photo} alt="" width="40" height="40" loading="lazy" onerror="this.remove()" />}</span>)}</span>
         <span class="names">{promise}</span>
       </div>}
       <div class="actions">
         <Button href={href} variant="light" size="lg">{label}</Button>
         {secondary && <Button href={secondary.href} variant="ghost-light" size="lg">{secondary.label}</Button>}
-        {cta.candidateLink && !Astro.props.href && <a class="candidate" href={url('/find-work/')}>Find your next job</a>}
+        {cta.candidateLink && !Astro.props.href && !secondary && <a class="candidate" href={url('/find-work/')}>Find your next job</a>}
         <a class="phone" href={tel}>Or call {brand.mainPhone}</a>
       </div>
     </div>

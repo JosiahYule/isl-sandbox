@@ -4,6 +4,7 @@
 // It also lists the open jobs the resume fits best (rankJobs), and, optionally, compares it with
 // one job to show which of that job's key terms the resume mentions.
 // Everything runs in the browser; the resume is never sent or saved.
+import CtaBand from '../../../components/CtaBand.astro';
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import { jobs } from '../../../data/jobs.js';
@@ -78,18 +79,7 @@ const groups = [...new Set(CHECKS.map((c) => c.group))];
     </div>
   </section>
 
-  <section class="section section--tint">
-    <div class="wrap next">
-      <div>
-        <h2>Ready to apply?</h2>
-        <p class="lead">See every job we’re hiring for, or send your resume and we’ll contact you when something fits.</p>
-      </div>
-      <div class="next-go">
-        <a class="go" href={url('/find-work/')}>See open jobs</a>
-        <a class="textlink" href={links.resume}>Send your resume</a>
-      </div>
-    </div>
-  </section>
+  <CtaBand title="Ready to apply?" text="See every job we’re hiring for, or send your resume and we’ll contact you when something fits." href="/find-work/" label="See open jobs" people={false} secondary={{ href: links.resume, label: 'Send your resume' }} />
 
   <script type="application/json" id="job-terms" set:html={htmlJson(jobTerms)} />
 </Base>

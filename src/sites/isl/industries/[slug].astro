@@ -24,7 +24,6 @@ import { links, brand } from '../../../data/site.js';
 import { industryPages } from '../../../data/industries.js';
 import { posts } from '../../../data/posts.js';
 import { stockPhoto } from '../../../data/photos.js';
-import { stat, showFigure } from '../../../data/site.js';
 import { jobs } from '../../../data/jobs.js';
 import { url } from '../../../lib/url.js';
 import { route, provinceName } from '../../../../assistant/supabase/functions/_shared/routing.js';
@@ -48,12 +47,9 @@ const contacts = local.map((l) => ({ label: l.label, name: l.person?.name ?? `${
 
 
 // ---- Both ways to hire: the same blocks as the homepage
-const fill = stat('timeToFill');
 const svcBlocks = [
-  { key: 'contract', name: 'Contract staffing', href: '/contract/', go: 'How contract staffing works',
-    figs: [['One rate', 'per worker, payroll included'], ['Temp to perm', 'no buyout fee once agreed terms are met']] },
-  { key: 'direct', name: 'Direct hire', href: '/direct-hire/', go: 'How direct hire works',
-    figs: [showFigure(fill) ? [`${fill.value} days`, 'average search, brief to hire'] : ['Nationwide', 'permanent searches across Canada'], ['Guaranteed', 'a replacement if a hire doesn’t work out']] },
+  { key: 'contract', name: 'Contract staffing', href: '/contract/' },
+  { key: 'direct', name: 'Direct hire', href: '/direct-hire/' },
 ];
 
 // ---- Reading: the wage guide, then this industry's posts (the tools and other industries have their own rows)

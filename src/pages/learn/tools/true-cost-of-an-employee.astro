@@ -5,6 +5,7 @@
 // on the server with a $20 example, then the script redraws it as the inputs change.
 // The figures live in the address (?wage=22&hours=37.5&province=NB&wcb=1.4): the assistant
 // links here that way, and a visitor can copy the link to share their numbers.
+import CtaBand from '../../../components/CtaBand.astro';
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import { trueCost, money, RATES, SOURCES } from '../../../lib/payroll.js';
@@ -155,6 +156,7 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
       <p class="src">{RATES.year} rates. Sources: {SOURCES.map(([label, href], i) => <>{i > 0 && ', '}<a href={href}>{label}</a></>)}.</p>
     </div></div>
   </section>
+  <CtaBand secondary={{ href: '/find-work/', label: 'Find work' }} />
 </Base>
 
 <script>
