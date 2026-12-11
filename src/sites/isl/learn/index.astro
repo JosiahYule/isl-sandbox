@@ -4,6 +4,8 @@
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import ToolCards from '../../../components/ToolCards.astro';
+import IntroBand from '../../../components/IntroBand.astro';
+import CtaBand from '../../../components/CtaBand.astro';
 import { posts } from '../../../data/posts.js';
 import { url } from '../../../lib/url.js';
 
@@ -16,15 +18,31 @@ const filters = [
   { key: 'everyone', label: 'Market insights' },
 ];
 // The old resume audit post is replaced by the Resume check tool, so it's left out of the list
-const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit');
+// Ross's renderings: the two guides get their own row, so they're left out of the list below
+const guideSlugs = ['wage-guide-atlantic-canada-2026', 'why-new-brunswick-a-practical-guide-for-canadians-considering-a-move'];
+const guides = [
+  ['wage-guide-atlantic-canada-2026', 'What roles pay across the four Atlantic provinces.'],
+  ['why-new-brunswick-a-practical-guide-for-canadians-considering-a-move', 'Working and living in New Brunswick.'],
+].map(([slug, d]) => ({ ...posts.find((p) => p.slug === slug), d })).filter((g) => g.url);
+const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit' && !guideSlugs.includes(p.slug));
 ---
 <Base title="Learn" description="Hiring advice, career guides and job market insights.">
-  <PageHero title="Tools, guides and hiring advice." lead="Built by our team from what we see every day." />
+  <PageHero title="Smarter hiring. Stronger careers." />
+  <IntroBand text="Hiring advice, career guides, free tools and labour market insight from Atlantic Canada’s recruitment specialists." />
 
   <section class="section section--rule">
     <div class="wrap">
       <div class="section-head t-head"><h2>Tools</h2></div>
       <ToolCards />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>Guides</h2></div>
+      <ul class="guides" data-stagger>
+        {guides.map((g) => <li><a href={g.url}><span class="g-title">{g.title}</span><span class="g-d">{g.d}</span><span class="g-go">Read the guide</span></a></li>)}
+      </ul>
     </div>
   </section>
 
@@ -53,6 +71,7 @@ const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit');
       </ul>
     </div>
   </section>
+  <CtaBand title="Turn insight into opportunity." secondary={{ href: '/find-work/', label: 'Find work' }} />
 </Base>
 
 <script>
@@ -100,4 +119,12 @@ const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit');
     .list a { grid-template-columns: 1fr; gap: var(--s1); }
     .list .aud { text-align: left; }
     }
+  /* Guides: two large links, a heavy rule above each, the title in the light display style */
+  .guides { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); }
+  .guides a { display: grid; gap: var(--s3); height: 100%; border-top: 1.5px solid var(--ink); padding-top: var(--s4); color: var(--ink); text-decoration: none; }
+  .g-title { font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem); font-weight: var(--fw-light); letter-spacing: -0.035em; line-height: 1.1; }
+  .g-d { color: var(--ink-soft); }
+  .g-go { font-size: var(--fs-small); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1.5px; }
+  .guides a:hover .g-title { color: var(--accent); }
+  @media (max-width: 760px) { .guides { grid-template-columns: 1fr; } }
 </style>

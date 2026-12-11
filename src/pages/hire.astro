@@ -13,6 +13,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Steps from '../components/Steps.astro';
+import IntroBand from '../components/IntroBand.astro';
 import { brand, forms, hire, services } from '../data/site.js';
 import { url } from '../lib/url.js';
 import { asset } from '../lib/img.js';
@@ -109,7 +110,7 @@ const afterSteps = [
         <p class="to-line" aria-live="polite"></p>
         <div class="submit">
           <button type="submit">Send request</button>
-          <p>We use your details only to respond to this request. <a href={url('/privacy/')}>Privacy</a></p>
+          <p>No obligation. We use your details only to respond to this request. <a href={url('/privacy/')}>Privacy</a></p>
         </div>
         <p class="send-err" hidden role="alert">That didn’t send. Please try again, or call us at <a href={tel}>{brand.mainPhone}</a>.</p>
         <p class="send-err send-err--human" hidden role="alert">Please complete the check above, then send again. Or call us at <a href={tel}>{brand.mainPhone}</a>.</p>
@@ -136,6 +137,10 @@ const afterSteps = [
       </div>
     </div>
   </section>
+
+  <!-- Ross's renderings: the proof under the form (ISL; claims to confirm with Ross) -->
+  {brand.key === 'isl' && <IntroBand text="Atlantic Canada’s largest staffing agency, COR certified in Nova Scotia and Newfoundland and Labrador."
+    facts={[[String(brand.since), 'Locally owned since'], ['150,000+', 'Candidate network'], ['5', 'Atlantic Canadian offices'], ['Award-winning', 'Staffing and recruitment']]} />}
 
   <section class="section section--tint after">
     <div class="wrap">
