@@ -1,7 +1,7 @@
 ---
 // SERVICE BLOCKS: the two services side by side, as two photos (Dec 2026, Josiah: "just the two pictures").
 // Each photo links to its service page: a crew at work for contract, a handshake for a permanent hire,
-// the service's name over it with an arrow, and its colour along the bottom edge (near-black for
+// the service's name over it, and its colour along the bottom edge (near-black for
 // contract or temporary, the brand colour for permanent).
 // Used under "We recruit." on ISL's homepage, "Two ways to hire" on industry pages, and AS and ADS's homepages.
 // <ServiceBlocks services={[{ key: 'contract' | 'direct', name, href, photo? }]} />   photo: a stock.json key, to override
@@ -22,7 +22,7 @@ const photoOf = (s) => stockPhoto(s.photo || defaults[s.key]);
       <li>
         <a class:list={['sb', `sb--${s.key}`]} href={url(s.href)}>
           {ph ? <Photo src={ph.src} alt="" ratio="16/10" sizes="(max-width: 900px) 100vw, 50vw" /> : <span class="sb-ph" />}
-          <span class="sb-name">{s.name} <span class="sb-go" aria-hidden="true">→</span></span>
+          <span class="sb-name">{s.name}</span>
         </a>
       </li>
     );
@@ -40,7 +40,5 @@ const photoOf = (s) => stockPhoto(s.photo || defaults[s.key]);
   .sb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(10 10 10 / 0.7) 0%, rgb(10 10 10 / 0.1) 55%, transparent 100%); pointer-events: none; }
   .sb-ph { display: block; aspect-ratio: 16/10; background: var(--mist); }
   .sb-name { position: absolute; left: var(--s5); bottom: var(--s4); z-index: 1; font-weight: var(--fw-bold); font-size: clamp(1.5rem, 1.1rem + 1vw, 2.1rem); letter-spacing: -0.02em; line-height: 1.15; }
-  .sb-go { display: inline-block; margin-left: 0.15em; transition: transform 0.3s var(--ease); }
-  .sb:hover .sb-go { transform: translateX(6px); }
   @media (max-width: 900px) { .svcs { grid-template-columns: 1fr; } }
 </style>
