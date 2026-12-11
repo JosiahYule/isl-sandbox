@@ -1,0 +1,38 @@
+---
+// AFTER HOURS (Ross's renderings, Dec 2026): the Response Coordinators who work evenings and weekends.
+// A full-width band over a photo of an office lit up at night, so it stands out from the white sections.
+// <AfterHours detail="weekend projects and time-sensitive shutdowns" />   detail: what that covers, per page
+// TODO confirm with Ross: Response Coordinators evenings and weekends
+import Photo from './Photo.astro';
+import { stockPhoto } from '../data/photos.js';
+const { detail } = Astro.props;
+const photo = stockPhoto('after-hours-office');
+---
+<section class="ah on-dark">
+  {photo && <div class="ah-bg"><Photo src={photo.src} alt="" ratio="16/9" sizes="100vw" /></div>}
+  <div class="wrap ah-copy">
+    <h2 class="ah-title" data-reveal><span class="line">Your business doesn’t stop at 5.</span> <span class="line blue">Neither do we.</span></h2>
+    <p class="ah-lead">Our Response Coordinators work evenings and weekends{detail ? `, so ${detail} are covered` : ', for clients and workers'}.</p>
+  </div>
+</section>
+
+<style>
+  .ah { position: relative; isolation: isolate; overflow: hidden; background: var(--dark); padding-block: clamp(5rem, 12vw, 9rem); }
+  .ah-bg { position: absolute; inset: 0; z-index: -1; }
+  .ah-bg :global(.photo), .ah-bg :global(.frame) { height: 100%; margin: 0; }
+  .ah-bg :global(.frame) { aspect-ratio: auto !important; }
+  /* Darkened most on the left, behind the words, as on the photo heroes */
+  .ah-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(10 10 10 / 0.88) 0%, rgb(10 10 10 / 0.65) 50%, rgb(10 10 10 / 0.35) 100%); }
+  /* The photo holds still while the page scrolls past it, as in the heroes */
+  @media (prefers-reduced-motion: no-preference) {
+    .ah-bg { clip-path: inset(0); }
+    .ah-bg :global(.photo) { position: fixed; inset: 0; height: 100vh; }
+  }
+  .ah-title { font-weight: var(--fw-light); font-size: clamp(2.4rem, 1.2rem + 4.6vw, 5.5rem); letter-spacing: -0.04em; line-height: 1.02; margin: 0 0 var(--s5); color: #fff; }
+  .ah-title .line { display: block; }
+  .ah-title .blue { color: var(--accent-on-dark); }
+  .ah-lead { color: rgb(255 255 255 / 0.85); font-size: clamp(1.1rem, 0.95rem + 0.5vw, 1.35rem); line-height: 1.5; max-width: 44ch; margin: 0; }
+  @media (max-width: 900px) {
+    .ah-bg::after { background: rgb(10 10 10 / 0.72); }
+  }
+</style>

@@ -100,15 +100,16 @@ a[href^="tel:"] { white-space: nowrap; }
    .section       a band of content with the standard vertical spacing
    .section--tint once the light-grey band; white since December 2026 (the homepage look: white
                   sections split by hairlines, near-black for proof and the closing call to action)
-   .section--rule a hairline at the top, to separate two white sections
+   .section--rule once a hairline between two white sections; no longer drawn (December 2026)
    .section-head  heading + optional lead, always top-left
    .items/.item   content in a row, each item opened by a rule (the brand's hairline structure, no boxes) */
 
 .section { padding-block: clamp(3.5rem, 7vw, 5.5rem); } /* tightened November 2026 (was 4 to 6.5rem) */
 .section--tint { background: var(--paper); }
-.section--rule { border-top: 1px solid var(--line); }
-/* Two white sections back to back read as one big gap; a hairline marks the change of topic */
-.section:not(.on-dark) + .section:not(.on-dark) { border-top: 1px solid var(--line); }
+/* No hairlines between sections (December 2026, trial copy). Two white sections back to back would
+   read as one doubled gap, so the second drops its top padding: one even gap between topics. */
+.section--rule { border-top: 0; }
+.section:not(.on-dark) + .section:not(.on-dark) { padding-top: 0; }
 
 /* The display face: page titles in Anton capitals, like the homepage headline, on all three sites
    (December 2026). class="display" on a title opts it in. */

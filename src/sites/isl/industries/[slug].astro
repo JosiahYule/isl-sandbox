@@ -14,6 +14,7 @@ import JobRow from '../../../components/JobRow.astro';
 import CtaBand from '../../../components/CtaBand.astro';
 import ServiceBlocks from '../../../components/ServiceBlocks.astro';
 import IntroBand from '../../../components/IntroBand.astro';
+import AfterHours from '../../../components/AfterHours.astro';
 import Photo from '../../../components/Photo.astro';
 import RollingRoles from '../../../components/RollingRoles.astro';
 import { links } from '../../../data/site.js';
@@ -110,13 +111,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </div>
   </section>
 
-  <!-- After hours (Ross's renderings). TODO confirm with Ross: Response Coordinators evenings and weekends -->
-  <section class="section section--rule">
-    <div class="wrap">
-      <h2 class="after-title" data-reveal><span class="line">Your business doesn’t stop at 5.</span> <span class="line blue">Neither do we.</span></h2>
-      <p class="lead">Our Response Coordinators work evenings and weekends{ind.after ? `, so ${ind.after} are covered` : ', for clients and workers'}.</p>
-    </div>
-  </section>
+  <AfterHours detail={ind.after} />
 
   {open.length > 0 && (
     <section class="section" data-isl-live="open">
@@ -179,9 +174,6 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     border-top: 1px solid var(--line-dark); padding-block: clamp(1rem, 2vw, 1.5rem);
     font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.15; color: #fff;
   }
-  .after-title { font-weight: var(--fw-light); font-size: var(--fs-h1); letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 var(--s5); }
-  .after-title .line { display: block; }
-  .after-title .blue { color: var(--direct); }
   .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
   .links { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
   .links li { border-bottom: 1px solid var(--line); }

@@ -14,6 +14,7 @@ import { route, provinceName } from '../../../assistant/supabase/functions/_shar
 import { url } from '../../lib/url.js';
 import AskList from '../../components/AskList.astro';
 import IntroBand from '../../components/IntroBand.astro';
+import AfterHours from '../../components/AfterHours.astro';
 import Steps from '../../components/Steps.astro';
 
 // Who takes contract requests in each province: the same routing the chatbot uses
@@ -138,13 +139,7 @@ const questions = [
     </div>
   </section>
 
-  <!-- After hours (Ross's renderings). TODO confirm with Ross: Response Coordinators evenings and weekends -->
-  <section class="section section--rule">
-    <div class="wrap after">
-      <h2 class="after-title" data-reveal><span class="line">Your business doesn’t stop at 5.</span> <span class="line blue">Neither do we.</span></h2>
-      <p class="lead">Our Response Coordinators work evenings and weekends, for clients and workers.</p>
-    </div>
-  </section>
+  <AfterHours />
 
   <section class="section">
     <div class="wrap">
@@ -183,9 +178,6 @@ const questions = [
 
 <style>
   .rate-note { margin: var(--s3) 0 0; font-size: var(--fs-small); color: var(--ink-soft); }
-  .after-title { font-weight: var(--fw-light); font-size: var(--fs-h1); letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 var(--s5); }
-  .after-title .line { display: block; }
-  .after-title .blue { color: var(--direct); }
   .perm-link { margin: var(--s6) 0 0; color: var(--ink-soft); }
   .perm-link a { font-weight: var(--fw-bold); }
   .l-prov { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--ink-soft) !important; margin-bottom: var(--s2); }
