@@ -24,7 +24,7 @@ const areaLinks = areas.map((a) => ({ ...a, n: jobs.filter((j) => j.area === a.k
 const count = { contract: jobs.filter((j) => j.type === 'contract').length, direct: jobs.filter((j) => j.type === 'direct').length };
 ---
 <Base assistantMode="seeker" title="Find work" description={field ? `Temporary and permanent ${field.short} jobs across Canada.` : 'Contract jobs across Atlantic Canada, permanent jobs across the country.'}>
-  <PageHero title={field ? 'Job opportunities.' : 'Find your next job.'} lead={field ? `Temporary and permanent ${field.short} roles across Canada.` : 'Contract roles in Atlantic Canada, permanent roles across the country.'}>
+  <PageHero title={field ? 'Job opportunities.' : 'Find your next job.'} lead={field ? `Temporary and permanent ${field.short} roles across Canada.` : undefined}>
     {/* ISL only: AS and ADS boards skip this line even when the chat is on */}
     {brand.assistant && brand.key === 'isl' && <button type="button" class="textlink" data-open-assistant>Or describe what you want to the job assistant</button>}
   </PageHero>
