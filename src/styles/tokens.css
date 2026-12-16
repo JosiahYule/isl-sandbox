@@ -53,6 +53,7 @@
   --fs-h1: clamp(2.3rem, 1.2rem + 3.6vw, 4.4rem);
   --fs-h2: clamp(1.9rem, 1.2rem + 2.3vw, 3.2rem);
   --fs-h3: 1.25rem;
+  --fs-statement: clamp(1.6rem, 0.9rem + 2.3vw, 2.9rem); /* the light statements under each hero, and "We fill [role]." */
   --fs-lead: clamp(1.125rem, 1rem + 0.35vw, 1.25rem); /* tops out at the h3 size; the light weight tells them apart */
   --fs-body: 1.0625rem;     /* 17px, the brand body size */
   --fs-small: 0.9rem;

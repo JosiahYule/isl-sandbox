@@ -144,8 +144,8 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .f-photos { display: grid; gap: 6px; }
   .f-photos--2 { grid-template-columns: 4fr 3fr; align-items: end; }
   .f-copy h2 { margin-bottom: var(--s4); }
-  /* The rolling sentence is the page's main statement: extra room between it and the intro above */
-  .roles-sec { padding-top: clamp(5rem, 11vw, 9rem); }
+  /* The roles read on from the intro above, at the same size: a short gap, like a new paragraph */
+  .roles-sec { padding-top: clamp(2rem, 4vw, 3rem); }
   .read { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); }
   .read a { display: grid; align-content: start; gap: var(--s3); height: 100%; border-top: 1.5px solid var(--ink); padding-top: var(--s4); color: var(--ink); text-decoration: none; }
   .read-k { font-size: var(--fs-small); color: var(--ink-soft); }
@@ -154,9 +154,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   .jh .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
   .list { border-top: 1.5px solid var(--ink); background: var(--paper); }
   @media (max-width: 900px) {
-    /* The rolling sentence is the page's main statement: extra room between it and the intro above */
-  .roles-sec { padding-top: clamp(5rem, 11vw, 9rem); }
-  .read { grid-template-columns: 1fr 1fr; row-gap: var(--s6); }
+    .read { grid-template-columns: 1fr 1fr; row-gap: var(--s6); }
     .feature { grid-template-columns: 1fr; }
     .jh .lead { justify-self: start; }
   }

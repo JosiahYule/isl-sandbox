@@ -89,7 +89,7 @@ const sayCount = jobs.length >= 10;
   .hero--intro { margin-bottom: 0; }
   .intro { background: var(--paper); color: var(--ink); padding-block: calc(var(--bar, 72px) / 2 + clamp(3rem, 6vw, 4.5rem)) 0; } /* white: the next section supplies the gap below */
   /* Light and large with tight tracking, like the statements in "What we cover" */
-  .intro-text { font-size: clamp(1.6rem, 0.9rem + 2.3vw, 2.9rem); font-weight: var(--fw-light); letter-spacing: -0.035em; line-height: 1.16; max-width: 40ch; margin: 0; color: var(--ink); }
+  .intro-text { font-size: var(--fs-statement); font-weight: var(--fw-light); letter-spacing: -0.035em; line-height: 1.16; max-width: 40ch; margin: 0; color: var(--ink); }
   .intro-lead { color: var(--direct); } /* the opening in the brand blue, like "We recruit." */
   .intro-facts { list-style: none; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-top: 1px solid var(--line); }
   .intro-facts li { padding: var(--s5) var(--s5) 0 0; }
