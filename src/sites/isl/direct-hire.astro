@@ -1,6 +1,7 @@
 ---
 // DIRECT HIRE (PERMANENT PLACEMENT)  →  /direct-hire/
 import AskList from '../../components/AskList.astro';
+import { DIRECT_FAQS } from '../../lib/faqs.js';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -68,15 +69,8 @@ const band = {
 };
 // The questions employers ask (Ross's renderings, Dec 2026), short; with the chat on, each opens the chat
 const fillDays = stat('timeToFill');
-const questions = [
-  ['What roles do you recruit for?', 'Professional, technical, skilled trades, management and leadership roles, from specialists to senior leaders.'],
-  ['Can you reach people who aren’t looking?', 'Yes. Beyond job ads, our recruiters use their networks and reach out directly to people who aren’t searching.'],
-  ['How much does a search cost?', 'A percentage of the hire’s annual salary, on a one-invoice retainer. The terms are agreed with you before the search begins.'],
-  ['How long does a search take?', showFigure(fillDays) ? `It depends on the role and the market. Our searches average ${fillDays.value} days from brief to hire.` : 'It depends on the role and the market. We set the timeline with you at the start.'],
-  ['What if the hire doesn’t work out?', 'Every permanent hire comes with a replacement guarantee. Its terms are agreed before the search starts.'],
-  ['Can you run a confidential search?', 'Yes. We can replace someone, or fill a sensitive role, discreetly.'],
-  ['Do you recruit outside Atlantic Canada?', 'Yes. Our direct hire team recruits anywhere in Canada.'],
-];
+// Shared with the chat, which can expand on them (src/lib/faqs.js)
+const questions = DIRECT_FAQS.map((f) => [f.q, f.a]);
 
 ---
 <Base assistantMode="employer" title="Direct hire recruitment" description="Permanent recruitment for hard-to-fill roles anywhere in Canada, with a replacement guarantee.">

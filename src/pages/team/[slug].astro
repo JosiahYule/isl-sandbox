@@ -44,7 +44,7 @@ const hireHref = isDirect || slug === 'zowie-tucker'
       </div>
 
       <div class="info">
-        <a class="back" href={url('/team/')}>← Our team</a>
+        <a class="back" href={url('/team/')}>Our team</a>
         <h1 class="display">{p.name}</h1>
         <p class="role">{p.role}</p>
         {officeKey ? <p class="where">Based in {provinceName(p.province)} · <a href={url(`/offices/${officeKey}/`)}>{officeLabel}</a></p> : p.province && <p class="where">Based in {provinceName(p.province)}</p>}

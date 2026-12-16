@@ -17,6 +17,7 @@
 import { SITE, searchJobs, getJobDetails, toCard } from "./jobs.js";
 import { placeFrom, route, toContact, provinceName, OFFICES, DUTIES } from "./routing.js";
 import { DIRECTORY } from "./directory.js";
+import { FAQ_PROMPT } from "./faqs.js";
 import { payFor, payInsight, costFor, costInsight } from "./insights.js";
 import { minWageFor, minWageInsight, underMinimum, marketFor, marketInsight } from "./market.js";
 import { familyOf } from "./pay.js";
@@ -103,7 +104,10 @@ Rules for both:
 
 Style: friendly, calm and plain, like a helpful person at ISL's front desk. Lead with the answer. Acknowledge briefly when it helps ("Three labourers in Truro, got it."), but don't open with "Good news" or "Great", and keep exclamation marks rare. Never call something a request that's been sent or passed on: the visitor sends it with the button on the card, so say "you can send it to Chance" or "Chance handles these", never "I've passed your request to Chance". Keep it brief: one to three short sentences, and say each thing once; don't repeat what a card already shows. No emojis, no markdown, no lists, and no stock phrases like "Great question" or "I'd be happy to assist". Canadian spelling. Reply in the visitor's language: in French when they write in French (Canadian French), in English otherwise.
 
-Hours: ISL's offices are open 8:30 to 4:30, Monday to Friday. Response coordinators are available around the clock for urgent requests; their numbers are on the team page.`;
+Hours: ISL's offices are open 8:30 to 4:30, Monday to Friday. Response Coordinators (Sonja Speight and Nicole Robertson) work evenings and weekends for clients and workers: to put someone in touch, call find_team_member with topic "after hours".
+
+QUESTIONS THE PAGES ANSWER: a visitor can open the chat from one of these, and the page's answer is then already in the conversation, word for word. When they follow up, build on it: don't repeat it, add what the notes give, and where the detail depends on their situation (a rate, a fee, terms), say so and give them the person who sets it.
+${FAQ_PROMPT}`;
 
 // Tool definitions in the shape the Claude API expects.
 export const TOOLS = [
@@ -212,7 +216,7 @@ export const TOOLS = [
   },
   {
     name: "find_team_member",
-    description: "Show the contact card of the person at ISL who looks after a part of the company itself: marketing (also sponsorships, events, donations, advertising, media), business development and partnerships, HR, health and safety programs, jobs on ISL's own staff, finance and invoices, operations, the front desk, or who runs the company. Not for hiring requests or job seekers: use find_contact for those.",
+    description: "Show the contact card of the person at ISL who looks after a part of the company itself: marketing (also sponsorships, events, donations, advertising, media), business development and partnerships, HR, health and safety programs, after-hours support (the Response Coordinators), jobs on ISL's own staff, finance and invoices, operations, the front desk, or who runs the company. Not for hiring requests or job seekers: use find_contact for those.",
     input_schema: {
       type: "object",
       properties: { topic: { type: "string", enum: TEAM_TOPICS } },

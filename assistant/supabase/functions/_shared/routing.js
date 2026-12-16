@@ -129,6 +129,7 @@ export const DUTIES = [
   { topic: "business development", words: /\b(business development|partnerships?|partner(ing)? with (you|isl)|new business|bd)\b/, people: ["chance-skauge"] },
   { topic: "finance", words: /\b(finance|financial|accounting|accounts (receivable|payable)|the books|bookkeeping)\b/, people: ["michaila-doiron"] },
   { topic: "direct hire", words: /\b(direct hire|permanent (placements?|searches|search|division|team|hires?|hiring|recruitment)|perm (division|team|placements?|side))\b/, people: ["zowie-tucker"] },
+  { topic: "after hours", words: /\b(response coordinators?|after[- ]hours( support| line| contact| number)?|outside (office|business) hours|on[- ]call)\b/, people: ["sonja-speight", "nicole-robertson"] },
   { topic: "operations", words: /\b(operations|general manager|day[- ]to[- ]day)\b/, people: ["ross-argante"] },
   { topic: "corporate services", words: /\bcorporate services\b/, people: ["greg-white"] },
   { topic: "the front desk", words: /\b(reception|front desk|office administrator|the office admin)\b/, people: ["amber-antle"] },
