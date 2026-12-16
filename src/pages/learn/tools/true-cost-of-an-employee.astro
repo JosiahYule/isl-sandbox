@@ -3,7 +3,7 @@
 // Enter a wage, hours and province; see what each hour worked really costs.
 // The maths and every rate (with sources) are in src/lib/payroll.js. The page is drawn once
 // on the server with a $20 example, then the script redraws it as the inputs change.
-// The figures live in the address (?wage=22&hours=37.5&province=NB&wcb=1.4): the assistant
+// The figures live in the address (?wage=22&hours=37.5&province=NB&wcb=1.4&years=3): the assistant
 // links here that way, and a visitor can copy the link to share their numbers.
 import CtaBand from '../../../components/CtaBand.astro';
 import Base from '../../../layouts/Base.astro';
@@ -12,13 +12,13 @@ import { trueCost, money, RATES, SOURCES } from '../../../lib/payroll.js';
 import { url } from '../../../lib/url.js';
 import { tools } from '../../../data/site.js';
 
-const start = { wage: tools.cost.wage, hours: 40, province: 'NS', people: 1 };
+const start = { wage: tools.cost.wage, hours: 40, province: 'NS', people: 1, years: 0 };
 const r = trueCost(start);
 // The same job in every province (each at its own average workers' comp rate), for the comparison
 const across = Object.keys(RATES.provinces).map((code) => ({ code, ...trueCost({ ...start, province: code }) }));
 const acrossMax = Math.max(...across.map((a) => a.perHour - a.wage));
 // Where the paid hours go: worked, paid holidays, vacation
-const hoursOf = (x) => ({ paid: 52 * start.hours, worked: x.worked, holidays: x.province.holidays * (start.hours / 5), vacation: RATES.vacationWeeks * start.hours });
+const hoursOf = (x) => ({ paid: 52 * start.hours, worked: x.worked, holidays: x.holidayHours, vacation: x.vacation.hours });
 const h = hoursOf(r);
 const n0 = (v) => Math.round(v).toLocaleString('en-CA');
 const provinces = Object.entries(RATES.provinces);
@@ -38,7 +38,7 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
         </label>
         <label class="field">
           <span class="lbl">Hours a week</span>
-          <input name="hours" type="number" inputmode="decimal" min="5" max="60" step="0.5" value={start.hours} />
+          <input name="hours" type="number" inputmode="decimal" min="5" max="70" step="0.5" value={start.hours} />
         </label>
         <fieldset class="field">
           <legend class="lbl">Province</legend>
@@ -48,6 +48,10 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
             ))}
           </div>
         </fieldset>
+        <label class="field">
+          <span class="lbl">Years with you</span>
+          <input name="years" type="number" inputmode="numeric" min="0" max="45" step="1" value={start.years} />
+        </label>
         <label class="field">
           <span class="lbl">People in this role</span>
           <input name="people" type="number" inputmode="numeric" min="1" max="500" step="1" value={start.people} />
@@ -63,16 +67,18 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
         <p class="big"><span data-out="perHour">{money(r.perHour)}</span></p>
         <p class="per">per hour worked</p>
         <p class="sub"><span data-out="uplift">{pct(r.uplift)}</span> more than the <span data-out="wage">{money(r.wage)}</span> wage.</p>
+        <!-- What the province's rules did to these figures: overtime, long service, the minimum wage -->
+        <ul class="notes" data-notes hidden></ul>
 
         <!-- One bar, one piece per cost: the wage first, then each cost the law adds, as wide as what it adds -->
         <div class="bar" aria-hidden="true">
-          {r.lines.map((l, i) => <span class:list={['piece', `piece--${l.key}`]} data-bar={l.key} style={`flex-grow:${l.hour};--i:${i}`}></span>)}
+          {r.lines.map((l, i) => <span class:list={['piece', `piece--${l.key}`]} data-bar={l.key} hidden={!l.hour} style={`flex-grow:${l.hour};--i:${i}`}></span>)}
         </div>
         <!-- The added costs, up close: the same pieces without the wage, so the small ones can be seen -->
         <div class="zoom" aria-hidden="true">
           <p class="z-label"><span data-out="added">{money(r.perHour - r.wage)}</span> added to every hour, up close</p>
           <div class="z-bar">
-            {r.lines.slice(1).map((l) => <span class:list={['piece', `piece--${l.key}`]} data-zoom={l.key} style={`flex-grow:${l.hour}`}><span class="z-v" data-zv={l.key}>{money(l.hour)}</span></span>)}
+            {r.lines.slice(1).map((l) => <span class:list={['piece', `piece--${l.key}`]} data-zoom={l.key} hidden={!l.hour} style={`flex-grow:${l.hour}`}><span class="z-v" data-zv={l.key}>{money(l.hour)}</span></span>)}
           </div>
         </div>
 
@@ -80,7 +86,7 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
           <thead><tr><th scope="col">Cost</th><th scope="col">Per hour worked</th><th scope="col">Per year</th></tr></thead>
           <tbody>
             {r.lines.map((l) => (
-              <tr data-line={l.key}><th scope="row"><span class:list={['sw', `piece--${l.key}`]} aria-hidden="true"></span><span data-label>{l.label}</span></th><td>{money(l.hour)}</td><td>{money(l.year, false)}</td></tr>
+              <tr data-line={l.key} hidden={!l.hour}><th scope="row"><span class:list={['sw', `piece--${l.key}`]} aria-hidden="true"></span><span data-label>{l.label}</span></th><td>{money(l.hour)}</td><td>{money(l.year, false)}</td></tr>
             ))}
           </tbody>
           <tfoot>
@@ -117,20 +123,20 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
     <div class="wrap">
       <div class="section-head section-head--split">
         <h2>The same job, province by province</h2>
-        <p class="lead">What the law adds to each hour at <span data-out="wageLine">{money(start.wage)}/hour</span>, with each province’s average workers’ comp rate.</p>
+        <p class="lead">What the law adds to each hour at <span data-out="wageLine">{money(start.wage)}/hour</span> and <span data-out="hoursLine">{start.hours} hours</span> a week, with each province’s average workers’ comp rate.</p>
       </div>
       <ul class="across" data-animate>
         {across.map((a) => (
           <li data-prov={a.code} aria-current={a.code === start.province ? 'true' : undefined}>
             <span class="a-name">{a.province.name}</span>
             <span class="a-bar" aria-hidden="true" style={`--w:${((a.perHour - a.wage) / acrossMax) * 100}%`}>
-              {a.lines.slice(1).map((l) => <span class:list={['piece', `piece--${l.key}`]} data-ak={l.key} style={`flex-grow:${l.hour}`}></span>)}
+              {a.lines.slice(1).map((l) => <span class:list={['piece', `piece--${l.key}`]} data-ak={l.key} hidden={!l.hour} style={`flex-grow:${l.hour}`}></span>)}
             </span>
             <span class="a-fig"><strong data-a="added">+{money(a.perHour - a.wage)}</strong><span data-a="perHour">{money(a.perHour)} in all</span></span>
           </li>
         ))}
       </ul>
-      <p class="key" aria-hidden="true">{r.lines.slice(1).map((l) => <span class:list={['k', `k--${l.key}`]}>{l.key === 'holidays' ? 'Paid holidays' : l.label.replace(/ \(4%\)|, employer share|, employer premium/, '')}</span>)}</p>
+      <p class="key" aria-hidden="true">{r.lines.slice(1).map((l) => <span class:list={['k', `k--${l.key}`]} data-key={l.key} hidden={l.key === 'overtime'}>{l.key === 'holidays' ? 'Paid holidays' : l.key === 'overtime' ? 'Overtime' : l.label.replace(/ \(\d+%\)|, employer share|, employer premium/, '')}</span>)}</p>
     </div>
   </section>
 
@@ -148,10 +154,11 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
     <div class="wrap"><div class="how">
       <h2>How it’s worked out</h2>
       <ul>
-        <li>A full year is scheduled: 52 weeks at your hours. Two weeks of vacation and the province’s paid holidays are paid but not worked, so the total is divided by the hours actually worked.</li>
-        <li>Vacation pay is 4%, the starting rate in every Atlantic province. Paid holidays: Nova Scotia 6, New Brunswick 8, PEI 8, Newfoundland and Labrador 6.</li>
+        <li>A full year is scheduled: 52 weeks at your hours. Vacation and the province’s paid holidays are paid but not worked, so the total is divided by the hours actually worked.</li>
+        <li>Vacation starts at two weeks and 4% in every Atlantic province, rising to three weeks and 6%: after 8 years in New Brunswick and PEI, 7 years for the pay and 8 for the time in Nova Scotia, and 15 years in Newfoundland and Labrador. Paid holidays: Nova Scotia 6, New Brunswick 8, PEI 8, Newfoundland and Labrador 6.</li>
+        <li>Overtime starts after 48 hours a week in Nova Scotia and PEI, at 1.5 times the wage; after 44 in New Brunswick and 40 in Newfoundland and Labrador, at 1.5 times the minimum wage, so a wage above that rate needs no overtime premium. A week with a paid holiday has one day fewer worked.</li>
         <li>CPP is {rate(RATES.cpp.rate)} above the {money(RATES.cpp.exemption, false)} exemption up to {money(RATES.cpp.ympe, false)}, then {rate(RATES.cpp.cpp2Rate)} up to {money(RATES.cpp.yampe, false)}. EI is {rate(RATES.ei.employeeRate * RATES.ei.employerFactor)} up to {money(RATES.ei.max, false)}. Workers’ comp stops at each province’s earnings ceiling.</li>
-        <li>It counts only what the law requires. Benefits, overtime, training and the cost of finding and replacing people would add more.</li>
+        <li>It counts only what the law requires. Benefits, training and the cost of finding and replacing people would add more.</li>
       </ul>
       <p class="src">{RATES.year} rates. Sources: {SOURCES.map(([label, href], i) => <>{i > 0 && ', '}<a href={href}>{label}</a></>)}.</p>
     </div></div>
@@ -175,6 +182,8 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
   const wageIn = form.elements.namedItem('wage') as HTMLInputElement;
   const hoursIn = form.elements.namedItem('hours') as HTMLInputElement;
   const peopleIn = form.elements.namedItem('people') as HTMLInputElement;
+  const yearsIn = form.elements.namedItem('years') as HTMLInputElement;
+  if (Number(q.get('years')) > 0) yearsIn.value = String(Math.round(Number(q.get('years'))));
   if (Number(q.get('people')) > 1) peopleIn.value = String(Math.round(Number(q.get('people'))));
   const n0 = (v: number) => Math.round(v).toLocaleString('en-CA');
   const qp = String(q.get('province') || '').toUpperCase();
@@ -198,7 +207,8 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
     const hours = Number(data.get('hours'));
     const wcb = Number(wcbInput.value); // read after any province reset above, not from the earlier snapshot
     if (!(wage > 0) || !(hours > 0)) return; // wait for a usable number
-    const r = trueCost({ wage, hours, province, wcb: Number.isFinite(wcb) ? wcb : undefined });
+    const years = Math.max(0, Math.round(Number(yearsIn.value) || 0));
+    const r = trueCost({ wage, hours, province, years, wcb: Number.isFinite(wcb) ? wcb : undefined });
 
     set('perHour', money(r.perHour));
     set('perHour2', money(r.perHour));
@@ -206,7 +216,10 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
     set('wage', money(r.wage));
     set('total', money(r.total, false));
     for (const l of r.lines) {
-      const row = root.querySelector(`[data-line="${l.key}"]`)!;
+      const row = root.querySelector<HTMLElement>(`[data-line="${l.key}"]`)!;
+      row.hidden = !l.hour; // overtime only shows when there is some
+      root.querySelector<HTMLElement>(`[data-bar="${l.key}"]`)!.hidden = !l.hour;
+      const zz = root.querySelector<HTMLElement>(`[data-zoom="${l.key}"]`); if (zz) zz.hidden = !l.hour;
       row.querySelector('[data-label]')!.textContent = l.label;
       const [h, y] = row.querySelectorAll('td');
       h.textContent = money(l.hour);
@@ -224,21 +237,26 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
     set('peopleLabel', people === 1 ? 'person' : 'people');
     set('teamTotal', money(r.total * people, false));
 
+    notes(r, { wage, hours, years, province });
+
     // Where the paid hours go
-    const paid = 52 * hours, hol = r.province.holidays * (hours / 5), vac = RATES.vacationWeeks * hours;
+    const paid = 52 * hours, hol = r.holidayHours, vac = r.vacation.hours;
     set('paidHours', n0(paid)); set('workedHours', n0(r.worked)); set('holHours', n0(hol)); set('vacHours', n0(vac));
     const hb = (k: string, v: number) => (document.querySelector<HTMLElement>(`[data-h="${k}"]`)!.style.flexGrow = String(v));
     hb('worked', r.worked); hb('holidays', hol); hb('vacation', vac);
 
     // The same job in every province (each at its own average workers' comp rate)
-    const all = Object.keys(RATES.provinces).map((code) => ({ code, ...trueCost({ wage, hours, province: code }) }));
+    const all = Object.keys(RATES.provinces).map((code) => ({ code, ...trueCost({ wage, hours, years, province: code }) }));
     const top = Math.max(...all.map((a) => a.perHour - a.wage));
     set('wageLine', `${money(wage)}/hour`);
+    set('hoursLine', `${hours} ${hours === 1 ? 'hour' : 'hours'}`);
+    const anyOt = all.some((a) => a.overtime.hours > 0 && a.lines[1].hour > 0);
+    document.querySelector<HTMLElement>('.key [data-key="overtime"]')!.hidden = !anyOt;
     for (const a of all) {
       const li = document.querySelector<HTMLElement>(`.across [data-prov="${a.code}"]`)!;
       a.code === province ? li.setAttribute('aria-current', 'true') : li.removeAttribute('aria-current');
       li.querySelector<HTMLElement>('.a-bar')!.style.setProperty('--w', `${((a.perHour - a.wage) / top) * 100}%`);
-      for (const l of a.lines.slice(1)) li.querySelector<HTMLElement>(`[data-ak="${l.key}"]`)!.style.flexGrow = String(l.hour);
+      for (const l of a.lines.slice(1)) { const el = li.querySelector<HTMLElement>(`[data-ak="${l.key}"]`)!; el.style.flexGrow = String(l.hour); el.hidden = !l.hour; }
       li.querySelector<HTMLElement>('[data-a="added"]')!.textContent = `+${money(a.perHour - a.wage)}`;
       li.querySelector<HTMLElement>('[data-a="perHour"]')!.textContent = `${money(a.perHour)} in all`;
     }
@@ -246,12 +264,41 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
     // Keep the figures in the address (workers' comp only when it isn't the province average)
     const params = new URLSearchParams({ wage: String(wage), hours: String(hours), province });
     if (people > 1) params.set('people', String(people));
+    if (years > 0) params.set('years', String(years));
     if (wcb !== RATES.provinces[province].wcb) params.set('wcb', String(wcb));
     history.replaceState(null, '', `?${params}`);
 
     // The request form opens pre-filled with this role's details
     const details = `${people > 1 ? `${people} people: ` : ''}${hire.dataset.details} at about ${money(wage)}/hour, ${hours} hours a week.`;
     hire.href = `${hireBase}&where=${encodeURIComponent(r.province.name)}&details=${encodeURIComponent(details)}`;
+  }
+
+  // What the province's rules did to the figures, in a line each. Only what applies is said.
+  function notes(r: ReturnType<typeof trueCost>, { wage, hours, years, province }: { wage: number; hours: number; years: number; province: string }) {
+    const p = RATES.provinces[province];
+    const ul = root.querySelector<HTMLElement>('[data-notes]')!;
+    const lines: [string, string?][] = [];
+    if (r.belowMin) lines.push([`Below ${p.name}’s minimum wage of ${money(p.minWage)} an hour.`, 'warn']);
+    const ot = r.overtime;
+    const hrs = (n: number) => `${n} ${n === 1 ? 'hour' : 'hours'}`;
+    if (ot.perWeek > 0) {
+      lines.push([ot.basis === 'wage'
+        ? `${hrs(ot.perWeek)} a week of overtime (${p.name}’s starts after ${ot.after}), paid at 1.5 times the wage: ${money(ot.rate)}.`
+        : ot.rate > wage
+          ? `${hrs(ot.perWeek)} a week of overtime (${p.name}’s starts after ${ot.after}), paid at least 1.5 times the minimum wage: ${money(ot.rate)}.`
+          : `${hrs(ot.perWeek)} a week of overtime (${p.name}’s starts after ${ot.after}). Its overtime rate is 1.5 times the minimum wage, ${money(p.minWage * 1.5)}, which this wage already covers.`]);
+    } else if (hours > 40) {
+      // Not overtime here, but it would be elsewhere: worth knowing for a multi-province employer
+      const elsewhere = Object.entries(RATES.provinces).filter(([c, o]) => c !== province && hours > o.ot.after).map(([, o]) => `${o.name} (after ${o.ot.after})`);
+      if (elsewhere.length) lines.push([`No overtime in ${p.name} until ${p.ot.after} hours. At ${hours} hours it would start in ${elsewhere.join(' and ')}.`]);
+    }
+    if (years > 0) {
+      const v = r.vacation;
+      if (v.rate > 0.04 || v.weeks > 2) lines.push([`After ${years} ${years === 1 ? 'year' : 'years'}: ${v.weeks} weeks of vacation and ${Math.round(v.rate * 100)}% vacation pay.`]);
+      else lines.push([`Vacation rises to three weeks and 6% after ${p.vac.weeks3} years in ${p.name}${p.vac.pay6 !== p.vac.weeks3 ? ` (the 6% after ${p.vac.pay6})` : ''}.`]);
+    }
+    ul.replaceChildren(...lines.map(([t, cls]) => { const li = document.createElement('li'); li.textContent = t; if (cls) li.className = cls; return li; }));
+    ul.hidden = !lines.length;
   }
 
   form.addEventListener('input', update);
@@ -293,10 +340,18 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
   .big { margin: 0; font-weight: var(--fw-light); font-size: var(--fs-figure-lg); letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
   .per { margin: var(--s2) 0 0; font-weight: var(--fw-bold); }
   .sub { margin: var(--s2) 0 0; color: var(--ink-soft); }
+  /* The province's rules, as they apply: a short ruled list under the figure */
+  .notes { list-style: none; margin: var(--s5) 0 0; padding: 0; border-bottom: 1px solid var(--line); }
+  .notes :global(li) { padding: var(--s3) 0 var(--s3) 1.4rem; border-top: 1px solid var(--line); font-size: var(--fs-small); position: relative; }
+  .notes :global(li)::before { content: ''; position: absolute; left: 0; top: calc(var(--s3) + 0.45em); width: 7px; height: 7px; background: var(--accent); }
+  .notes :global(li.warn) { font-weight: var(--fw-bold); }
+  .notes :global(li.warn)::before { background: var(--ink); }
+  .bar span[hidden], .z-bar .piece[hidden], .a-bar span[hidden], .k[hidden] { display: none; }
   /* The breakdown: the wage in ink, then each added cost in a step of the brand colour */
   .bar { display: flex; gap: 2px; height: 22px; margin-top: var(--s6); }
   .bar span { display: block; min-width: 3px; transition: flex-grow 0.45s var(--ease); }
   .piece--wage { background: var(--ink); }
+  .piece--overtime { background: color-mix(in srgb, var(--ink) 50%, var(--paper)); }
   .piece--holidays { background: var(--accent); }
   .piece--vacation { background: color-mix(in srgb, var(--accent) 78%, var(--paper)); }
   .piece--cpp { background: color-mix(in srgb, var(--accent) 58%, var(--paper)); }
@@ -334,6 +389,7 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
   .across li[aria-current='true'] .a-name { font-weight: var(--fw-bold); }
   .a-bar { display: flex; gap: 2px; height: 16px; width: var(--w); transition: width 0.45s var(--ease); }
   .a-bar span { transition: flex-grow 0.45s var(--ease); }
+  .k--overtime::before { background: color-mix(in srgb, var(--ink) 50%, var(--paper)); }
   .k--holidays::before { background: var(--accent); }
   .k--vacation::before { background: color-mix(in srgb, var(--accent) 78%, var(--paper)); }
   .k--cpp::before { background: color-mix(in srgb, var(--accent) 58%, var(--paper)); }

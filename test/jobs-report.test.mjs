@@ -138,3 +138,19 @@ test('the existing expandable numbers section includes every plotted monthly une
     }
   } finally { dom.window.close(); }
 });
+
+test('hiring conditions compare this month with the province’s own two-year average', async () => {
+  const { hiringCondition } = await import('../src/lib/lfs-report.js');
+  const months = Array.from({ length: 25 }, (_, i) => `20${24 + Math.floor((i + 10) / 12)}-${String(((i + 10) % 12) + 1).padStart(2, '0')}`);
+  const flat = months.map((month) => ({ month, value: 7 }));
+  const last = months.at(-1);
+  assert.equal(hiringCondition(flat, last).verdict, 'usual');
+  const low = flat.map((p) => (p.month === last ? { ...p, value: 6.5 } : p));
+  const c = hiringCondition(low, last);
+  assert.equal(c.verdict, 'tighter');
+  assert.equal(c.months, 24);
+  assert.ok(Math.abs(c.diff + 0.5) < 1e-9);
+  const high = flat.map((p) => (p.month === last ? { ...p, value: 7.4 } : p));
+  assert.equal(hiringCondition(high, last).verdict, 'looser');
+  assert.equal(hiringCondition(flat.slice(-3), last), null); // too little history to judge
+});
