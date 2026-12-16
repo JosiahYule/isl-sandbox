@@ -97,6 +97,6 @@ const cityList = cities.slice(0, -1).join(', ') + ' and ' + cities.at(-1);
   .o-page { position: relative; z-index: 1; display: block; width: fit-content; margin-top: 2px; font-weight: var(--fw-bold); }
   .o-tel { position: relative; z-index: 1; grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: var(--fw-bold); color: var(--ink); font-variant-numeric: tabular-nums; }
 
-  @media (max-width: 900px) { .off-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .off-grid { grid-template-columns: 1fr; } .off-grid > :first-child { order: 2; } } /* phones: the heading and list first, the map under them */
   @media (max-width: 420px) { .offices li { grid-template-columns: 1fr; } .o-tel { grid-column: 1; grid-row: auto; margin-top: var(--s2); } }
 </style>

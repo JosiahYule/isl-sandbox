@@ -46,6 +46,7 @@ const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit' && !gu
 
   <section class="section section--tint posts" data-posts>
     <div class="wrap">
+      <div class="section-head"><h2>Articles</h2></div>
       <a class="featured" href={featured.url} data-reveal>
         <span class="eyebrow"><span class="aud">{audienceLabel[featured.audience]}</span><time datetime={featured.date}>{fmt(featured.date)}</time></span>
         <span class="f-title">{featured.title}</span>
