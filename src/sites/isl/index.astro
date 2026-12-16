@@ -24,6 +24,8 @@ const orgSchema = {
 };
 // The newest real postings, in the table under the hero
 const latest = jobs.slice(0, 3);
+// Beside the reviews. TODO confirm with Ross: 150,000+ network, COR in NS and NL, the award wording
+const proofFacts = [['150,000+', 'Candidate network'], ['COR', 'Certified in NS and NL'], ['Best Places to Work', 'Atlantic Business Magazine']];
 // The longer introduction (Ross's rendering, word for word) under the photo, its opening in blue
 const intro = {
   lead: `Locally owned and trusted since ${brand.since},`,
@@ -47,7 +49,7 @@ const intro = {
   <OfficesSection lines={['Five offices across Atlantic Canada.']} lead="Contract staffing in all four Atlantic provinces. Permanent searches anywhere in Canada." />
 
   <!-- 4. PROOF: real Google reviews on near-black, the count over the featured one, two more beside it -->
-  <Reviews dark feature="Katie" />
+  <Reviews dark feature="Katie" facts={proofFacts} />
 
   <!-- 5. RECRUITMENT INTELLIGENCE: ISL's own tools (src/data/tools.js) -->
   <section class="section tools">
