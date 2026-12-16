@@ -8,6 +8,7 @@
 //   jobs           src/data/jobs.js       open roles nearby
 //   who to call    assistant/.../routing.js  the same people the chatbot hands employers to
 //   guides         src/data/posts.js      local articles from the blog
+import CtaBand from '../../../components/CtaBand.astro';
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import AtlanticMap from '../../../components/AtlanticMap.astro';
@@ -131,8 +132,8 @@ const people = team.filter((p) => p.province === office.province);
     </section>
   )}
 
-  <!-- No closing request band: "Hiring in ..." above already names this office's contacts,
-       and the band's faces belong to all five provinces -->
+  <!-- The closing band, without the all-province faces ("Hiring in ..." above names this office's contacts) -->
+  <CtaBand title={`Hiring in ${office.city}?`} people={false} secondary={{ href: '/find-work/', label: 'Find work' }} />
 </Base>
 
 <style>

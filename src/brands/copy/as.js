@@ -35,7 +35,7 @@ export const copy = {
       'Accountant Staffing recruits for accounting roles that are temporary or permanent at all levels including junior, intermediate and senior levels. Examples of roles include:',
     ],
     // The live site's "Locally owned and operated" read as local-only; the new site says where we're based and how far we hire
-    localLines: ['Based in Atlantic Canada.', 'Hiring across the country.'],
+    localLines: ['Three offices across Atlantic Canada.'],
     localLead: 'Three offices, and searches anywhere in Canada.',
     localTitle: 'Locally owned and operated',
     localText: 'Owned and operated in Atlantic Canada, we believe supporting locally owned businesses builds stronger communities for us all.',

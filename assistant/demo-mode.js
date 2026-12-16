@@ -96,5 +96,15 @@ function start() {
     e.preventDefault();
     chat.open(t.dataset.openAssistant || undefined);
   });
+  // FAQ lists (src/components/AskList.astro): with the chat here, a question opens the chat with the
+  // page's answer in it instead of unfolding on the page
+  document.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-ask-chat] > summary');
+    if (!s) return;
+    e.preventDefault();
+    const d = s.parentElement;
+    chat.answer(s.textContent.trim(), d.querySelector('.ask-a').textContent.trim(), d.dataset.askChat || undefined);
+  });
+  document.documentElement.dataset.chatReady = '';
 }
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();

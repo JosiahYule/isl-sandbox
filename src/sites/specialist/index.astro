@@ -36,12 +36,10 @@ const proof = [
 ];
 const latest = jobs.length >= 3 ? jobs.slice(0, 3) : [];
 
-// The two services, permanent first (as on the live sites), with figures from their FAQ pages
+// The two services, permanent first (as on the live sites), as two photos
 const svcs = [
-  { key: 'direct', name: services.direct.name, href: services.direct.href, go: 'How permanent works',
-    figs: [['6 months', 'guarantee on every permanent hire'], ['No fees', 'unless you hire one of our candidates']] },
-  { key: 'contract', name: services.contract.name, href: services.contract.href, go: 'How temporary works',
-    figs: [['One rate', 'salary, EI, CPP, payroll and fees'], [terms.tempToPerm, 'contracts become permanent']] },
+  { key: 'direct', name: services.direct.name, href: services.direct.href },
+  { key: 'contract', name: services.contract.name, href: services.contract.href },
 ];
 ---
 <Base description={`${c.lead}`} schema={orgSchema}>
@@ -57,7 +55,7 @@ const svcs = [
         {why.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
       </ul>
     </div>
-    <div class="wrap"><ServiceBlocks services={svcs} /></div>
+    <div class="wrap svcs-wrap"><ServiceBlocks services={svcs} /></div>
   </section>
 
   <!-- 3. WHAT OUR CLIENTS ARE LOOKING FOR: the roles at each level -->
@@ -90,6 +88,7 @@ const svcs = [
 </Base>
 
 <style>
+  .svcs-wrap { margin-top: clamp(3rem, 6vw, 5rem); }
   /* Three reasons: one row on wide screens */
   .why { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 </style>

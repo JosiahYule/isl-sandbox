@@ -29,6 +29,18 @@ test('acknowledged delivery includes source and reference in the recruiter email
   assert(sends[0].options.signal instanceof AbortSignal);
 });
 
+test('how many and when appear in the email when chosen, and are left out when not', async () => {
+  const chosen = endpoint();
+  await chosen.handler(req({ ...body, people: '2 to 5', start: 'Within a month' }));
+  const text = JSON.parse(chosen.sends[0].options.body).text;
+  assert(text.includes('How many: 2 to 5'));
+  assert(text.includes('Start: Within a month'));
+  const skipped = endpoint();
+  await skipped.handler(req(body));
+  const plain = JSON.parse(skipped.sends[0].options.body).text;
+  assert(!plain.includes('How many:') && !plain.includes('Start:'));
+});
+
 test('rejects cross-site, oversized and structurally invalid submissions before sending', async () => {
   const { handler, sends } = endpoint();
   const foreign = req(body); foreign.headers.set('origin', 'https://unrelated.test');

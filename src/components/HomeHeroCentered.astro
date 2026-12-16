@@ -1,16 +1,19 @@
 ---
 // HOMEPAGE HERO (all three brands): the photo across the full width, the promise in the display face
-// (Anton, capitals) and the job search sitting across the hero's bottom edge, in one centred column:
-// the words start at the search bar's left edge. The
+// (Anton, capitals) and the job search sitting across the hero's bottom edge, all on the page grid:
+// the words, the search and the intro share the left edge of every section below. The
 // newest openings follow underneath as a short table, so they read as a list, not as hero text.
 // long: a longer headline (ADS's) sets a size smaller and may wrap within a line
+// intro: { lead?, text, facts?: [[figure, label], ...] } (lead: an opening phrase in the brand blue) a band straight under the photo (the search bar
+//   straddles the two), carrying the longer introduction so the hero itself stays short (Dec 2026, ISL).
+//   With a band, leave out `lead`: the band says it (Josiah, Dec 10)
 //
 // <HomeHeroCentered photo={{ src, position }} lines={['Workers in hours.', 'Hires that stay.']} lead={['First sentence.', 'Second.']} latest={jobs} />
 import '@fontsource/anton/latin-400.css';
 import Photo from './Photo.astro';
 import { jobs, provinces } from '../data/jobs.js';
 import { url } from '../lib/url.js';
-const { photo, lines, lead, latest = [], long = false } = Astro.props;
+const { photo, lines, lead, latest = [], long = false, intro = null } = Astro.props;
 // Postings often carry the client or a code after a dash ("Construction Manager - NB Power"): the row
 // shows the job, the posting has the rest
 const shortTitle = (t) => String(t).split(/\s+[-–—]\s*|\s*[-–—]\s+/)[0].replace(/\s*\/\s*/g, ' / ').trim();
@@ -21,14 +24,14 @@ const places = [...new Set(jobs.map((j) => j.province).filter(Boolean))]
 // The count is said only when it's worth saying ("All 3 jobs" reads as an empty board)
 const sayCount = jobs.length >= 10;
 ---
-<section class:list={['hero', long && 'hero--long']} data-hero-under>
+<section class:list={['hero', long && 'hero--long', intro && 'hero--intro']} data-hero-under>
   <div class="hero-bg" data-animate>
     <Photo src={photo.src} alt="" ratio="16/9" sizes="100vw" position={photo.position} eager />
   </div>
   <div class="wrap hero-inner">
     <div class="hero-copy" data-stagger>
-      <h1 class="hero-title">{lines.map((l, i) => <>{i > 0 && ' '}<span class="line">{l}</span></>)}</h1>
-      <p class="hero-lead">{[lead].flat().map((t, i) => <>{i > 0 && ' '}<span>{t}</span></>)}</p>
+      <h1 class="hero-title" data-fit-lines="2">{lines.map((l, i) => <>{i > 0 && ' '}<span class="line">{l}</span></>)}</h1>
+      {lead && <p class="hero-lead">{[lead].flat().map((t, i) => <>{i > 0 && ' '}<span>{t}</span></>)}</p>}
     </div>
   </div>
   <div class="wrap search-wrap">
@@ -44,6 +47,15 @@ const sayCount = jobs.length >= 10;
     </form>
   </div>
 </section>
+
+{intro && <section class="intro">
+  <div class="wrap intro-inner">
+    <p class="intro-text" data-animate>{intro.lead && <span class="intro-lead">{intro.lead}</span>} {intro.text}</p>
+    {intro.facts?.length > 0 && <ul class="intro-facts" data-stagger>
+      {intro.facts.map(([fig, label]) => <li><span class="fig">{fig}</span><span class="lab">{label}</span></li>)}
+    </ul>}
+  </div>
+</section>}
 
 <!-- The newest openings: title, place and pay, each in its own column so they line up row to row -->
 {latest.length > 0 && <section class="latest" data-isl-live="latest" data-isl-was="ticker" aria-labelledby="latest-title">
@@ -64,13 +76,26 @@ const sayCount = jobs.length >= 10;
   </div>
 </section>}
 
+<script>import '../scripts/fit-title.ts';</script>
+
 <style>
   /* The hero slides up under the header (data-hero-under), which stays clear over the photo until
      the page scrolls (Header.astro). --header-h: the header's height, 72px plus its 1px line. */
   /* --bar: the search bar's height; half of it hangs below the photo */
-  /* --col: the column the words and the search share, so they start at the same left edge */
-  .hero { --header-h: 73px; --bar: 72px; --col: 56rem; display: flex; flex-direction: column; position: relative; isolation: isolate; color: #fff; margin-top: calc(-1 * var(--header-h)); margin-bottom: calc(var(--bar) / 2); }
+  /* The words, the search and the intro sit on the page's own grid, so they share a left edge with every section below */
+  .hero { --header-h: 73px; --bar: 72px; display: flex; flex-direction: column; position: relative; isolation: isolate; color: #fff; margin-top: calc(-1 * var(--header-h)); margin-bottom: calc(var(--bar) / 2); }
   .hero-bg { position: absolute; inset: 0; z-index: -1; background: var(--dark); overflow: hidden; }
+  /* With the intro band the photo meets the band directly; the bar's lower half sits on the dark */
+  .hero--intro { margin-bottom: 0; }
+  .intro { background: var(--paper); color: var(--ink); padding-block: calc(var(--bar, 72px) / 2 + clamp(3rem, 6vw, 4.5rem)) 0; } /* white: the next section supplies the gap below */
+  /* Light and large with tight tracking, like the statements in "What we cover" */
+  .intro-text { font-size: var(--fs-statement); font-weight: var(--fw-light); letter-spacing: -0.035em; line-height: 1.16; max-width: 40ch; margin: 0; color: var(--ink); }
+  .intro-lead { color: var(--direct); } /* the opening in the brand blue, like "We recruit." */
+  .intro-facts { list-style: none; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-top: 1px solid var(--line); }
+  .intro-facts li { padding: var(--s5) var(--s5) 0 0; }
+  .intro-facts li + li { padding-left: var(--s5); border-left: 1px solid var(--line); }
+  .intro-facts .fig { display: block; white-space: nowrap; font-size: clamp(1.6rem, 1rem + 1.5vw, 2.25rem); font-weight: var(--fw-text); letter-spacing: -0.02em; line-height: 1.1; }
+  .intro-facts .lab { display: block; margin-top: var(--s2); color: var(--ink-soft); font-size: var(--fs-small); }
   .hero-bg :global(.photo), .hero-bg :global(.frame) { height: 100%; margin: 0; }
   .hero-bg :global(.frame) { aspect-ratio: auto !important; }
   /* An even wash: the words sit in the middle, so the whole photo is darkened, a little more at the top for the menu */
@@ -86,7 +111,7 @@ const sayCount = jobs.length >= 10;
 
   /* The photo fills the first screen: its bottom edge (and the search across it) sits just above the fold */
   .hero-inner { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: max(560px, calc(100svh - var(--bar) / 2)); justify-content: center; padding-block: calc(var(--s7) + var(--header-h)) calc(var(--s8) + var(--bar) / 4); }
-  .hero-copy { width: min(100%, var(--col)); }
+  .hero-copy { width: 100%; }
   .hero-title { font-family: 'Anton', var(--font); font-weight: 400; text-transform: uppercase; font-size: clamp(3rem, 1rem + 7.6vw, 8.25rem); line-height: 0.95; letter-spacing: 0.005em; color: #fff; margin: 0; }
   .line { display: block; }
   .line { white-space: nowrap; }
@@ -100,7 +125,7 @@ const sayCount = jobs.length >= 10;
 
   /* The search: one white bar across the hero's bottom edge, half over the photo */
   .search-wrap { position: absolute; left: 0; right: 0; bottom: calc(var(--bar) / -2); }
-  .search { display: grid; grid-template-columns: 1.7fr 1fr auto; height: var(--bar); max-width: var(--col); margin: 0 auto; background: #fff; border: 1px solid var(--line); } /* a hairline, so the half on white keeps its edge */
+  .search { display: grid; grid-template-columns: 1.7fr 1fr auto; height: var(--bar); background: #fff; border: 1px solid var(--line); } /* a hairline, so the half on white keeps its edge */
   .search input, .search select { font: inherit; font-size: var(--fs-body); color: var(--ink); background: transparent; border: 0; min-width: 0; padding: 0 1.4rem; }
   .search select { border-left: 1px solid var(--line); appearance: none; cursor: pointer; padding-right: 2.6rem;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23555' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 1.1rem center / 14px; }
@@ -122,7 +147,9 @@ const sayCount = jobs.length >= 10;
   .latest-list a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
 
   @media (max-width: 760px) {
+    .intro { padding-bottom: var(--s5); } /* a little more room before the openings on phones */
     .hero { --bar: auto; margin-bottom: 0; }
+    .intro { padding-top: var(--s7); }
     .hero { min-height: max(540px, 100svh); }
     .hero-inner { min-height: 0; justify-content: flex-end; padding-block: calc(var(--s7) + var(--header-h)) var(--s5); }
     /* Phones: the search sits inside the hero, under the words, its parts stacked */
@@ -136,5 +163,13 @@ const sayCount = jobs.length >= 10;
     .latest-list a { grid-template-columns: 1fr auto; gap: var(--s1) var(--s4); }
     .latest-list strong { grid-column: 1 / -1; white-space: normal; }
     .latest-list .pay { text-align: right; }
+  }
+  /* Phones: figures two across, each row ruled off, dividers only between the pair */
+  @media (max-width: 760px) {
+    .intro-facts { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+    .intro-facts li, .intro-facts li + li { padding: var(--s4) var(--s4) 0 0; border-left: 0; margin: 0; border-top: 0; }
+    .intro-facts li:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--line); }
+    .intro-facts li:nth-child(n+3) { border-top: 1px solid var(--line); margin-top: var(--s4); }
+    .intro-facts .fig { font-size: 1.4rem; }
   }
 </style>

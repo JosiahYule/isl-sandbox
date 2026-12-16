@@ -10,19 +10,32 @@
 import { reviews, stat, showFigure } from '../data/site.js';
 // The review count shows once confirmed on live sites (src/brands/isl.js, stats)
 const count = stat('reviews');
-const showCount = showFigure(count);
-const items = reviews?.items ?? [];
+const showCount = showFigure(count) && !Astro.props.quotes;
+// Other quotes (Direct hire's testimonials) are bylined with the client's role alone
+const showSide = !Astro.props.quotes;
+// facts={[[figure, label], ...]}: dark only. The review count joins these in one row of figures above
+//   the reviews (the homepage's 150,000+, COR and award, Dec 2026).
+// feature="Michelle": start with that reviewer, so each page leads with its own proof (Dec 2026).
+// quotes={[...]}: other quotes in the same layout (Direct hire's client testimonials), with title as the
+// hidden heading; then there's no Google count.
+const { dark = false, feature, quotes, facts, title = 'Google reviews' } = Astro.props;
+const proof = dark && facts?.length ? [...(showCount ? [[count.value, 'Five-star Google reviews']] : []), ...facts] : null;
+const all = quotes ?? reviews?.items ?? [];
+const start = feature ? Math.max(0, all.findIndex((r) => r.name.startsWith(feature))) : 0;
+const items = [...all.slice(start), ...all.slice(0, start)];
 const label = (r) => (r.who ? `${r.who} · Google review` : 'Google review');
 const side = (r) => (r.who ? r.who : 'Google review');
 const at = (i) => items[i % items.length];
-const { dark = false } = Astro.props;
 const many = items.length > 3 && !dark;
 ---
 {items.length >= 3 && <section class:list={['section reviews', dark && 'reviews--dark on-dark']} aria-labelledby="reviews-title" data-reviews>
-  <h2 id="reviews-title" class="visually-hidden">Google reviews</h2>
+  <h2 id="reviews-title" class="visually-hidden">{title}</h2>
+  {proof && <div class="wrap"><ul class="proof" data-stagger>
+    {proof.map(([fig, lab]) => <li><span class="proof-n">{fig}</span><span class="proof-l">{lab}</span></li>)}
+  </ul></div>}
   <div class="wrap reviews-grid">
     <figure class="featured" data-slot="0">
-      {dark ? (showCount && <p class="headline"><span class="headline-n">{count.value}</span> <span>five-star Google reviews</span></p>) : <div class="top">
+      {dark ? (showCount && !proof && <p class="headline"><span class="headline-n">{count.value}</span> <span>five-star Google reviews</span></p>) : <div class="top">
         <p class="stars" role="img" aria-label="5 out of 5 stars">{[0, 1, 2, 3, 4].map(() => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>)}</p>
         {many && <div class="pager">
           <span class="count" data-count>1 of {items.length}</span>
@@ -31,7 +44,7 @@ const many = items.length > 3 && !dark;
         </div>}
       </div>}
       <blockquote data-r="quote" aria-live="polite">“{at(0).quote}”</blockquote>
-      {dark ? <figcaption class="byline"><span data-r="name">{at(0).name}</span> · <span data-r="side">{side(at(0))}</span></figcaption> : <figcaption>
+      {dark ? <figcaption class="byline"><span data-r="name">{at(0).name}</span>{showSide && <> · <span data-r="side">{side(at(0))}</span></>}</figcaption> : <figcaption>
         <span class="initial" aria-hidden="true" data-r="initial">{at(0).name[0]}</span>
         <span><strong data-r="name">{at(0).name}</strong><span class="who" data-r="label">{label(at(0))}</span></span>
       </figcaption>}
@@ -46,7 +59,7 @@ const many = items.length > 3 && !dark;
       {[1, 2].map((n) => (
         <figure class="mini" data-slot={n}>
           <blockquote data-r="short">“{at(n).short}”</blockquote>
-          <figcaption><strong data-r="name">{at(n).name}</strong> · <span data-r="side">{side(at(n))}</span></figcaption>
+          <figcaption><strong data-r="name">{at(n).name}</strong>{showSide && <> · <span data-r="side">{side(at(n))}</span></>}</figcaption>
         </figure>
       ))}
     </div>
@@ -95,6 +108,7 @@ const many = items.length > 3 && !dark;
   .featured blockquote { margin: 0; font-size: clamp(1.4rem, 1rem + 1.4vw, 2.1rem); font-weight: var(--fw-light); line-height: 1.35; letter-spacing: -0.015em; text-indent: -0.4em; max-width: 30em; }
   .featured figcaption { display: flex; align-items: center; gap: var(--s4); }
   .featured figcaption > span:last-child { display: grid; gap: 2px; }
+  .featured figcaption.byline > span:last-child { display: inline; } /* "Katie M. · Job seeker" stays on one line */
   .featured strong { font-weight: var(--fw-bold); }
   .initial { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-tint); color: var(--accent); font-weight: var(--fw-bold); font-size: 1.1rem; }
   .who { color: var(--ink-soft); font-size: var(--fs-small); }
@@ -123,6 +137,11 @@ const many = items.length > 3 && !dark;
 
   /* The homepage's version, on near-black: "200+ five-star Google reviews" over the featured review */
   .reviews--dark .reviews-grid { align-items: end; }
+  /* The row of figures above the reviews: even columns split by hairlines, figures light and large */
+  .proof { list-style: none; margin: 0 0 clamp(3rem, 6vw, 4.5rem); padding: 0 0 clamp(2rem, 4vw, 3rem); display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: var(--s5); border-bottom: 1px solid var(--line-dark); }
+  .proof-n { display: block; white-space: nowrap; font-size: clamp(1.6rem, 1rem + 1.5vw, 2.25rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.1; color: #fff; }
+  .proof-l { display: block; margin-top: var(--s2); font-size: var(--fs-small); color: var(--on-dark-soft); }
+  @media (max-width: 900px) { .proof { grid-template-columns: 1fr 1fr; row-gap: var(--s6); justify-content: stretch; } }
   .reviews--dark .featured { padding-top: 0; gap: var(--s5); }
   .headline { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0 0 var(--s3); color: var(--on-dark-soft); font-size: var(--fs-small); }
   .headline-n { font-size: var(--fs-figure-lg); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1; color: #fff; }

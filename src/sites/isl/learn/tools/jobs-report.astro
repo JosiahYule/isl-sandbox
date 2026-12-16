@@ -5,22 +5,22 @@
 // new survey comes out (scripts/fetch-lfs.mjs, .github/workflows/update-lfs.yml). Nothing is typed in.
 //
 //   in short        three figures for the region: jobs this month, unemployment, wages
-//   unemployment    a map shaded by each province's rate, with the change from last month
+//   conditions      the map shaded by each province's unemployment, and beside it whether each is tighter
+//                   or looser than usual: this month against its own two-year average and range
 //   jobs            how many more (or fewer) people are working than a year ago
-//   two years       each province's unemployment rate against Canada's, month by month
-//   every 100       out of every 100 adults: working, looking, or neither
-//   young people    unemployment at 15 to 24, next to the overall rate
 //   industries      which industries gained or lost workers over the year, province by province
 //   wages           the average hourly wage, its change over the year, and the minimum wage
+//   more detail     a closed disclosure: two years of unemployment, month by month, and every figure in tables
 //
 // Charts are drawn here as plain SVG and HTML, so the page reads without any charting code;
 // the script only adds the hover readout on the line charts and the province buttons.
+import CtaBand from '../../../../components/CtaBand.astro';
 import Base from '../../../../layouts/Base.astro';
 import PageHero from '../../../../components/PageHero.astro';
 import { atlanticMap as map } from '../../../../data/maps.js';
 import { MIN_WAGE } from '../../../../lib/minwage.js';
 import { url } from '../../../../lib/url.js';
-import { industryTakeaway } from '../../../../lib/lfs-report.js';
+import { industryTakeaway, hiringCondition } from '../../../../lib/lfs-report.js';
 import { lfs, GEOS, NAME, SHORT, monthName, read, at, back, rate, pts, people, num, signed, money } from '../../../../lib/lfs.js';
 
 const M = lfs?.month;
@@ -76,27 +76,6 @@ const trendMonths = [...new Set(trend.flatMap((t) => t.months))].sort();
 const tStep = tHi - tLo > 6 ? 2 : 1;
 const tTicks = []; for (let t = Math.ceil(tLo / tStep) * tStep; t <= tHi; t += tStep) tTicks.push(t);
 
-// ---- Out of every 100 adults: working, looking for work, or neither (rounded so they add to 100)
-function hundred(er, pr) {
-  const parts = [er, pr - er, 100 - pr];
-  const base = parts.map(Math.floor);
-  let left = 100 - base.reduce((a, b) => a + b, 0);
-  parts.map((p, i) => [p - base[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left-- > 0) base[i]++; });
-  return base;
-}
-const lfRows = lfs ? ALL.map((g) => {
-  const er = R(g, 'employmentRate'), pr = R(g, 'participationRate');
-  if (er.now == null || pr.now == null) return null;
-  const [work, look, out] = hundred(er.now, pr.now);
-  return { g, work, look, out, pr: pr.now, prY: pr.y };
-}).filter(Boolean) : [];
-
-// ---- Young people: unemployment at 15 to 24 next to everyone 15 and over
-const youthRows = lfs ? ALL.map((g) => ({ g, youth: R(g, 'youthUnemploymentRate'), all: R(g, 'unemploymentRate') })).filter((r) => r.youth.now != null && r.all.now != null) : [];
-const yHi = Math.ceil(Math.max(...youthRows.map((r) => r.youth.now), 10) / 5) * 5;
-const yx = (v) => `${(v / yHi) * 100}%`;
-const yTicks = []; for (let t = 0; t <= yHi; t += 5) yTicks.push(t);
-
 // ---- Industries: the change in people working over the year, biggest gains first
 const SHORTER = {
   'Forestry, fishing, mining, quarrying, oil and gas': 'Forestry, fishing, mining, oil and gas',
@@ -139,6 +118,20 @@ const releasedText = released ? released.toLocaleDateString('en-CA', { month: 'l
 const prevName = M ? monthName(back(M, 1)).split(' ')[0] : '';
 const dir = (v) => (v > 0 ? 'up' : v < 0 ? 'down' : 'flat');
 const pct1 = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+// ---- Hiring conditions: each province against its own recent past (src/lib/lfs-report.js)
+const VERDICT = { tighter: 'Tighter than usual', looser: 'Looser than usual', usual: 'About usual' };
+const conds = lfs ? ALL.map((g) => {
+  const c = hiringCondition(P(g, 'unemploymentRate'), M);
+  if (!c) return null;
+  const pos = (v) => `${c.hi > c.lo ? ((v - c.lo) / (c.hi - c.lo)) * 100 : 50}%`;
+  const gap = Math.abs(c.diff).toFixed(1);
+  const text = c.verdict === 'usual' ? `${rate(c.now)} unemployment, close to its two-year average of ${rate(c.avg)}.`
+    : `${rate(c.now)} unemployment, ${gap} ${gap === '1.0' ? 'point' : 'points'} ${c.diff < 0 ? 'below' : 'above'} its two-year average of ${rate(c.avg)}.`;
+  const jobs = jobRows.find((r) => r.g === g)?.yPct, wage = wageRows.find((r) => r.g === g)?.yPct;
+  const facts = [jobs != null && `Jobs ${pct1(jobs)}`, wage != null && `wages ${pct1(wage)}`].filter(Boolean).join(', ');
+  return { g, ...c, label: VERDICT[c.verdict], text, facts: facts && `${facts} over the year.`, now: pos(c.now), avg: pos(c.avg), loT: rate(c.lo), hiT: rate(c.hi), nowV: c.now };
+}).filter(Boolean) : [];
+const condRows = [...conds.filter((c) => c.g !== 'CA').sort((a, b) => b.nowV - a.nowV), ...conds.filter((c) => c.g === 'CA')];
 const TABLES = [
   ['14-10-0287-01', 'Labour force characteristics by province', 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701'],
   ['14-10-0355-02', 'Employment by industry', 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410035502'],
@@ -146,14 +139,14 @@ const TABLES = [
 ];
 ---
 <Base live title="Atlantic jobs report" description="Statistics Canada’s monthly Labour Force Survey for the four Atlantic provinces, in charts: unemployment, jobs, industries and wages." assistantMode="employer">
-  <PageHero compact title="Atlantic jobs report." lead={lfs ? `${monthName(M)}, from Statistics Canada’s Labour Force Survey${releasedText ? `, released ${releasedText}` : ''}. It updates on its own each month.` : 'Statistics Canada’s monthly Labour Force Survey for the four Atlantic provinces, in charts.'} />
+  <PageHero compact title="Atlantic jobs report." lead={lfs ? `${monthName(M)}, from Statistics Canada’s Labour Force Survey.` : 'From Statistics Canada’s Labour Force Survey.'} />
 
   {lfs?.fixture && <p class="sample wrap" role="note">Sample figures for building the page. These are not real.</p>}
 
   {!lfs && (
     <section class="section section--rule">
       <div class="wrap">
-        <p class="lead">The first report is on its way. It loads from Statistics Canada automatically, then updates itself each month.</p>
+        <p class="lead">The first report is on its way.</p>
       </div>
     </section>
   )}
@@ -185,8 +178,8 @@ const TABLES = [
   <section class="section section--rule">
     <div class="wrap">
       <div class="section-head section-head--split">
-        <h2>Unemployment</h2>
-        <p class="lead">The share of the labour force looking for work. A rise from 6% to 7% is one percentage point. Darker means higher.</p>
+        <h2>Hiring conditions</h2>
+        <p class="lead">Unemployment in each province against its own two-year average.</p>
       </div>
       <div class="ur">
         <figure class="ur-map" aria-hidden="true" data-animate>
@@ -201,16 +194,23 @@ const TABLES = [
             ))}</g>
           </svg>
         </figure>
-        <ol class="ur-list">
-          {[...provUR].sort((a, b) => b.now - a.now).map((r) => (
-            <li>
-              <span class="u-name">{NAME[r.g]}</span>
-              <span class="u-v">{rate(r.now)}</span>
-              <span class:list={['u-ch', r.m != null && `u-ch--${dir(Math.round(r.m * 10))}`]}>{r.m != null ? `${percentagePoints(r.m)} from ${prevName}` : ''}</span>
-            </li>
-          ))}
-          {caUR && <li class="u-ca"><span class="u-name">Canada</span><span class="u-v">{rate(caUR.now)}</span><span class="u-ch">{caUR.m != null ? `${percentagePoints(caUR.m)} from ${prevName}` : ''}</span></li>}
-        </ol>
+        <div class="ur-side">
+          <ol class="ur-list">
+            {condRows.map((c) => (
+              <li class:list={[c.g === 'CA' && 'u-ca', `cond--${c.verdict}`]}>
+                <span class="u-name">{NAME[c.g]}</span>
+                <span class="u-v">{rate(c.nowV)}</span>
+                <span class="u-verdict">{c.label}</span>
+                <span class="c-scale" aria-hidden="true">
+                  <span class="c-track"></span>
+                  <span class="c-avg" style={`left:${c.avg}`}></span>
+                  <span class="c-now" style={`left:${c.now}`}></span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p class="c-key" aria-hidden="true"><span class="ck ck--now">{monthName(M).split(' ')[0]}</span><span class="ck ck--avg">Two-year average</span><span class="ck ck--range">Two-year range</span></p>
+        </div>
       </div>
     </div>
   </section>
@@ -218,9 +218,7 @@ const TABLES = [
   <!-- JOBS over the year -->
   <section class="section section--tint">
     <div class="wrap">
-      <div class="section-head section-head--split">
-        <h2>Employment</h2>
-        <p class="lead">People working in each province, and the change since {yearAgo}.</p>
+      <div class="section-head"><h2>Employment</h2>
       </div>
       <div class="jobs" data-animate>
         {jobRows.map((r) => (
@@ -238,95 +236,6 @@ const TABLES = [
       </div>
     </div>
   </section>
-
-  <!-- TWO YEARS of unemployment -->
-  {trend.length > 0 && (
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <h2>Two years of unemployment</h2>
-        <p class="lead">Each province’s rate month by month, with Canada’s in grey.</p>
-      </div>
-      <p id="trend-help" class="visually-hidden">Use the left and right arrow keys to read each month, Home and End for the first and latest months, and Escape to dismiss the readout. Monthly values are available in All the numbers below.</p>
-      <div class="multiples">
-        {trend.map((t) => (
-          <figure class="sm" data-sm={JSON.stringify({ m: t.months.map((m) => monthName(m)), short: t.months.map((m) => monthName(m, true)), a: t.a, b: t.b, n: NAME[t.g], scale: { width: W, height: H, left: PADL, bottom: PADB, top: PADT, min: tLo, max: tHi } })} data-animate tabindex="0" aria-describedby="trend-help" aria-details="unemployment-history" aria-label={`${NAME[t.g]} unemployment, ${monthName(t.months[0])} to ${monthName(t.months.at(-1))}.`}>
-            <figcaption><strong>{NAME[t.g]}</strong><span>{rate(t.a.at(-1))}</span></figcaption>
-            <div class="sm-plot">
-              <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-                <g class="grid">{tTicks.map((v) => <><line x1={PADL} x2={W} y1={ty(v)} y2={ty(v)} /><text x={PADL - 8} y={ty(v) + 4}>{v}%</text></>)}</g>
-                <g class="months">
-                  <text x={tx(0, t.a.length)} y={H - 4} text-anchor="start">{monthName(t.months[0], true)}</text>
-                  <text x={tx(t.a.length - 1, t.a.length)} y={H - 4} text-anchor="end">{monthName(t.months.at(-1), true)}</text>
-                </g>
-                <path class="l-ca" d={line(t.b)} pathLength="1" />
-                <path class="l-p" d={line(t.a)} pathLength="1" />
-                {t.a.at(-1) != null && <circle class="end" cx={tx(t.a.length - 1, t.a.length)} cy={ty(t.a.at(-1))} r="4.5" />}
-                <g class="hair" data-hair hidden><line y1={PADT} y2={H - PADB} /><circle class="h-a" r="4.5" /><circle class="h-b" r="4" /></g>
-              </svg>
-              <div class="tip" data-tip aria-hidden="true" hidden></div>
-            </div>
-            <p class="visually-hidden" data-chart-status role="status" aria-live="polite" aria-atomic="true"></p>
-          </figure>
-        ))}
-      </div>
-      <p class="key" aria-hidden="true"><span class="k k--p">Province</span><span class="k k--ca">Canada</span></p>
-    </div>
-  </section>
-  )}
-
-  <!-- OUT OF EVERY 100 adults -->
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <h2>Out of every 100 adults</h2>
-        <p class="lead">People 15 and over: working, looking for work, or neither (students, retirees, people caring for family).</p>
-      </div>
-      <ul class="hundreds" data-stagger>
-        {lfRows.map((r) => (
-          <li class="h-item">
-            <h3>{NAME[r.g]}</h3>
-            <svg class="waffle" viewBox="0 0 100 100" role="img" aria-label={`Out of every 100 people 15 and over in ${NAME[r.g]}: ${r.work} working, ${r.look} looking for work, ${r.out} neither.`}>
-              {Array.from({ length: 100 }, (_, i) => <rect x={(i % 10) * 10 + 0.8} y={Math.floor(i / 10) * 10 + 0.8} width="8.4" height="8.4" class={i < r.work ? 'w-work' : i < r.work + r.look ? 'w-look' : 'w-out'} style={`--i:${i}`} />)}
-            </svg>
-            <dl class="h-key">
-              <div><dt><span class="sw sw--work"></span>Working</dt><dd>{r.work}</dd></div>
-              <div><dt><span class="sw sw--look"></span>Looking for work</dt><dd>{r.look}</dd></div>
-              <div><dt><span class="sw sw--out"></span>Neither</dt><dd>{r.out}</dd></div>
-            </dl>
-            <p class="h-note">{rate(r.pr)} in the labour force{r.prY != null && `, ${percentagePoints(r.prY)} from a year ago`}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- YOUNG PEOPLE -->
-  {youthRows.length > 0 && (
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head section-head--split">
-        <h2>Young people</h2>
-        <p class="lead">Unemployment among people aged 15 to 24, compared with everyone aged 15 and over.</p>
-      </div>
-      <div class="youth" data-animate>
-        <div class="y-axis" aria-hidden="true">{yTicks.map((t) => <span style={`left:${yx(t)}`}>{t}%</span>)}</div>
-        {youthRows.map((r) => (
-          <div class:list={['y-row', r.g === 'CA' && 'y-row--ca']}>
-            <p class="y-name">{NAME[r.g]}</p>
-            <div class="y-track" aria-hidden="true">
-              <span class="y-gap" style={`left:${yx(r.all.now)};width:calc(${yx(r.youth.now)} - ${yx(r.all.now)})`}></span>
-              <span class="y-dot y-dot--all" style={`left:${yx(r.all.now)}`}></span>
-              <span class="y-dot y-dot--youth" style={`left:${yx(r.youth.now)}`}></span>
-            </div>
-            <p class="y-fig"><strong>{rate(r.youth.now)}</strong> <span>15 to 24</span><span class="visually-hidden">, against {rate(r.all.now)} for everyone</span></p>
-          </div>
-        ))}
-        <p class="key" aria-hidden="true"><span class="k k--all">Everyone 15 and over</span><span class="k k--youth">15 to 24</span></p>
-      </div>
-    </div>
-  </section>
-  )}
 
   <!-- INDUSTRIES -->
   {indViews.length > 0 && (
@@ -361,9 +270,7 @@ const TABLES = [
   {wageRows.length > 0 && (
   <section class="section">
     <div class="wrap">
-      <div class="section-head section-head--split">
-        <h2>Wages</h2>
-        <p class="lead">The average hourly wage of employees, its change over the year, and the province’s minimum wage.</p>
+      <div class="section-head"><h2>Wages</h2>
       </div>
       <div class="wages" data-animate>
         <div class="w-axis" aria-hidden="true">{wTicks.map((t) => <span style={`left:${wx(t)}`}>${t}</span>)}</div>
@@ -380,7 +287,6 @@ const TABLES = [
         ))}
         <p class="key" aria-hidden="true"><span class="k k--wage">Average hourly wage</span><span class="k k--min">Minimum wage</span></p>
       </div>
-      <p class="note">Wages aren’t seasonally adjusted, so they’re compared with the same month last year. Minimum wage is each province’s general hourly rate today. <a href={url('/learn/tools/pay-on-open-jobs/')}>See what our open jobs pay</a>.</p>
     </div>
   </section>
   )}
@@ -389,7 +295,34 @@ const TABLES = [
   <section class="section section--rule">
     <div class="wrap">
       <details class="numbers">
-        <summary>All the numbers for {monthName(M)}</summary>
+        <summary>More detail for {monthName(M)}</summary>
+        {trend.length > 0 && (<div class="more-trend">
+          <h3 class="history-heading">Two years of unemployment</h3>
+      <p id="trend-help" class="visually-hidden">Use the left and right arrow keys to read each month, Home and End for the first and latest months, and Escape to dismiss the readout. Monthly values are in the table below.</p>
+          <div class="multiples">
+            {trend.map((t) => (
+              <figure class="sm" data-sm={JSON.stringify({ m: t.months.map((m) => monthName(m)), short: t.months.map((m) => monthName(m, true)), a: t.a, b: t.b, n: NAME[t.g], scale: { width: W, height: H, left: PADL, bottom: PADB, top: PADT, min: tLo, max: tHi } })} data-animate tabindex="0" aria-describedby="trend-help" aria-details="unemployment-history" aria-label={`${NAME[t.g]} unemployment, ${monthName(t.months[0])} to ${monthName(t.months.at(-1))}.`}>
+                <figcaption><strong>{NAME[t.g]}</strong><span>{rate(t.a.at(-1))}</span></figcaption>
+                <div class="sm-plot">
+                  <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+                    <g class="grid">{tTicks.map((v) => <><line x1={PADL} x2={W} y1={ty(v)} y2={ty(v)} /><text x={PADL - 8} y={ty(v) + 4}>{v}%</text></>)}</g>
+                    <g class="months">
+                      <text x={tx(0, t.a.length)} y={H - 4} text-anchor="start">{monthName(t.months[0], true)}</text>
+                      <text x={tx(t.a.length - 1, t.a.length)} y={H - 4} text-anchor="end">{monthName(t.months.at(-1), true)}</text>
+                    </g>
+                    <path class="l-ca" d={line(t.b)} pathLength="1" />
+                    <path class="l-p" d={line(t.a)} pathLength="1" />
+                    {t.a.at(-1) != null && <circle class="end" cx={tx(t.a.length - 1, t.a.length)} cy={ty(t.a.at(-1))} r="4.5" />}
+                    <g class="hair" data-hair hidden><line y1={PADT} y2={H - PADB} /><circle class="h-a" r="4.5" /><circle class="h-b" r="4" /></g>
+                  </svg>
+                  <div class="tip" data-tip aria-hidden="true" hidden></div>
+                </div>
+                <p class="visually-hidden" data-chart-status role="status" aria-live="polite" aria-atomic="true"></p>
+              </figure>
+            ))}
+          </div>
+          <p class="key" aria-hidden="true"><span class="k k--p">Province</span><span class="k k--ca">Canada</span></p>
+        </div>)}
         <div class="t-scroll">
           <table>
             <thead><tr><th scope="col">Measure</th>{ALL.map((g) => <th scope="col">{SHORT[g]}</th>)}</tr></thead>
@@ -423,25 +356,12 @@ const TABLES = [
           </div>
         </>)}
       </details>
-      <p class="note">Source: Statistics Canada, Labour Force Survey, {monthName(M)}: {TABLES.map(([id, name, href], i) => <>{i > 0 && '; '}<a href={href}>{name}</a> (table {id})</>)}. Rates and jobs are seasonally adjusted, which takes out the usual swings of the year (summer jobs, the holidays) so one month can be compared with the next. Updated automatically the morning each new survey comes out, usually the first Friday of the month.</p>
+      <p class="note">Source: Statistics Canada, Labour Force Survey, {monthName(M)}: {TABLES.map(([id, name, href], i) => <>{i > 0 && '; '}<a href={href}>{name}</a> (table {id})</>)}. Rates and jobs are seasonally adjusted; wages are compared with the same month a year earlier.</p>
     </div>
   </section>
   </>)}
 
-  <section class="section section--rule">
-    <div class="wrap two">
-      <div>
-        <h2>Hiring in this market?</h2>
-        <p class="lead">Tell us the role and where. A recruiter replies within one business day.</p>
-        <a class="go" href={url('/hire/')}>Request talent</a>
-      </div>
-      <div>
-        <h2>Looking for work?</h2>
-        <p class="lead">See every job we’re filling.</p>
-        <a class="go go--ink" href={url('/find-work/')}>See open jobs</a>
-      </div>
-    </div>
-  </section>
+  <CtaBand title="Hiring in this market?" secondary={{ href: '/find-work/', label: 'See open jobs' }} />
 </Base>
 
 <script>
@@ -538,6 +458,22 @@ const TABLES = [
 
   /* In short: three figures */
   .short-sec { padding-block: clamp(2rem, 4vw, 3rem); }
+  /* Hiring conditions, beside the map: each row a name and rate, the verdict, and this month
+     placed in the province's two-year range (the dot) against its average (the tick) */
+  .ur-list .u-verdict { font-size: var(--fs-small); color: var(--ink-soft); }
+  .ur-list .cond--tighter .u-verdict { color: var(--accent); font-weight: var(--fw-bold); }
+  .c-scale { grid-column: 1 / -1; position: relative; display: block; height: 14px; margin-top: var(--s3); }
+  .c-track { position: absolute; left: 0; right: 0; top: 5px; height: 4px; background: color-mix(in srgb, var(--accent) 22%, var(--paper)); }
+  .c-avg { position: absolute; top: 1px; width: 2px; height: 12px; margin-left: -1px; background: var(--ink); }
+  .c-now { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--paper); }
+  .u-ca .c-now { background: var(--ink-soft); }
+  .c-key { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin: var(--s4) 0 0; font-size: var(--fs-small); color: var(--ink-soft); }
+  .ck { display: inline-flex; align-items: center; gap: var(--s2); }
+  .ck::before { content: ''; }
+  .ck--now::before { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .ck--avg::before { width: 2px; height: 12px; background: var(--ink); }
+  .ck--range::before { width: 18px; height: 4px; background: color-mix(in srgb, var(--accent) 22%, var(--paper)); }
+  .more-trend { margin: var(--s6) 0 var(--s7); }
   .short { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--s6); }
   .short li { border-top: 1.5px solid var(--ink); padding-top: var(--s4); }
   .short .figure { font-size: var(--fs-figure-lg); line-height: 0.95; margin-bottom: var(--s3); }
@@ -558,10 +494,6 @@ const TABLES = [
   .ur-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s4); padding-block: var(--s4); border-bottom: 1px solid var(--line); }
   .u-name { font-weight: var(--fw-bold); }
   .u-v { font-size: var(--fs-figure); font-weight: var(--fw-bold); line-height: 1; grid-row: span 2; align-self: center; }
-  .u-ch { font-size: var(--fs-small); color: var(--ink-soft); }
-  .u-ch--up::before, .u-ch--down::before { content: ''; display: inline-block; margin-right: 0.4em; border: 0.32em solid transparent; vertical-align: 0.05em; }
-  .u-ch--up::before { border-bottom: 0.5em solid var(--ink); border-top-width: 0; }
-  .u-ch--down::before { border-top: 0.5em solid var(--direct); border-bottom-width: 0; }
   .u-ca { color: var(--ink-soft); }
   .u-ca .u-name { font-weight: var(--fw-regular, 400); }
 
@@ -618,45 +550,6 @@ const TABLES = [
   .k--p::before { background: var(--direct); }
   .k--ca::before { background: #a8a8a8; }
 
-  /* Out of every 100 */
-  .hundreds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0 var(--s5); }
-  /* Each card's four parts share rows with its neighbours, so a two-line name doesn't push its squares down */
-  .h-item { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; margin-bottom: var(--s7); }
-  .h-item h3 { border-top: 1.5px solid var(--ink); padding-top: var(--s3); margin-bottom: var(--s4); }
-  .waffle { display: block; width: 100%; max-width: 15rem; height: auto; }
-  .w-work { fill: var(--direct); }
-  .w-look { fill: var(--ink); }
-  .w-out { fill: var(--mist-deep); }
-  :global(.motion) .waffle rect { transform-box: fill-box; transform-origin: center; }
-  :global(.motion) .h-item .waffle rect { transform: scale(0.3); opacity: 0; transition: transform 0.4s var(--ease), opacity 0.3s; transition-delay: calc(var(--i) * 8ms); }
-  :global(.motion) .is-in .h-item .waffle rect { transform: none; opacity: 1; }
-  .h-key { margin: var(--s4) 0 0; max-width: 15rem; }
-  .h-key div { display: flex; justify-content: space-between; padding-block: var(--s1); font-size: var(--fs-small); }
-  .h-key dt { display: flex; align-items: center; gap: var(--s2); color: var(--ink-soft); }
-  .h-key dd { margin: 0; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-  .sw { width: 10px; height: 10px; }
-  .sw--work { background: var(--direct); } .sw--look { background: var(--ink); } .sw--out { background: var(--mist-deep); }
-  .h-note { margin-top: var(--s3); font-size: var(--fs-tiny); color: var(--ink-soft); max-width: 15rem; }
-
-  /* Young people: two dots per row */
-  .youth { position: relative; }
-  .y-axis { position: relative; height: 1.2rem; margin-left: calc(15rem + var(--s5)); margin-right: calc(9rem + var(--s5)); font-size: var(--fs-tiny); color: var(--ink-soft); }
-  .y-axis span { position: absolute; transform: translateX(-50%); }
-  .y-row { display: grid; grid-template-columns: 15rem minmax(0, 1fr) 9rem; gap: var(--s5); align-items: center; padding-block: var(--s4); border-bottom: 1px solid var(--line); }
-  .y-row:first-of-type { border-top: 1.5px solid var(--ink); }
-  .y-row--ca { color: var(--ink-soft); }
-  .y-name { font-weight: var(--fw-bold); }
-  .y-row--ca .y-name { font-weight: 400; }
-  .y-track { position: relative; height: 20px; background: linear-gradient(var(--line), var(--line)) no-repeat 0 50% / 100% 1px; }
-  .y-gap { position: absolute; top: 8px; height: 4px; background: color-mix(in srgb, var(--direct) 30%, var(--paper)); }
-  .y-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid var(--paper); }
-  .y-dot--all { background: var(--ink); }
-  .y-dot--youth { background: var(--direct); border-radius: 50%; }
-  :global(.motion) .y-dot--youth, :global(.motion) .y-gap { transition: transform 0.7s var(--ease), opacity 0.4s; }
-  :global(.motion) .youth:not(.is-in) .y-gap { transform: scaleX(0); transform-origin: left; }
-  :global(.motion) .youth:not(.is-in) .y-dot--youth { opacity: 0; }
-  .y-fig { font-size: var(--fs-small); color: var(--ink-soft); }
-  .y-fig strong { font-size: var(--fs-h3); color: var(--ink); }
   .k--all::before { width: 10px; height: 10px; background: var(--ink); }
   .k--youth::before { width: 10px; height: 10px; background: var(--direct); border-radius: 50%; }
 
@@ -715,9 +608,9 @@ const TABLES = [
 
   @media (max-width: 960px) {
     .ur, .two { grid-template-columns: 1fr; }
-    .j-row, .w-row, .y-row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s4); }
-    .j-track, .w-track, .y-track { grid-column: 1 / -1; grid-row: 2; }
-    .y-axis, .w-axis { display: none; }
+    .j-row, .w-row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s4); }
+    .j-track, .w-track { grid-column: 1 / -1; grid-row: 2; }
+    .w-axis { display: none; }
     .i-list li { grid-template-columns: minmax(0, 1fr) 5rem; }
     .i-track { grid-column: 1 / -1; grid-row: 2; }
   }

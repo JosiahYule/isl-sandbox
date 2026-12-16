@@ -1,0 +1,56 @@
+---
+// QUESTIONS, CHAT-FIRST (Dec 2026, Ross's FAQ sections): the questions a page answers, as one list.
+// With the chat on the page, a question opens the chat with the page's own answer already in it
+// (assistant/demo-mode.js -> widget's answer()), and the visitor can keep asking. Without the chat
+// (it's paused for the public), the same question unfolds its answer here, like the FAQ lists.
+// <AskList title="Questions employers ask" mode="employer" items={[['Question?', 'Answer.'], ...]} />
+const { title = 'Questions employers ask', items = [], mode = 'employer' } = Astro.props;
+---
+<section class="section section--rule">
+  <div class="wrap ask-grid">
+    <div class="section-head">
+      <h2>{title}</h2>
+      <button type="button" class="textlink chat-only" data-open-assistant={mode}>Ask your own question</button>
+    </div>
+    <div class="ask-list">
+      {items.map(([q, a]) => (
+        <details class="ask-q" data-ask-chat={mode}>
+          <summary>
+            <span class="q">{q}</span>
+            <span class="ic" aria-hidden="true">
+              <span class="pm" />
+              <svg class="bubble" viewBox="0 0 20 20"><path d="M3 4h14v9H8l-4 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
+            </span>
+          </summary>
+          <div class="ask-a"><p>{a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ask-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s6) clamp(2rem, 6vw, 6rem); align-items: start; }
+  .ask-grid .section-head { margin: 0; }
+  .ask-grid h2 { max-width: 12ch; }
+  .chat-only { display: none; margin-top: var(--s4); font-weight: var(--fw-bold); }
+  :global(html[data-chat-ready]) .chat-only { display: inline-block; }
+  .ask-list { border-top: 1.5px solid var(--ink); }
+  .ask-q { border-bottom: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s5); padding-block: var(--s4); cursor: pointer; list-style: none; font-weight: var(--fw-bold); line-height: 1.35; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover .q { text-decoration: underline; text-underline-offset: 0.2em; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .ic { flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: var(--ink); }
+  .bubble { display: none; width: 18px; height: 18px; color: var(--accent); }
+  :global(html[data-chat-ready]) .bubble { display: block; }
+  :global(html[data-chat-ready]) .pm { display: none; }
+  /* A plus that turns into a minus when open (no chat on the page) */
+  .pm { position: relative; width: 14px; height: 14px; }
+  .pm::before, .pm::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -0.75px; background: currentColor; transition: transform 0.2s var(--ease); }
+  .pm::after { transform: rotate(90deg); }
+  details[open] .pm::after { transform: rotate(0deg); }
+  .ask-a { padding-bottom: var(--s4); color: var(--ink-soft); max-width: 60ch; }
+  .ask-a p { margin: 0; }
+  @media (max-width: 900px) { .ask-grid { grid-template-columns: 1fr; } }
+</style>

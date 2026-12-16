@@ -1,0 +1,172 @@
+---
+// CONTACT FORM (Dec 2026, from Ross's renderings): a general message, for anyone not sure who to contact.
+// The heading sits on the left, the form on the right, as the other two-column sections do.
+//
+// Sending: when forms.contactEndpoint is set (PUBLIC_CONTACT_ENDPOINT, or the brand file), the form posts
+// its answers there as JSON. A Formspree form address works as it is (https://formspree.io/f/<id>), and
+// emails each message to whoever the form is set up for. With no endpoint it runs as a preview and says
+// nothing was sent, like the referral form.
+import { brand, forms, offices, services } from '../data/site.js';
+import { url } from '../lib/url.js';
+const tel = `tel:+1${brand.mainPhone.replaceAll('-', '')}`;
+const topics = [
+  services.contract.name, services.direct.name,
+  'Existing client', 'Working with us now', 'Payroll and timesheets', 'HR and safety', 'Partnerships', 'Something else',
+];
+const places = [...offices.map((o) => o.city), 'Outside Atlantic Canada'];
+---
+<section class="section" id="message">
+  <div class="wrap cf-grid">
+    <div class="section-head">
+      <h2>Send us a message.</h2>
+      <p class="lead">Not sure who to contact? We’ll pass it to the right person.</p>
+    </div>
+    <form class="form" id="contact-form" data-endpoint={forms.contactEndpoint || undefined} novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="c-first">First name</label>
+          <input id="c-first" name="first_name" autocomplete="given-name" required aria-describedby="ce-first" />
+          <span class="err" id="ce-first" hidden>Enter your first name.</span>
+        </div>
+        <div class="field">
+          <label for="c-last">Last name</label>
+          <input id="c-last" name="last_name" autocomplete="family-name" required aria-describedby="ce-last" />
+          <span class="err" id="ce-last" hidden>Enter your last name.</span>
+        </div>
+        <div class="field">
+          <label for="c-email">Email</label>
+          <input id="c-email" name="email" type="email" autocomplete="email" required aria-describedby="ce-email" />
+          <span class="err" id="ce-email" hidden data-empty="Enter your email address." data-bad="Enter an email address like name@example.ca.">Enter your email address.</span>
+        </div>
+        <div class="field">
+          <label for="c-phone">Phone <span class="opt-tag">(optional)</span></label>
+          <input id="c-phone" name="phone" type="tel" autocomplete="tel" />
+        </div>
+        <div class="field field--wide">
+          <label for="c-company">Company <span class="opt-tag">(optional)</span></label>
+          <input id="c-company" name="company" autocomplete="organization" />
+        </div>
+        <div class="field">
+          <label for="c-topic">What’s it about?</label>
+          <select id="c-topic" name="topic" required aria-describedby="ce-topic">
+            <option value="" selected>Choose one</option>
+            {topics.map((t) => <option>{t}</option>)}
+          </select>
+          <span class="err" id="ce-topic" hidden>Choose what it’s about.</span>
+        </div>
+        <div class="field">
+          <label for="c-office">Nearest office <span class="opt-tag">(optional)</span></label>
+          <select id="c-office" name="office">
+            <option value="" selected>No preference</option>
+            {places.map((p) => <option>{p}</option>)}
+          </select>
+        </div>
+        <div class="field field--wide">
+          <label for="c-msg">Message</label>
+          <textarea id="c-msg" name="message" rows="5" required aria-describedby="ce-msg"></textarea>
+          <span class="err" id="ce-msg" hidden>Write a short message.</span>
+        </div>
+      </div>
+      <!-- Hidden from people; bots fill it in, and anything that does is not sent -->
+      <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+      <div class="submit">
+        <button type="submit">Send message</button>
+        <p>Please leave out banking details, SINs and medical information. We use your details only to reply. <a href={url('/privacy/')}>Privacy</a></p>
+      </div>
+      <p class="send-err" hidden role="alert">That didn’t send. Please try again, or call us at <a href={tel}>{brand.mainPhone}</a>.</p>
+      <div class="sent" hidden tabindex="-1">
+        <p class="sent-title">Message sent.</p>
+        <p class="sent-who"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { track } from '../scripts/analytics.js';
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  if (form) {
+    const endpoint = form.dataset.endpoint;
+    const required = [...form.querySelectorAll<HTMLInputElement>('[required]')];
+    const errFor = (f: Element) => f.closest('.field')?.querySelector<HTMLElement>('.err');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const errBox = form.querySelector<HTMLElement>('.send-err')!;
+    let started = false, sending = false, done = false;
+    // Errors clear as soon as the field is fixed
+    required.forEach((f) => ['input', 'change'].forEach((ev) => f.addEventListener(ev, () => {
+      if (f.checkValidity()) { f.removeAttribute('aria-invalid'); const e = errFor(f); if (e) e.hidden = true; }
+    })));
+    form.addEventListener('input', () => { if (!started) { started = true; track('form_start', { form_id: 'contact' }); } });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending || done) return;
+      // Say what's missing, right under each field, and move to the first one
+      const bad = required.filter((f) => !f.checkValidity() || (f.type === 'email' && !/@[^@\s]+\.[^@\s]+$/.test(f.value)));
+      required.forEach((f) => {
+        const ok = !bad.includes(f);
+        if (ok) f.removeAttribute('aria-invalid'); else f.setAttribute('aria-invalid', 'true');
+        const err = errFor(f);
+        if (!err) return;
+        err.hidden = ok;
+        if (err.dataset.bad) err.textContent = f.value.trim() ? err.dataset.bad : err.dataset.empty!;
+      });
+      if (bad.length) { track('form_error', { form_id: 'contact', error_type: 'validation' }); bad[0].focus(); return; }
+      const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+      if (endpoint && !data.website) {
+        sending = true; errBox.hidden = true;
+        button.disabled = true; button.textContent = 'Sending…';
+        delete data.website;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST', signal: AbortSignal.timeout(15000),
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            // _subject: the email's subject line when the endpoint is a Formspree form
+            body: JSON.stringify({ ...data, _subject: `Website message: ${data.topic}`, page: location.pathname }),
+          });
+          if (!res.ok) throw new Error('Not accepted');
+        } catch {
+          sending = false; button.disabled = false; button.textContent = 'Send message';
+          errBox.hidden = false;
+          track('form_error', { form_id: 'contact', error_type: 'delivery' });
+          return;
+        }
+        track('generate_lead', { form_id: 'contact' });
+      }
+      done = true; sending = false;
+      form.querySelector<HTMLElement>('.submit')!.hidden = true;
+      form.querySelector('.sent-title')!.textContent = endpoint ? 'Message sent.' : 'Preview complete.';
+      form.querySelector('.sent-who')!.textContent = endpoint
+        ? 'The right person on our team will reply soon.'
+        : 'Nothing was sent: the contact form isn’t connected yet.';
+      const sent = form.querySelector<HTMLElement>('.sent')!;
+      sent.hidden = false; sent.focus();
+    });
+  }
+</script>
+
+<style>
+  .cf-grid { display: grid; grid-template-columns: 4fr 7fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .form { max-width: 46rem; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s5); }
+  .field { display: grid; gap: var(--s1); align-content: start; font-size: var(--fs-small); font-weight: var(--fw-text); }
+  .field--wide { grid-column: 1 / -1; }
+  .opt-tag { color: var(--ink-soft); }
+  input, select, textarea {
+    font: inherit; font-size: var(--fs-body); font-weight: var(--fw-text); color: var(--ink);
+    padding: 0.75rem 0.85rem; border: 1.5px solid var(--line); background: var(--paper); width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--focus); }
+  [aria-invalid] { border-color: #b3261e !important; }
+  .err { color: #b3261e; font-weight: var(--fw-bold); font-size: var(--fs-small); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .submit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s6); }
+  .submit button { font: inherit; font-weight: var(--fw-bold); font-size: var(--fs-body); cursor: pointer; padding: 1rem 1.8rem; border: 0; background: var(--accent); color: #fff; }
+  .submit button:hover { background: var(--accent-deep); }
+  .submit button:disabled { opacity: 0.7; cursor: progress; }
+  .submit p { font-size: var(--fs-small); color: var(--ink-soft); margin: 0; flex: 1 1 18rem; }
+  .send-err { margin-top: var(--s3); color: #b3261e; font-weight: var(--fw-bold); }
+  .sent { margin-top: var(--s6); padding-top: var(--s4); border-top: 3px solid var(--accent); }
+  .sent-title { font-weight: var(--fw-bold); font-size: var(--fs-h3); margin-bottom: var(--s2); }
+  @media (max-width: 900px) { .cf-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) { .fields { grid-template-columns: 1fr; } }
+</style>

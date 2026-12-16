@@ -3,19 +3,20 @@
 // One page per open posting, from the same job data as the board (src/data/jobs.js).
 //
 //   header       service, title, where
-//   side card    pay, type, posted, Apply, and who to ask (routing.js: the Halifax job
-//                seeker contact, otherwise the office that covers the job's town)
+//   side card    pay, type, posted, Apply, and who to ask (routing.js: permanent jobs, the two direct
+//                hire recruiters; contract jobs, the contact for the province; elsewhere, Nicole)
 //   description  the posting, turned into headings, lists and paragraphs (src/lib/jobtext.js)
 //   more jobs    others near the same office, or in the same province
 //
 // Apply goes to the live application form, as on the board.
 // JobPosting structured data lets Google show the job in its job search once the site is indexed.
+import CtaBand from '../../components/CtaBand.astro';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import JobRow from '../../components/JobRow.astro';
 import { jobs, provinces } from '../../data/jobs.js';
 import { areas } from '../../data/areas.js';
-import { brand, offices, provinceOffice, field } from '../../data/site.js';
+import { brand, offices, provinceOffice, field, links } from '../../data/site.js';
 import { jobBlocks, payFromBlocks, PAY_LABEL } from '../../lib/jobtext.js';
 import { url } from '../../lib/url.js';
 import { asset } from '../../lib/img.js';
@@ -46,13 +47,14 @@ const area = areas.find((a) => a.key === job.area);
 // AS and ADS: the office that covers the job's province.
 function askFor() {
   if (!provinceOffice) {
-    const { person, office } = route({ audience: 'seeker', service: job.type, place: placeFrom(`${job.city} ${provinces[job.province] || job.province}`) });
+    const { person, also, office } = route({ audience: 'seeker', service: job.type, place: placeFrom(`${job.city} ${provinces[job.province] || job.province}`) });
+    const card = (p) => ({ name: p.name, phone: p.phone, href: url(`/team/${p.slug}/`) });
     return person
-      ? { name: person.name, phone: person.phone, href: url(`/team/${person.slug}/`) }
-      : { name: `Our ${office.city} office`, phone: office.phone, href: url(`/offices/${office.key}/`) };
+      ? [person, also].filter(Boolean).map(card)
+      : [{ name: `Our ${office.city} office`, phone: office.phone, href: url(`/offices/${office.key}/`) }];
   }
   const o = offices.find((x) => x.city === provinceOffice[job.province]) ?? offices[0];
-  return { name: `Our ${o.city} office`, phone: o.phone, href: url('/contact/') };
+  return [{ name: `Our ${o.city} office`, phone: o.phone, href: url('/contact/') }];
 }
 const ask = askFor();
 const tel = (n) => `tel:+1${n.replace(/\D/g, '')}`;
@@ -103,9 +105,8 @@ const schema = {
 <Base title={`${job.title}, ${where}`} description={job.snippet} assistantMode="seeker" assistantJob={job.id} schema={blocks.length ? schema : undefined}>
   <article class="jp" data-job-id={job.id}>
     <header class="wrap jp-head">
-      <a class="back" href={url('/find-work/')}>← All jobs</a>
-      <p class:list={['svc', `svc--${job.type}`]}>{job.typeLabel}</p>
-      <h1 class="display">{job.title}</h1>
+      <a class="back" href={url('/find-work/')}>All jobs</a>
+      <h1 class="display" data-fit-lines="2" data-fit-min="0.5">{job.title}</h1>
       <p class="where">{where}</p>
     </header>
 
@@ -125,7 +126,7 @@ const schema = {
         </p>
         <div class="ask">
           <p class="ask-label">Questions?</p>
-          <p class="ask-who"><a href={ask.href}>{ask.name}</a><a class="tel" href={tel(ask.phone)}>{ask.phone}</a></p>
+          {ask.map((a) => <p class="ask-who"><a href={a.href}>{a.name}</a><a class="tel" href={tel(a.phone)}>{a.phone}</a></p>)}
         </div>
       </aside>
 
@@ -167,15 +168,17 @@ const schema = {
       </div>
     </section>
   )}
+  <CtaBand title="Don’t see the right role?" text="Send your resume and we’ll contact you when something fits." href={links.resume} label="Send your resume" people={false} secondary={{ href: '/hire/', label: 'Hiring? Request talent' }} />
 </Base>
 
 <script>
+  import '../../scripts/fit-title.ts';
   import { resultsContext } from '../../lib/job-navigation.js';
   const context = resultsContext(location.search);
   const back = document.querySelector<HTMLAnchorElement>('a.back');
   if (back && context) {
     back.search = context;
-    back.textContent = '← Back to results';
+    back.textContent = 'Back to results';
   }
   // Phones: show the Apply bar while neither Apply button is on screen. The chat button lifts
   // above it (--isl-chat-lift, read by the assistant widget) so the two never overlap.
@@ -215,7 +218,8 @@ const schema = {
   .jp { padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3.5rem, 7vw, 6rem); }
   .back { display: inline-block; margin-bottom: var(--s6); font-size: var(--fs-small); font-weight: var(--fw-bold); text-decoration: none; }
   .back:hover { text-decoration: underline; }
-  .jp-head h1 { font-size: var(--fs-h1); letter-spacing: -0.025em; max-width: 22ch; margin-top: var(--s2); }
+  /* Job titles run to two lines at most (fit-title.ts trims long ones; balance evens the two lines) */
+  .jp-head h1 { font-size: var(--fs-h1); letter-spacing: -0.025em; max-width: 26ch; margin-top: var(--s2); text-wrap: balance; }
   .jp-head h1.display { font-size: clamp(2.6rem, 1rem + 3.6vw, 4.5rem); letter-spacing: 0.005em; }
   .where { margin-top: var(--s3); font-size: var(--fs-lead); font-weight: var(--fw-light); }
 
@@ -240,6 +244,7 @@ const schema = {
   .ask-who a { color: var(--ink); font-weight: var(--fw-bold); text-decoration: none; }
   .ask-who a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .ask-who .tel { font-variant-numeric: tabular-nums; }
+  .ask-who + .ask-who { margin-top: var(--s2); }
 
   /* The posting: a comfortable reading column */
   .body { grid-column: 1; grid-row: 1; max-width: 60ch; } /* a ch is a zero's width, wider than most letters: 60ch is about 75 characters */

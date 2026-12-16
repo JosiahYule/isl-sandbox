@@ -2,21 +2,27 @@
 // INDUSTRY PAGE  →  /industries/<slug>/
 // One template for the six industries with a `slug` in src/data/industries.js. Each page is
 // built from data the site already has, so it stays current with the job feed:
-//   roles       the roles ISL fills most often (industries.js)
+//   roles       every role ISL fills there, rolling in "We fill ..." (industries.js)
 //   open jobs   the jobs whose title matches the industry (industryOf in industries.js)
-//   contacts    who an employer talks to in each province (routing.js, as on the Contract page)
+//   contacts    who an employer talks to in each province (routing.js), in the closing dark band
 //   services    both ways to hire (either service covers any industry)
-//   reading     related blog posts, and links to the other industry pages
+//   reading     the hiring tools, related blog posts, and the other industry pages as photos
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import Button from '../../../components/Button.astro';
 import JobRow from '../../../components/JobRow.astro';
 import CtaBand from '../../../components/CtaBand.astro';
 import ServiceBlocks from '../../../components/ServiceBlocks.astro';
+import IntroBand from '../../../components/IntroBand.astro';
+import StatementBand from '../../../components/StatementBand.astro';
+import Photo from '../../../components/Photo.astro';
+import RollingRoles from '../../../components/RollingRoles.astro';
+import { tools } from '../../../data/tools.js';
+import IndustriesRow from '../../../components/IndustriesRow.astro';
+import { links, brand } from '../../../data/site.js';
 import { industryPages } from '../../../data/industries.js';
 import { posts } from '../../../data/posts.js';
 import { stockPhoto } from '../../../data/photos.js';
-import { stat, showFigure } from '../../../data/site.js';
 import { jobs } from '../../../data/jobs.js';
 import { url } from '../../../lib/url.js';
 import { route, provinceName } from '../../../../assistant/supabase/functions/_shared/routing.js';
@@ -34,40 +40,64 @@ const local = [['NS', 'Halifax', 'halifax'], ['NB', 'Moncton', 'moncton'], ['PE'
   .map(([province, city, key]) => ({ province, key, label: provinceName(province), ...route({ audience: 'employer', service: 'contract', place: { province, city } }) }));
 // Permanent searches in any industry: Zowie's team, anywhere in Canada
 local.push({ key: 'direct', label: 'Permanent, all of Canada', ...route({ audience: 'employer', service: 'direct', place: null }) });
-const tel = (n) => `tel:+1${n.replace(/\D/g, '')}`;
+// The people in the closing band: name, phone, email and photo; an office stands in where no one is named
+const contacts = local.map((l) => ({ label: l.label, name: l.person?.name ?? `${l.office.city} office`, phone: l.person?.phone || l.office.phone,
+  email: l.person?.email || brand.email, photo: l.person?.photo, ini: l.person ? undefined : l.office.province }));
 
 
 // ---- Both ways to hire: the same blocks as the homepage
-const fill = stat('timeToFill');
 const svcBlocks = [
-  { key: 'contract', name: 'Contract staffing', href: '/contract/', go: 'How contract staffing works',
-    figs: [['One rate', 'per worker, payroll included'], ['Temp to perm', 'try someone, then hire them']] },
-  { key: 'direct', name: 'Direct hire', href: '/direct-hire/', go: 'How direct hire works',
-    figs: [showFigure(fill) ? [`${fill.value} days`, 'average search, brief to hire'] : ['Nationwide', 'permanent searches across Canada'], ['Guaranteed', 'a replacement if a hire doesn’t work out']] },
+  { key: 'contract', name: 'Contract staffing', href: '/contract/' },
+  { key: 'direct', name: 'Direct hire', href: '/direct-hire/' },
 ];
 
-// ---- Reading: this industry's posts, then the wage guide; and the other industry pages
-const reading = [...(ind.reading || []), 'wage-guide-atlantic-canada-2026'].map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean);
-const others = industryPages.filter((i) => i.slug !== ind.slug);
+// ---- Reading: the wage guide, then this industry's posts (the tools and other industries have their own rows)
+// topped up to three with general hiring articles, so the row never sits half empty
+const general = ['what-a-recruitment-partner-saves-you', 'temp-direct-hire-which-recruitment-model'];
+const articles = [...new Set([...(ind.reading || []), 'wage-guide-atlantic-canada-2026', ...general])]
+  .map((slug) => posts.find((p) => p.slug === slug)).filter(Boolean).slice(0, 2);
+// One row of four: the two employer tools, then this industry's two best articles
+const useful = [
+  ...['true-cost-of-an-employee', 'pay-on-open-jobs'].map((k) => tools.find((t) => t.key === k)).filter(Boolean)
+    .map((t) => ({ kind: 'Tool', title: t.title, url: t.url })),
+  ...articles.map((p) => ({ kind: 'Article', title: p.title, url: p.url })),
+];
+// A photo feature for the two industries Ross gave one (events, industrial projects). Clients aren't named.
+const featurePhotos = (ind.feature?.photos || []).map(stockPhoto).filter(Boolean);
 const photo = stockPhoto(ind.photo);
 // Search results show about 160 characters: three example roles, or two when the industry's name is long
 const describe = (n) => `${ind.name} staffing: ${ind.roles.slice(0, n).join(', ').toLowerCase()} and more, on contract across Atlantic Canada and permanently anywhere in Canada.`;
 const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
 ---
 <Base title={`${ind.name} staffing`} description={metaDescription} assistantMode="employer">
-  <PageHero compact={!photo} photo={photo || undefined} title={`${ind.name}.`} lead={ind.note}>
+  <PageHero compact={!photo} photo={photo || undefined} title={`${ind.name}.`}>
     <Button href={hireHref}>Request workers</Button>
     <Button href={`/find-work/?industry=${ind.slug}`} variant="outline">See open jobs</Button>
   </PageHero>
 
-  <section class="section section--rule">
+  <IntroBand text={ind.intro || ind.note} />
+
+  <section class="section roles-sec">
     <div class="wrap">
-      <div>
-        <h2 class="h">Roles we fill</h2>
-        <ul class="roles">{ind.roles.map((r) => <li>{r}</li>)}</ul>
-      </div>
+      <RollingRoles roles={ind.roles} also={ind.alsoDirect} alsoLink={{ href: url('/direct-hire/'), label: 'see direct hire' }} />
     </div>
   </section>
+
+  {ind.feature && (
+    <section class="section section--rule">
+      <div class="wrap feature">
+        <div class={`f-photos f-photos--${featurePhotos.length}`}>
+          {featurePhotos.map((ph, i) => <Photo src={ph.src} alt={ph.alt} ratio={featurePhotos.length > 1 ? (i ? '3/5' : '4/5') : '4/3'} sizes="(max-width: 900px) 60vw, 30vw" />)}
+        </div>
+        <div class="f-copy">
+          <h2>{ind.feature.title}</h2>
+          <p class="lead">{ind.feature.text}</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {ind.cover && <StatementBand title="We’ve got you covered." items={[...ind.cover, ...(ind.after ? [['Evenings and weekends', `Response Coordinators cover ${ind.after}.`]] : [])]} />}
 
 
   <section class="section section--tint">
@@ -77,6 +107,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
     </div>
   </section>
 
+
   {open.length > 0 && (
     <section class="section" data-isl-live="open">
       <div class="wrap">
@@ -85,63 +116,46 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
           <p class="lead"><a href={url(`/find-work/?industry=${ind.slug}`)}>See all {open.length}</a></p>
         </div>
         <div class="list">{open.slice(0, 6).map((j) => <JobRow job={j} />)}</div>
+        <p class="aside">Nothing that fits? <a href={links.resume}>Send your resume</a> and we’ll call when something does.</p>
       </div>
     </section>
   )}
 
-  <section class="section section--rule">
+
+  <!-- Tools and reading: one row (two tools, two articles), so the end of the page isn't a stack of lists -->
+  <section class="section">
     <div class="wrap">
-      <div class="section-head"><h2>Who you’ll talk to</h2></div>
-      <ul class="local" style={`--n:${local.length}`}>
-        {local.map((l) => (
-          <li>
-            <p class="l-prov">{l.label}</p>
-            <p class="l-name">{l.person?.name ?? `${l.office.city} office`}</p>
-            <a class="l-tel" href={tel(l.person?.phone || l.office.phone)}>{l.person?.phone || l.office.phone}</a>
-          </li>
-        ))}
-      </ul>
+      <div class="section-head"><h2>Tools and reading</h2></div>
+      <ul class="read">{useful.map((u) => <li><a href={u.url}><span class="read-k">{u.kind}</span><span class="read-t">{u.title}</span></a></li>)}</ul>
     </div>
   </section>
 
-  <section class="section section--rule more-sec">
-    <div class="wrap more-grid">
-      {reading.length > 0 && <div>
-        <h2 class="h">Reading</h2>
-        <ul class="links">{reading.map((p) => <li><a href={p.url}>{p.title}</a></li>)}</ul>
-      </div>}
-      <div>
-        <h2 class="h">Other industries</h2>
-        <ul class="links">{others.map((i) => <li><a href={url(`/industries/${i.slug}/`)}>{i.name}</a></li>)}</ul>
-      </div>
-    </div>
-  </section>
+  <IndustriesRow title="Other industries" exclude={ind.slug} />
 
-  <CtaBand title={`Need ${shortName} staff?`} href={hireHref} label="Request workers" />
+  <CtaBand title={ind.cta || `Need ${shortName} staff?`} href={hireHref} label="Request workers" service="contract"
+    secondary={{ href: `/find-work/?industry=${ind.slug}`, label: 'Find work' }} contacts={contacts} />
 </Base>
 
 <style>
   .h { font-size: var(--fs-h3); margin-bottom: var(--s4); }
-  .roles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s5); border-top: 1.5px solid var(--ink); } /* the full width now: three columns */
-  .roles li { padding: var(--s3) var(--s3) var(--s3) 0; border-bottom: 1px solid var(--line); font-weight: var(--fw-bold); }
-  .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
-  .links { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
-  .links li { border-bottom: 1px solid var(--line); }
-  .links a { display: block; padding-block: var(--s3); font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; }
-  .links a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
-  .more { display: inline-block; margin-top: var(--s4); font-weight: var(--fw-bold); }
+  .aside { margin: var(--s5) 0 0; color: var(--ink-soft); }
+  .aside a { font-weight: var(--fw-bold); }
+  .feature { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .f-photos { display: grid; gap: 6px; }
+  .f-photos--2 { grid-template-columns: 4fr 3fr; align-items: end; }
+  .f-copy h2 { margin-bottom: var(--s4); }
+  /* The roles read on from the intro above, at the same size: a short gap, like a new paragraph */
+  .roles-sec { padding-top: clamp(2rem, 4vw, 3rem); }
+  .read { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); }
+  .read a { display: grid; align-content: start; gap: var(--s3); height: 100%; border-top: 1.5px solid var(--ink); padding-top: var(--s4); color: var(--ink); text-decoration: none; }
+  .read-k { font-size: var(--fs-small); color: var(--ink-soft); }
+  .read-t { font-size: clamp(1.35rem, 1rem + 0.9vw, 1.9rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.15; transition: color 0.2s var(--ease); }
+  .read a:hover .read-t { color: var(--accent); }
   .jh .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
   .list { border-top: 1.5px solid var(--ink); background: var(--paper); }
-  .local { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: var(--s5); }
-  .local li { border-top: 1.5px solid var(--ink); padding-top: var(--s3); display: grid; gap: 2px; }
-  .l-prov { margin: 0; font-size: var(--fs-small); color: var(--ink-soft); }
-  .l-name { margin: 0; font-weight: var(--fw-bold); }
-  .l-tel { font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
   @media (max-width: 900px) {
-    .more-grid { grid-template-columns: 1fr; }
-    .local { grid-template-columns: 1fr 1fr; }
-    .roles { grid-template-columns: 1fr 1fr; }
+    .read { grid-template-columns: 1fr 1fr; row-gap: var(--s6); }
+    .feature { grid-template-columns: 1fr; }
     .jh .lead { justify-self: start; }
   }
-  @media (max-width: 480px) { .roles { grid-template-columns: 1fr; } }
 </style>

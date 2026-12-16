@@ -36,14 +36,12 @@ const searchable = [job.title, field, job.city, areaLabel, job.province, provinc
   .job {
     position: relative;
     display: grid; grid-template-columns: minmax(0, 2.2fr) 0.9fr 1.2fr 13rem; /* fixed last column, so every row lines up */ gap: var(--s4); align-items: center;
-    padding: var(--s5) 0 var(--s5) var(--s5);
+    padding: var(--s5) 0;
     border-bottom: 1px solid var(--line);
     transition: background-color 150ms var(--ease);
   }
-  .job::before { content: ''; position: absolute; left: 0; top: var(--s4); bottom: var(--s4); width: 4px; }
-  .job--contract::before { background: var(--contract); }
-  .job--direct::before { background: var(--direct); }
-  .job:hover { background: var(--mist); }
+  .job:hover { background: var(--mist); box-shadow: calc(-1 * var(--s4)) 0 0 var(--mist), var(--s4) 0 0 var(--mist); } /* the tint reaches a little past the text on both sides */
+  @media (hover: none) { .job:hover { background: none; box-shadow: none; } }
 
   .job p { margin: 0; } /* the site's paragraph spacing doesn't belong inside a row */
   h3 { font-size: var(--fs-h3); }
@@ -53,7 +51,7 @@ const searchable = [job.title, field, job.city, areaLabel, job.province, provinc
   .pay { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
   .pay--none { color: var(--ink-soft); font-weight: var(--fw-text); }
   .pay-note { display: block; font-size: var(--fs-tiny, 0.8rem); color: var(--ink-soft); font-weight: var(--fw-text); }
-  .end { display: flex; align-items: center; gap: var(--s5); justify-content: flex-end; padding-right: var(--s4); }
+  .end { display: flex; align-items: center; gap: var(--s5); justify-content: flex-end; }
   .posted { font-size: var(--fs-small); color: var(--ink-soft); white-space: nowrap; }
   .apply {
     font-weight: var(--fw-bold); font-size: var(--fs-small); text-decoration: none; white-space: nowrap;
@@ -64,7 +62,7 @@ const searchable = [job.title, field, job.city, areaLabel, job.province, provinc
   /* Phones: title and type on top, then pay with the date under it and Apply beside them,
      so each job takes about a third less height and more of the list fits on screen */
   @media (max-width: 860px) {
-    .job { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'main svc' 'pay apply' 'posted apply'; gap: 2px var(--s4); padding: var(--s4) 0 var(--s4) var(--s4); }
+    .job { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'main svc' 'pay apply' 'posted apply'; gap: 2px var(--s4); padding: var(--s4) 0; }
     .main { grid-area: main; margin-bottom: var(--s3); }
     .svc { grid-area: svc; align-self: start; }
     .pay { grid-area: pay; }

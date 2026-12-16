@@ -52,24 +52,65 @@ export const PEOPLE = {
     handles: "New client requests, all of PEI and the rest of Canada",
     phone: "902-393-3217", email: "chance@integratedstaffing.ca", photo: cdn("ed563cb9-3419-44a3-a7e5-59589393f3c7/Headshot+-+Chance+Skauge.jpg"),
   },
-  skylar: {
-    name: "Skylar Hardwick", first: "Skylar", office: "halifax", slug: "skylar-hardwick",
-    handles: "Job seeker questions, Halifax office",
-    phone: "902-393-2530", email: "skylar@integratedstaffing.ca",
-    photo: cdn("0bd6add1-06f1-4a63-ace6-538e53b49a0c/Integrated+Staffing+Skylar+Hardwick.jpg"),
+  // Job seekers (Josiah, December 16, 2026): contract jobs go to each province's contact, permanent
+  // jobs to the direct hire recruiters. Details from each person's bio (src/data/bios.js).
+  nicole: {
+    name: "Nicole Fudge", first: "Nicole", office: "halifax", slug: "nicole-fudge",
+    handles: "Contract jobs in Nova Scotia and outside Atlantic Canada",
+    phone: "902-237-1603", email: "n.fudge@integratedstaffing.ca",
+    photo: cdn("ef4581bc-24d6-4baf-9720-e7633a7936d1/websized-mdwed_2022_0128_1.jpg"),
+  },
+  carrie: {
+    name: "Carrie Fullarton", first: "Carrie", office: "moncton", slug: "carrie-fullarton",
+    handles: "Contract jobs in New Brunswick",
+    phone: "506-851-9352", email: "carrie@integratedstaffing.ca",
+    photo: cdn("d54271f1-1eb7-4dfa-8743-5e586e637316/Carrie+F.+Headshot"),
+  },
+  megan: {
+    name: "Megan Ferguson", first: "Megan", office: "charlottetown", slug: "megan-ferguson",
+    handles: "Contract jobs in PEI",
+    phone: "902-393-0432", email: "megan@integratedstaffing.ca",
+    photo: cdn("e09b703e-98d4-4fcd-81ee-784e873d0f3e/Headshot+-+Megan+Ferguson.jpg"),
+  },
+  evan: {
+    name: "Evan Way", first: "Evan", office: "st-johns", slug: "evan-way",
+    handles: "Contract jobs in Newfoundland and Labrador",
+    phone: "709-689-3533", email: "evan@integratedstaffing.ca",
+    photo: cdn("e87ae312-c01f-4440-b72c-e83ed212cecc/1.png"),
+  },
+  kayla: {
+    name: "Kayla Jamieson", first: "Kayla", office: "halifax", slug: "kayla-jamieson",
+    handles: "Permanent jobs, all of Canada",
+    phone: "902-499-2125", email: "k.jamieson@integratedstaffing.ca",
+    photo: cdn("3be903e7-f0fd-423d-8b33-5562545360b9/integrated_sept2026_0229.jpg"),
+  },
+  lisa: {
+    name: "Lisa Laviolette", first: "Lisa", office: "halifax", slug: "lisa-laviolette",
+    handles: "Permanent jobs, all of Canada",
+    phone: "902-877-3624", email: "lisa@integratedstaffing.ca",
+    photo: cdn("967f478a-b4c1-4236-8703-48d355f1cce2/d247e9aa-54c1-4a72-b108-ab50880696c2.jpg"),
   },
 };
 
 // audience: "employer" | "seeker"; service: "contract" | "direct" | "unsure"; office: a key from OFFICES.
-// Leave a field out to match anything.
+// Leave a field out to match anything. The first rule that matches wins. also: a second person to
+// name beside the first (permanent jobs have two recruiters).
 export const RULES = [
   { audience: "employer", service: "direct", person: "zowie" },   // every permanent search, anywhere in Canada
   { audience: "employer", office: "halifax", person: "meg" },          // contract (or unsure) in Nova Scotia
   { audience: "employer", office: "moncton", person: "kelli" },        // New Brunswick
   { audience: "employer", office: "saint-john", person: "kelli" },
   { audience: "employer", office: "charlottetown", person: "chance" }, // PEI
-  { audience: "seeker", office: "halifax", person: "skylar" },
-  // Anything else (including Newfoundland and Labrador) falls through to the office's main line.
+  // Job seekers: permanent jobs anywhere, then contract jobs by the office that covers the town,
+  // and Nicole for anywhere else (outside Atlantic Canada, or no place given)
+  { audience: "seeker", service: "direct", person: "kayla", also: "lisa" },
+  { audience: "seeker", office: "halifax", person: "nicole" },
+  { audience: "seeker", office: "moncton", person: "carrie" },
+  { audience: "seeker", office: "saint-john", person: "carrie" },
+  { audience: "seeker", office: "charlottetown", person: "megan" },
+  { audience: "seeker", office: "st-johns", person: "evan" },
+  { audience: "seeker", person: "nicole" },
+  // Anything else (employers in Newfoundland and Labrador) falls through to the office's main line.
 ];
 
 // ---- Who looks after what inside ISL ----------------------------------
@@ -183,6 +224,7 @@ export function officeFor(place) {
  *   -> { person, office, unavailable }
  *   person:      an entry from PEOPLE, or null (then use the office's main line)
  *   office:      the office that covers the place (or the person's office)
+ *   also:        a second person to name beside the first, or null
  *   unavailable: always null now (kept so older callers still work)
  */
 export function route({ audience = "employer", service = "unsure", place = null } = {}) {
@@ -198,7 +240,8 @@ export function route({ audience = "employer", service = "unsure", place = null 
     (!r.service || r.service === service) &&
     (!r.office || r.office === office?.key));
   const person = rule?.person ? PEOPLE[rule.person] : null;
-  return { person, office: office || (person ? OFFICES[person.office] : OFFICES.halifax), unavailable: null };
+  const also = rule?.also ? PEOPLE[rule.also] : null;
+  return { person, also, office: office || (person ? OFFICES[person.office] : OFFICES.halifax), unavailable: null };
 }
 
 // ---- Accountant Staffing and Administrative Staffing ---------------------

@@ -1,0 +1,109 @@
+---
+// ROLLING ROLES (Dec 2026): "We fill [role]." with the role rolling up to the next one every two seconds,
+// and the full list underneath as an index: one role per cell in even columns, each on a hairline, so
+// the section has two sizes only (the sentence and body text) and every edge sits on the page grid.
+// <RollingRoles roles={[...]} also={[...]} />   also: an optional second list (e.g. roles recruited permanently)
+//
+// How the roll works: the roles sit in a tall column inside a one-line window with the overflow hidden.
+// Every two seconds the column slides up so the next role shows in the window, and the window narrows
+// or widens to fit it. The last role in the column is a copy of the first, so after it the column jumps
+// back to the top with no animation, and nobody can see the jump: an endless loop.
+// It only rolls while it's on screen. With reduced motion it shows one role and stays still.
+//
+// No role ever wraps onto a second line. Once the fonts load, the script measures every role and sets
+// the sentence's size so this page's longest role fits on one line (down to 72% of the design size).
+// A role that still wouldn't fit (a long one on a phone) shrinks on its own just enough to fit.
+const { roles, also, alsoLabel = 'Also recruited permanently', alsoLink } = Astro.props;
+
+// Mixed up (the same way on every build), so the roll doesn't run through one kind of role at a time
+const mixed = (() => {
+  const a = roles.slice(); let s = 9;
+  for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+})();
+// Mid-sentence, a role starts lower case, unless it begins with a capital that belongs (HSE, Class 1)
+const inSentence = (r) => (/^[A-Z][a-z]/.test(r) && !/^Class\b/.test(r) ? r[0].toLowerCase() + r.slice(1) : r);
+---
+<div class="rr">
+  <h2 class="visually-hidden">Roles we fill</h2>
+  <p class="roll" aria-hidden="true"><span class="roll-lead">We fill </span><span class="roll-win" data-roll><span class="roll-list">{[...mixed, mixed[0]].map((r) => <span class="roll-item">{inSentence(r)}<span class="dot">.</span></span>)}</span></span></p>
+  <ul class="roll-all">{roles.map((r) => <li>{r}</li>)}</ul>
+  {also && <div class="roll-also">
+    <p class="also-head"><strong>{alsoLabel}</strong>{alsoLink && <a href={alsoLink.href}>{alsoLink.label}</a>}</p>
+    <ul class="roll-all">{also.map((r) => <li>{r}</li>)}</ul>
+  </div>}
+</div>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-roll]').forEach((win) => {
+    const list = win.firstElementChild as HTMLElement;
+    const items = [...list.children] as HTMLElement[];
+    let i = 0, timer = 0;
+
+    // Size the window to the role showing (its width, and its height if a long role wraps on a phone)
+    const fit = () => { win.style.width = `${items[i].offsetWidth}px`; win.style.height = `${items[i].offsetHeight}px`; };
+    const place = (animate: boolean) => {
+      list.style.transition = animate ? 'transform 0.7s cubic-bezier(0.7, 0, 0.2, 1)' : 'none';
+      list.style.transform = `translateY(${-items[i].offsetTop}px)`;
+      fit();
+    };
+    // Fit: the sentence size for the longest role, then any role still too wide shrinks itself
+    const roll = win.parentElement as HTMLElement;
+    const lead = roll.querySelector('.roll-lead') as HTMLElement;
+    const fitSizes = () => {
+      roll.style.fontSize = ''; items.forEach((el) => (el.style.fontSize = ''));
+      const base = parseFloat(getComputedStyle(roll).fontSize);
+      const ownLine = getComputedStyle(win).display === 'block'; // phones: the role sits under "We fill"
+      const room = () => roll.clientWidth - (ownLine ? 0 : lead.offsetWidth) - 2;
+      const longest = Math.max(...items.map((el) => el.offsetWidth));
+      const scale = Math.max(0.72, Math.min(1, room() / longest));
+      roll.style.fontSize = `${base * scale}px`;
+      const space = room();
+      items.forEach((el) => { if (el.offsetWidth > space) el.style.fontSize = `${(space / el.offsetWidth).toFixed(3)}em`; });
+      place(false);
+    };
+
+    const next = () => {
+      i += 1;
+      place(true);
+      if (i === items.length - 1) setTimeout(() => { i = 0; place(false); }, 750); // the copy of the first: jump back
+    };
+    place(false);
+    document.fonts.ready.then(fitSizes);
+    let rt = 0;
+    addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(fitSizes, 150); });
+    if (still) return;
+
+    // Roll only while it's on screen
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) timer = window.setInterval(next, 2000);
+    }).observe(win);
+  });
+</script>
+
+<style>
+  .roll { font-size: var(--fs-statement); font-weight: var(--fw-light); letter-spacing: -0.035em; line-height: 1.16; margin: 0 0 clamp(2.5rem, 5vw, 4rem); }
+  .roll-win {
+    display: inline-block; vertical-align: bottom; height: 1.16em; max-width: 100%; overflow: hidden; color: var(--accent);
+    transition: width 0.7s cubic-bezier(0.7, 0, 0.2, 1), height 0.7s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .roll-list { display: block; }
+  .roll-item { display: block; width: max-content; white-space: nowrap; }
+  .dot { color: var(--ink); }
+  /* The index: four even columns, read across; a row of cells shares one hairline */
+  .roll-all { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--s5); border-bottom: 1px solid var(--line); }
+  .roll-all li { border-top: 1px solid var(--line); padding: 0.85rem 0; font-size: var(--fs-body); line-height: 1.35; color: var(--ink); }
+  .roll-also { margin-top: var(--s7); }
+  .also-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); margin: 0 0 var(--s3); }
+  .also-head strong { font-weight: var(--fw-bold); }
+  .also-head a { font-weight: var(--fw-bold); font-size: var(--fs-small); }
+  @media (max-width: 1100px) { .roll-all { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .roll-all { grid-template-columns: 1fr 1fr; } .roll-all li { font-size: var(--fs-small); padding: 0.7rem 0; } }
+  /* Phones: the role gets its own line under "We fill" */
+  @media (max-width: 600px) {
+    .roll-win { display: block; }
+  }
+</style>

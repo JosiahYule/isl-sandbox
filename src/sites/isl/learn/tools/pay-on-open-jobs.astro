@@ -8,10 +8,12 @@
 // vertical line in each row is the middle (median) pay for that family. The table below
 // carries the same numbers for anyone who'd rather read than look.
 // Filters (province, type) redraw the rows and the table from the dots that remain.
-// Check an offer: pick a role family and a pay figure; a line marks it on that row and the
-// readout says how many of the open jobs it beats. The filters and the offer live in the
+// Check an offer: pick a role family and a pay figure (hourly, or a salary: "55k", "$55,000");
+// a line marks it on that row and the readout places it: below most offers, below or above the
+// middle, or in the top quarter, with what it would take to reach the middle and the top quarter. The filters and the offer live in the
 // address (?province=NB&family=Drivers&offer=21), so a view can be shared.
 // Pick a province and a line marks its minimum wage (src/lib/minwage.js) on every row.
+import CtaBand from '../../../../components/CtaBand.astro';
 import Base from '../../../../layouts/Base.astro';
 import PageHero from '../../../../components/PageHero.astro';
 import { jobs, snapshotDate } from '../../../../data/jobs.js';
@@ -69,9 +71,9 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
           <select name="family">{rows.map((r) => <option value={r.family}>{r.family}</option>)}</select>
         </label>
         <label class="o-field"><span>Pay</span>
-          <span class="o-money"><span aria-hidden="true">$</span><input name="offer" type="number" inputmode="decimal" min="0" step="0.25" placeholder="per hour, or a salary" /></span>
+          <span class="o-money"><span aria-hidden="true">$</span><input name="offer" type="text" inputmode="decimal" autocomplete="off" placeholder="21.50 or 55k" /></span>
         </label>
-        <p class="o-out" aria-live="polite" data-offer-out></p>
+        <div class="o-out" aria-live="polite" data-offer-out hidden><strong class="o-verdict" data-verdict></strong><span class="o-detail" data-detail></span></div>
       </form>
 
       <!-- A figure, not role="img": its dots are links, and an image can't contain links -->
@@ -117,24 +119,11 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
       </table>
       </div>
 
-      <p class="note">{counted} of our {jobs.length} open jobs, as of {snapshotDate}. {left > 0 && `${left} without a stated pay, or with only a part-time yearly figure, aren’t shown. `}Salaries are shown per hour over a 2,080-hour year. Select a dot to open that job. Minimum wages: {Object.entries(MIN_WAGE).map(([k, m], i) => <>{i > 0 && ', '}{k === 'PE' ? 'PEI' : k} ${m.rate.toFixed(2)}</>)}, the general rate in each province today.</p>
+      <p class="note">{counted} of our {jobs.length} open jobs with a stated pay, as of {snapshotDate}. Salaries are per hour over a 2,080-hour year.</p>
     </div>
   </section>
 
-  <section class="section section--tint">
-    <div class="wrap two">
-      <div>
-        <h2>Hiring for one of these?</h2>
-        <p class="lead">Tell us the role and where. A recruiter replies within one business day.</p>
-        <a class="go" href={url('/hire/')}>Request talent</a>
-      </div>
-      <div>
-        <h2>Looking for work?</h2>
-        <p class="lead">Every job above is open now, with more added each week.</p>
-        <a class="go go--ink" href={url('/find-work/')}>See open jobs</a>
-      </div>
-    </div>
-  </section>
+  <CtaBand title="Hiring for one of these?" secondary={{ href: '/find-work/', label: 'See open jobs' }} />
 </Base>
 
 <script>
@@ -157,7 +146,7 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
   const offerIn = offerForm.elements.namedItem('offer') as HTMLInputElement;
   const offerOut = root.querySelector<HTMLElement>('[data-offer-out]')!;
   if ([...famSel.options].some((o) => o.value === params.get('family'))) famSel.value = params.get('family')!;
-  if (Number(params.get('offer')) > 0) offerIn.value = params.get('offer')!;
+  if (Number(params.get('offer')) > 0) offerIn.value = params.get('offer')!; // the figure as typed: 21.5 or 55000
   const PROV_NAME: Record<string, string> = { NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'PEI', NL: 'Newfoundland and Labrador', OTHER: 'the rest of Canada' };
 
   // The province's minimum wage, from its chip
@@ -200,40 +189,65 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
     offer();
   }
 
+  // What was typed, as dollars: "21.50", "$55,000", "55k" (a figure of 1,000 or more is a salary)
+  const parseOffer = (raw: string) => {
+    const t = raw.toLowerCase().replace(/[\s$,]/g, '');
+    const m = t.match(/^(\d+(?:\.\d+)?)(k)?/);
+    if (!m) return 0;
+    return Number(m[1]) * (m[2] ? 1000 : 1);
+  };
+  // The value p of the way up a sorted list (0.5: the middle), between neighbours where needed
+  const quantile = (xs: number[], p: number) => { const s = [...xs].sort((a, b) => a - b); const i = (s.length - 1) * p; const lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo); };
+  const money2 = (v: number) => `$${v.toFixed(2)}`;
+
   // Where an offer sits among the open jobs in one family (with the filters applied)
   function offer() {
     chart.querySelectorAll<HTMLElement>('[data-offer-line]').forEach((l) => (l.hidden = true));
-    let v = Number(offerIn.value);
+    const typed = parseOffer(offerIn.value);
+    let v = typed;
     const fam = famSel.value;
     const q = new URLSearchParams();
     if (prov) q.set('province', prov);
     if (type) q.set('type', type);
-    if (v > 0) { q.set('family', fam); q.set('offer', String(v)); }
+    if (v > 0) { q.set('family', fam); q.set('offer', String(typed)); }
     history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
-    if (!(v > 0)) { offerOut.textContent = ''; return; }
+    const say = (verdict: string, detail: string) => {
+      offerOut.hidden = !verdict && !detail;
+      offerOut.querySelector('[data-verdict]')!.textContent = verdict;
+      offerOut.querySelector('[data-detail]')!.textContent = detail;
+    };
+    if (!(v > 0)) { say('', ''); return; }
     const salary = v >= 1000;
-    const typed = v;
     if (salary) v = v / 2080; // a yearly salary, compared per hour like the chart
     const row = [...chart.querySelectorAll<HTMLElement>('[data-row]')].find((r) => r.querySelector('.fam-name')!.textContent === fam)!;
     const vals = [...row.querySelectorAll<HTMLElement>('.dot')].filter((d) => !d.hidden).map((d) => Number(d.dataset.v));
-    const where = [type === 'contract' ? 'contract' : type === 'direct' ? 'permanent' : '', fam.toLowerCase(), 'jobs', prov ? `in ${PROV_NAME[prov]}` : ''].filter(Boolean).join(' ');
-    if (!vals.length) { offerOut.textContent = `No open ${where} to compare with. Try All.`; return; }
-    const min = prov ? minFor(prov) : 0;
-    const fig0 = salary ? `$${Math.round(typed).toLocaleString('en-CA')} a year (${perHour(v)})` : perHour(v);
-    if (min && v < min) {
-      offerOut.textContent = `${fig0} is below ${PROV_NAME[prov]}’s minimum wage of $${min.toFixed(2)} an hour.`;
-      const l = row.querySelector<HTMLElement>('[data-offer-line]')!; l.style.left = `${x(v)}%`; l.hidden = false;
-      return;
-    }
-    const below = vals.filter((x) => x < v).length;
-    const same = vals.filter((x) => Math.abs(x - v) < 0.005).length;
+    const where = [type === 'contract' ? 'contract' : type === 'direct' ? 'permanent' : '', fam.toLowerCase(), vals.length === 1 ? 'job' : 'jobs', prov ? `in ${PROV_NAME[prov]}` : ''].filter(Boolean).join(' ');
+    if (!vals.length) { say('Nothing to compare with', `No open ${where} with these filters. Try All.`); return; }
     const fig = salary ? `$${Math.round(typed).toLocaleString('en-CA')} a year (${perHour(v)})` : perHour(v);
-    offerOut.textContent = below === vals.length ? `${fig} is above every one of our ${vals.length} open ${where}.`
-      : below === 0 && !same ? `${fig} is below every one of our ${vals.length} open ${where}.`
-      : `${fig} is higher than ${below} of our ${vals.length} open ${where}${same ? `, and level with ${same}` : ''}. The middle is ${perHour(median(vals))}.`;
     const line = row.querySelector<HTMLElement>('[data-offer-line]')!;
     line.style.left = `${x(v)}%`;
     line.hidden = false;
+    // Below the province's floor (or, with every province shown, the lowest floor in the region)
+    const floor = prov ? minFor(prov) : 0;
+    if (floor && v < floor) { say('Below minimum wage', `${fig} is under ${PROV_NAME[prov]}’s ${money2(floor)} an hour.`); return; }
+
+    const n = vals.length;
+    const below = vals.filter((x) => x < v - 0.005).length;
+    const same = vals.filter((x) => Math.abs(x - v) < 0.005).length;
+    const share = (below + same / 2) / n; // how far up the open jobs this offer sits
+    const mid = median(vals), top = quantile(vals, 0.75);
+    const verdict = below === n ? 'Above every open job'
+      : below === 0 && !same ? 'Below every open job'
+      : share >= 0.75 ? 'In the top quarter'
+      : share >= 0.5 ? 'Above the middle'
+      : share >= 0.25 ? 'Below the middle'
+      : 'Below most offers';
+    const parts = [`${fig} is higher than ${below} of our ${n} open ${where}${same ? `, and level with ${same}` : ''}.`];
+    if (v < mid - 0.005) parts.push(`The middle is ${perHour(mid)}, ${money2(mid - v)} an hour more.`);
+    else parts.push(`The middle is ${perHour(mid)}.`);
+    // A top quarter only means something with a few jobs to rank
+    if (n >= 4 && v < top - 0.005) parts.push(`The top quarter starts at ${perHour(top)}.`);
+    say(verdict, parts.join(' '));
   }
   offerForm.addEventListener('input', offer);
 
@@ -286,7 +300,7 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
   .lg--mid::before { width: 2px; height: 16px; background: var(--ink); }
 
   /* Check an offer: one line of inputs, the readout beside them */
-  .offer { display: grid; grid-template-columns: auto minmax(12rem, 16rem) minmax(9rem, 12rem) 1fr; align-items: end; gap: var(--s3) var(--s4); margin: 0 0 var(--s6); padding: var(--s4) var(--s5); background: var(--mist); }
+  .offer { display: grid; grid-template-columns: auto minmax(12rem, 16rem) minmax(9rem, 12rem) 1fr; align-items: end; gap: var(--s3) var(--s5); margin: 0 0 var(--s7); padding: var(--s5) 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); }
   .o-title { margin: 0 var(--s3) 0.7rem 0; font-weight: var(--fw-bold); }
   .o-field { display: grid; gap: var(--s1); font-size: var(--fs-small); font-weight: var(--fw-bold); }
   .o-field select, .o-field input { font: inherit; font-size: var(--fs-body); font-weight: var(--fw-text); padding: 0.55rem 0.7rem; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); width: 100%; }
@@ -294,7 +308,11 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
   .o-money { position: relative; display: block; }
   .o-money > span { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: var(--ink-soft); font-weight: var(--fw-text); }
   .o-money input { padding-left: 1.5rem; }
-  .o-out { margin: 0 0 0.6rem; min-height: 1.5em; font-weight: var(--fw-bold); }
+  /* The verdict: a few light words, large, with the figures under them */
+  .o-out { display: grid; gap: var(--s1); margin: 0; padding-left: var(--s5); border-left: 1px solid var(--line); align-self: stretch; align-content: end; }
+  .o-out[hidden] { display: none; }
+  .o-verdict { font-size: clamp(1.35rem, 1rem + 0.9vw, 1.9rem); font-weight: var(--fw-light); letter-spacing: -0.03em; line-height: 1.15; color: var(--accent); }
+  .o-detail { font-size: var(--fs-small); color: var(--ink-soft); line-height: 1.5; }
   .offer-line { position: absolute; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: var(--accent); z-index: 3; pointer-events: none; }
   .offer-line[hidden] { display: none; }
   /* The province's minimum wage: a dark line through every row, labelled once on the first */
@@ -373,6 +391,7 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
     .legend { margin-left: 0; width: 100%; }
     .offer { order: 1; grid-template-columns: 1fr; margin-bottom: var(--s6); }
     .o-title, .o-out { grid-column: 1 / -1; margin: 0; }
+    .o-out { padding: var(--s4) 0 0; border-left: 0; border-top: 1px solid var(--line); }
     .two { grid-template-columns: 1fr; }
     .table th, .table td { padding-inline: var(--s2); font-size: var(--fs-small); }
   }

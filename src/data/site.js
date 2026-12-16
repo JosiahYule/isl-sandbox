@@ -24,6 +24,8 @@ const ga4 = { isl: import.meta.env.PUBLIC_ISL_GA4_ID, as: import.meta.env.PUBLIC
 const endpoints = { isl: import.meta.env.PUBLIC_ISL_REQUEST_ENDPOINT, as: import.meta.env.PUBLIC_AS_REQUEST_ENDPOINT, ads: import.meta.env.PUBLIC_ADS_REQUEST_ENDPOINT };
 export const analytics = { ...current.analytics, ga4: ga4[BRAND] || current.analytics?.ga4 || '' };
 export const forms = { ...current.forms, requestEndpoint: endpoints[BRAND] || current.forms?.requestEndpoint || '', referralEndpoint: (BRAND === 'isl' && import.meta.env.PUBLIC_ISL_REFERRAL_ENDPOINT) || current.forms?.referralEndpoint || '',
+  // The contact page's message form (all three brands; a Formspree address works as it is)
+  contactEndpoint: import.meta.env.PUBLIC_CONTACT_ENDPOINT || current.forms?.contactEndpoint || '',
   // The chat's job alerts (ISL only: its job feed is live) and its log of messages it couldn't understand (all three brands)
   alertsEndpoint: (BRAND === 'isl' && import.meta.env.PUBLIC_ISL_ALERTS_ENDPOINT) || current.forms?.alertsEndpoint || '',
   chatMissEndpoint: import.meta.env.PUBLIC_CHAT_MISS_ENDPOINT || current.forms?.chatMissEndpoint || '',

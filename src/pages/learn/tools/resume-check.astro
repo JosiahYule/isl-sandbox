@@ -4,6 +4,7 @@
 // It also lists the open jobs the resume fits best (rankJobs), and, optionally, compares it with
 // one job to show which of that job's key terms the resume mentions.
 // Everything runs in the browser; the resume is never sent or saved.
+import CtaBand from '../../../components/CtaBand.astro';
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import { jobs } from '../../../data/jobs.js';
@@ -16,8 +17,8 @@ import { links } from '../../../data/site.js';
 const jobTerms = jobs.map((j) => ({ id: j.id, title: j.title, place: [j.city, j.province].filter(Boolean).join(', '), label: `${j.title}, ${[j.city, j.province].filter(Boolean).join(' ')}`, url: j.url, pay: j.pay, type: j.type, terms: keywordsFor(j) }));
 const groups = [...new Set(CHECKS.map((c) => c.group))];
 ---
-<Base live title="Resume check" description="Paste your resume for a score and the fixes that matter most to recruiters. It never leaves your browser." assistantMode="seeker">
-  <PageHero compact title="Resume check." lead="Paste your resume for a score, the fixes that matter most and the open jobs it fits. It never leaves your browser." />
+<Base live title="Resume check" description="Paste your resume for a score and the fixes that matter most to recruiters." assistantMode="seeker">
+  <PageHero compact title="Resume check." lead="Paste your resume for a score, the fixes that matter most and the open jobs it fits." />
 
   <section class="tool" data-resume>
     <div class="wrap grid">
@@ -35,7 +36,7 @@ const groups = [...new Set(CHECKS.map((c) => c.group))];
         </label>
         <button type="button" class="go" data-run>Check my resume</button>
         <p class="need" data-need hidden>Paste your resume above first, then check it.</p>
-        <p class="private">Nothing is sent or saved. The check runs on this page only.</p>
+        <p class="private">Nothing is sent or saved.</p>
       </form>
 
       <div class="out" aria-live="polite">
@@ -78,18 +79,7 @@ const groups = [...new Set(CHECKS.map((c) => c.group))];
     </div>
   </section>
 
-  <section class="section section--tint">
-    <div class="wrap next">
-      <div>
-        <h2>Ready to apply?</h2>
-        <p class="lead">See every job we’re hiring for, or send your resume and we’ll contact you when something fits.</p>
-      </div>
-      <div class="next-go">
-        <a class="go" href={url('/find-work/')}>See open jobs</a>
-        <a class="textlink" href={links.resume}>Send your resume</a>
-      </div>
-    </div>
-  </section>
+  <CtaBand title="Ready to apply?" text="See every job we’re hiring for, or send your resume and we’ll contact you when something fits." href="/find-work/" label="See open jobs" people={false} secondary={{ href: links.resume, label: 'Send your resume' }} />
 
   <script type="application/json" id="job-terms" set:html={htmlJson(jobTerms)} />
 </Base>
@@ -143,6 +133,8 @@ const groups = [...new Set(CHECKS.map((c) => c.group))];
       const b = document.createElement('strong'); b.textContent = f.label;
       const p = document.createElement('span'); p.textContent = f.fix;
       el.append(b, p);
+      // The visitor's own lines that caused it, so the fix points at something they can find
+      for (const qt of f.quotes) { const qq = document.createElement('q'); qq.textContent = qt; el.append(qq); }
       return el;
     }));
     $('[data-fixes-wrap]').hidden = !r.fixes.length;
@@ -155,7 +147,7 @@ const groups = [...new Set(CHECKS.map((c) => c.group))];
       const el = document.createElement('li');
       el.className = `fit-${f.type}`;
       const a = document.createElement('a'); a.href = f.url; a.textContent = f.title;
-      const meta = document.createElement('span'); meta.className = 'fit-meta'; meta.textContent = [f.place, f.pay].filter(Boolean).join(' · ');
+      const meta = document.createElement('span'); meta.className = 'fit-meta'; meta.textContent = [f.type === 'direct' ? 'Permanent' : 'Contract', f.place, f.pay].filter(Boolean).join(' · ');
       const why = document.createElement('span'); why.className = 'fit-why'; why.textContent = `Mentions ${f.found.slice(0, 4).join(', ')}`;
       const fit = document.createElement('span'); fit.className = 'fit-bar'; fit.setAttribute('aria-hidden', 'true');
       const fill = document.createElement('span'); fill.style.width = `${Math.round(Math.min(1, f.fit) * 100)}%`; fit.append(fill);
@@ -219,6 +211,9 @@ const groups = [...new Set(CHECKS.map((c) => c.group))];
   .fixes :global(li)::before { content: counter(fix); grid-row: span 2; font-weight: var(--fw-bold); color: var(--accent); font-variant-numeric: tabular-nums; }
   .fixes :global(strong) { grid-column: 2; }
   .fixes :global(span) { grid-column: 2; color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.5; }
+  /* Their own words, quoted: set off by a rule so they read as found, not as advice */
+  .fixes :global(q) { grid-column: 2; display: block; margin-top: var(--s2); padding-left: var(--s3); border-left: 2px solid var(--line); font-size: var(--fs-small); color: var(--ink); quotes: '“' '”'; }
+  .fixes :global(q + q) { margin-top: var(--s1); }
 
   .terms { list-style: none; margin: var(--s3) 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
   .terms :global(li) { font-size: var(--fs-small); font-weight: var(--fw-text); padding: 0.3rem 0.6rem; border: 1.5px solid var(--line); }
@@ -230,8 +225,7 @@ const groups = [...new Set(CHECKS.map((c) => c.group))];
 
   /* Jobs it fits: near-black edge for contract, blue for permanent (the site's colour key) */
   .fits { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .fits :global(li) { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s3); padding: var(--s3) 0 var(--s3) var(--s3); border-bottom: 1px solid var(--line); border-left: 3px solid var(--contract); }
-  .fits :global(li.fit-direct) { border-left-color: var(--direct); }
+  .fits :global(li) { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s3); padding: var(--s4) 0; border-bottom: 1px solid var(--line); }
   .fits :global(a) { font-weight: var(--fw-bold); }
   .fits :global(.fit-meta), .fits :global(.fit-why) { grid-column: 1; font-size: var(--fs-small); color: var(--ink-soft); }
   .fits :global(.fit-cmp) { grid-column: 2; grid-row: 1 / span 3; align-self: center; font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); background: none; border: 1.5px solid var(--ink); padding: 0.35rem 0.7rem; cursor: pointer; }

@@ -1,24 +1,29 @@
 ---
 // ABOUT  →  /about/
+// Rebuilt from Ross's renderings (Dec 2026) in the site's system: title-only hero, the team photo, the
+// white intro band with four figures, the story, his "big enough" line and eight points on the dark,
+// values, the team gallery, awards as a statement band, safety beside a photo, community, then the close.
+// TODO confirm with Ross: 150,000+, award wording, buyout terms, evening and weekend coordinators,
+// Feed Nova Scotia every quarter, donation matching and paid volunteer time.
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
-import Facts from '../../components/Facts.astro';
+import IntroBand from '../../components/IntroBand.astro';
+import Advantage from '../../components/Advantage.astro';
+import StatementBand from '../../components/StatementBand.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Photo from '../../components/Photo.astro';
+import FieldGrid from '../../components/FieldGrid.astro';
 import { url } from '../../lib/url.js';
 import { asset } from '../../lib/img.js';
-import { photos } from '../../data/photos.js';
-import { brand, images, offices, stat, showFigure } from '../../data/site.js';
-import { team } from '../../data/team.js';
+import { photos, stockPhoto } from '../../data/photos.js';
+import { brand, images, offices } from '../../data/site.js';
 
-const years = new Date().getFullYear() - brand.since;
-const reviews = stat('reviews');
-const facts = [
-  [String(years), 'years in business'],
-  [String(offices.length), 'local offices'],
-  [String(team.length), 'recruiters and staff'],
-  // the review count appears on live sites once confirmed (src/brands/isl.js)
-  ...(showFigure(reviews) ? [[reviews.value, 'five-star Google reviews']] : []),
+// The four of Ross's eight points that carry a checkable fact
+const advantage = [
+  [`${offices.length} Atlantic offices`, 'Teams in all four provinces who know their local labour markets.'],
+  ['Decisions made here', 'Local teams decide quickly, without layers of approval.'],
+  ['150,000+ candidates', 'A network built for one hire or a full crew.'],
+  ['Temp to perm, no buyout fee', 'Hire your contractor once the agreed terms are met.'],
 ];
 const values = [
   ['Impact', 'A placement should make a measurable difference for the employer and the person hired.'],
@@ -26,23 +31,54 @@ const values = [
   ['Honesty', 'Clear terms and straight answers, before and after the hire.'],
   ['Communication', 'Responsive at every stage, including after someone starts.'],
 ];
+// Our team: nine photos in a three by three grid. position: where to crop, so faces stay in frame
 const gallery = [
-  [photos.chamberAwards, 'At the Chamber Awards'],
-  [photos.megZowie, 'Meg and Zowie'],
-  [photos.evanFirstYear, "Celebrating Evan's first year"],
-  [photos.chamberTrio, 'Erika, Meg and Shelley at the Chamber Awards'],
-  [photos.christmasTree, 'Beside the office Christmas tree'],
-  [photos.teamMembers, 'Members of the team'],
+  [photos.teamBanners, 'center 40%'],
+  [photos.teamBoat, 'center 65%'],
+  [photos.teamNightOut, 'center 35%'],
+  [photos.chamberAwards, 'center 35%'],
+  [photos.teamFoodBank, 'center 55%'],
+  [photos.teamOfficeVisit, 'center 35%'],
+  [photos.megZowie, 'center 35%'],
+  [photos.teamGolf, 'center 40%'],
+  [photos.chamberTrio, 'center 35%'],
+]
+const awards = [
+  ['Top 50 CEO Hall of Fame', 'Greg White · Atlantic Business Magazine · five-time Top 50 CEO'],
+  ['Best Places to Work', 'Atlantic Business Magazine · consecutive years'],
+  ['Business of the Year, finalist', 'Halifax Chamber of Commerce · two consecutive years'],
+  ['Business Leader of the Year, finalist', 'Ross Argante · Halifax Chamber of Commerce'],
+  ['Partner of the Year', 'ContactNB · 2025'],
+  ['Member and Partner Collaboration', 'ContactNB · 2025'],
 ];
+const community = [
+  ['Volunteering', 'Our Halifax team volunteers with Feed Nova Scotia every quarter, and our other offices support local charities.'],
+  ['Giving together', 'Group blood donations, Progress Club events and local fundraisers.'],
+  ['Donation matching', 'We match what our staff give to the causes that matter to them.'],
+  ['Paid volunteer time', 'Our staff get paid time off to volunteer.'],
+];
+const safetyPhoto = stockPhoto('safety-crew-vests') // its own photo: field-safety is on the Direct hire page;
 ---
-<Base title="About" description="Contract staffing across Atlantic Canada and permanent recruitment anywhere in Canada. Locally owned and operated in Atlantic Canada since 2013.">
-  <PageHero title="The right fit, for both sides of the hire." lead="We match employers with the people they need: on contract across Atlantic Canada, and permanently anywhere in Canada." />
+<Base title="About" description="Atlantic Canada's largest staffing agency, locally owned since 2013. Contract staffing across Atlantic Canada and permanent recruitment anywhere in Canada.">
+  <PageHero title="Atlantic Canada’s largest staffing agency." />
 
   <div class="wrap team-photo" data-reveal>
     <Photo src={photos.teamTogether.src} alt={photos.teamTogether.alt} ratio="21/9" sizes="(max-width: 1280px) 100vw, 1200px" position="center 85%" eager />
   </div>
 
-  <div class="facts-gap"><Facts facts={facts} /></div>
+  <IntroBand text="Locally owned since 2013, with contract staffing across the four Atlantic provinces and permanent recruitment anywhere in Canada." />
+
+  <section class="section">
+    <div class="wrap story">
+      <h2>Started in Nova Scotia in 2013.</h2>
+      <div class="story-text">
+        <p>From our first office in Nova Scotia, we’ve grown to five offices across all four Atlantic provinces and a direct hire team that recruits anywhere in Canada.</p>
+        <p>Decisions are still made here, by people who know the local labour market.</p>
+      </div>
+    </div>
+  </section>
+
+  <Advantage dark points={advantage} />
 
   <section class="section">
     <div class="wrap">
@@ -55,61 +91,67 @@ const gallery = [
     </div>
   </section>
 
-  <section class="section section--rule">
+  <section class="section">
     <div class="wrap">
-      <div class="section-head section-head--split gal-head"><h2>The people behind the placements</h2><p class="lead"><a href={url('/team/')}>Meet the whole team</a></p></div>
-      <div class="gallery" data-stagger>
-        {gallery.map(([p, caption]) => (
-          <Photo src={p.src} alt={p.alt} ratio="4/3" sizes="(max-width: 900px) 50vw, 33vw" />
-        ))}
+      <div class="section-head section-head--split gal-head"><h2>Our team</h2><p class="lead"><a href={url('/team/')}>Meet the whole team</a></p></div>
+      <FieldGrid open={1} fields={gallery.map(([p, position]) => ({ photo: { src: p.src, alt: p.alt, position } }))} />
+    </div>
+  </section>
+
+  <StatementBand title="Awards" items={awards} />
+
+  <!-- Safety: the same photo-beside-text layout as the industry pages' features -->
+  <section class="section">
+    <div class="wrap feature">
+      {safetyPhoto && <Photo src={safetyPhoto.src} alt={safetyPhoto.alt} ratio="4/3" sizes="(max-width: 900px) 100vw, 50vw" />}
+      <div>
+        <img class="cor" src={asset(images.badgeCor)} alt="" width="48" height="48" loading="lazy" onerror="this.remove()" />
+        <h2>COR certified in NS and NL.</h2>
+        <p class="lead">Our health and safety program covers every worker we place: screening, an orientation before the first shift, and ongoing work with each client on site safety.</p>
       </div>
     </div>
   </section>
 
-  <section class="section section--rule">
+  <section class="section">
     <div class="wrap">
-      <ul class="items recognition">
-        <li class="item rec">
-          <img src={asset(images.badgeBestPlaces)} alt="" width="56" height="56" loading="lazy" onerror="this.remove()" />
-          <div><h3>Best Places to Work</h3><p>Named one of Atlantic Canada’s best places to work by Atlantic Business Magazine.</p></div>
-        </li>
-        <li class="item rec">
-          <img src={asset(images.badgeCor)} alt="" width="56" height="56" loading="lazy" onerror="this.remove()" />
-          <div><h3>COR certified</h3><p>Certificate of Recognition for occupational health and safety.</p></div>
-        </li>
+      <div class="section-head"><h2>In the community</h2></div>
+      <ul class="items" data-stagger>
+        {community.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
       </ul>
     </div>
   </section>
 
-  <CtaBand />
+  <CtaBand secondary={{ href: '/find-work/', label: 'Find work' }} />
 </Base>
 
 <style>
   /* On phones a 21:9 strip makes 40 people tiny, so the frame gets taller */
   @media (max-width: 700px) { .team-photo :global(.frame) { aspect-ratio: 3 / 2 !important; } }
+
+  .story { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .story h2 { margin: 0; }
+  .story-text p { font-size: var(--fs-lead); color: var(--ink-soft); max-width: 52ch; }
+  .story-text p + p { margin-top: var(--s4); }
+
   .gal-head .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
   @media (max-width: 860px) { .gal-head .lead { justify-self: start; } }
-  .facts-gap { margin-top: clamp(3rem, 6vw, 5rem); }
-  .facts-gap :global(.facts-band) { border-top: 1px solid var(--line); }
 
   .values { margin: 0; border-top: 1.5px solid var(--ink); }
   .value { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr); gap: var(--s6); align-items: baseline; padding-block: var(--s5); border-bottom: 1px solid var(--line); }
   .value dt { transition: color 0.25s, transform 0.4s var(--ease); }
   .value:hover dt { color: var(--accent); transform: translateX(6px); }
-  dt { font-weight: var(--fw-bold); font-size: var(--fs-h3); letter-spacing: -0.01em; line-height: 1.25; } /* values sit below their section heading in size */
+  dt { font-weight: var(--fw-bold); font-size: var(--fs-h3); letter-spacing: -0.01em; line-height: 1.25; }
   dd { margin: 0; color: var(--ink-soft); font-size: var(--fs-lead); font-weight: var(--fw-light); max-width: 40ch; }
 
-  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6) var(--s4); }
-  .gallery :global(.frame) { overflow: hidden; }
-  .gallery :global(img) { transition: transform 0.7s var(--ease); }
-  .gallery :global(.photo:hover img) { transform: scale(1.04); }
 
-  .rec { display: flex; gap: var(--s4); align-items: flex-start; }
-  /* The badges are white artwork made for dark backgrounds (as in the footer), so they're inverted to show on white */
-  .rec img { width: 56px; height: 56px; object-fit: contain; flex: none; filter: invert(1); }
+  .feature { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .feature :global(.photo) { margin: 0; }
+  .feature h2 { margin-bottom: var(--s4); }
+  /* The COR badge over the heading. It's white artwork made for dark backgrounds (as in the footer), so it's inverted on white */
+  .cor { display: block; width: 48px; height: 48px; object-fit: contain; filter: invert(1); margin-bottom: var(--s4); }
 
   @media (max-width: 900px) {
+    .story, .feature { grid-template-columns: 1fr; }
     .value { grid-template-columns: 1fr; gap: var(--s2); }
-    .gallery { grid-template-columns: 1fr 1fr; }
   }
 </style>

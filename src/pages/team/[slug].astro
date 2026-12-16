@@ -81,8 +81,8 @@ const hireHref = isDirect || slug === 'zowie-tucker'
     </section>
   )}
 
-  <!-- People with their own hiring panel above already carry the call to action -->
-  {!(contact || isDirect) && <CtaBand />}
+  <!-- Every profile closes with the band; people who take requests get their own service's -->
+  <CtaBand service={isDirect ? 'direct' : contact ? 'contract' : undefined} />
 </Base>
 
 <style>

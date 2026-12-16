@@ -4,6 +4,8 @@
 // Each check has a weight (how much it matters to a recruiter skimming for 30 seconds),
 // a test, and the fix to show when it fails. The score is the share of weight that passes.
 // Failed checks are listed heaviest first, so the visitor knows what to fix first.
+// Where it can, a failed check also quotes the lines that caused it (quote), so the fix points at
+// the visitor's own words rather than a general rule.
 //
 // keywordsFor() picks the terms a recruiter would look for in one of our postings:
 // tickets and skills named in the posting (from a fixed list), plus the job title's words.
@@ -26,6 +28,38 @@ const VERBS = 'achieved assembled assisted built coached completed coordinated c
 
 const SECTION = (names) => new RegExp(`^\\s*(${names})\\b[:\\s]*$`, 'im');
 
+// A line as the visitor wrote it, without its bullet, short enough to quote
+const clip = (l) => { const t = l.replace(BULLET, '').trim(); return t.length > 90 ? `${t.slice(0, 87).trimEnd()}…` : t; };
+const linesMatching = (t, re) => lines(t).filter((l) => re.test(l)).map(clip);
+
+// Employment dates: "2018 to 2021", "March 2021 - present", "03/2019 – 06/2020"
+const MON = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
+const RANGE = new RegExp(`(?:\\b(${MON})[a-z]*\\.?\\s+|\\b(\\d{1,2})/)?\\b((?:19|20)\\d{2})\\s*(?:-|–|—|to|until)\\s*(?:\\b(${MON})[a-z]*\\.?\\s+|\\b(\\d{1,2})/)?\\b((?:19|20)\\d{2}|present|current|now|today)\\b`, 'gi');
+const monthOf = (name, num, fallback) => (name ? MON.split('|').indexOf(name.slice(0, 3).toLowerCase()) : num ? Math.min(11, Math.max(0, Number(num) - 1)) : fallback);
+// Gaps of more than a year between one job (or course) ending and the next starting.
+// Year-only dates count generously: from January of the start year to December of the end year.
+export function gapsIn(text, now = new Date()) {
+  const nowIdx = now.getFullYear() * 12 + now.getMonth();
+  const spans = [...String(text).matchAll(RANGE)].map((m) => {
+    const start = Number(m[3]) * 12 + monthOf(m[1], m[2], 0);
+    const end = /^\d/.test(m[6]) ? Number(m[6]) * 12 + monthOf(m[4], m[5], 11) : nowIdx;
+    return { start, end };
+  }).filter((r) => r.end >= r.start).sort((a, b) => a.start - b.start);
+  const gaps = [];
+  let reach = spans[0]?.end ?? 0;
+  for (const r of spans.slice(1)) {
+    if (r.start - reach > 12) gaps.push([Math.floor(reach / 12), Math.floor(r.start / 12)]);
+    reach = Math.max(reach, r.end);
+  }
+  return gaps;
+}
+
+// Details Canadian employers don't ask for before hiring (and a SIN is an identity-fraud risk)
+const PERSONAL = [/\bsocial insurance\b/i, /\bS\.?I\.?N\.?\s*(?:#|no\.?|number)?\s*:?\s*\d{3}/, /\bdate of birth\b|\bbirth ?date\b|\bD\.?O\.?B\.?\s*:/i,
+  /\bmarital status\b/i, /\bage\s*:\s*\d{2}\b|\b\d{2}\s*years? old\b/i, /\bnationality\s*:/i, /\breligion\s*:/i];
+const CLICHE = /\b(hard[- ]?working|team player|detail[- ]oriented|go[- ]getter|self[- ]starter|results[- ]driven|think outside the box|synergy|dynamic individual|people person)\b/gi;
+const WEAK = /\b(responsible for|duties included|tasks included|helped with|worked on)\b/i;
+
 export const CHECKS = [
   { id: 'email', group: 'Contact', weight: 3, label: 'Email address',
     test: (t) => /[\w.+-]+@[\w-]+\.[\w.]+/.test(t),
@@ -33,6 +67,11 @@ export const CHECKS = [
   { id: 'phone', group: 'Contact', weight: 3, label: 'Phone number',
     test: (t) => /(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/.test(t),
     fix: 'Add a phone number. For contract work, recruiters often call the same day.' },
+  { id: 'personal', group: 'Contact', weight: 2, label: 'No personal details',
+    test: (t) => !PERSONAL.some((re) => re.test(t)),
+    // The line, with any digits hidden: the page never repeats a SIN or a birth date back
+    quote: (t) => linesMatching(t, { test: (l) => PERSONAL.some((re) => re.test(l)) }).map((l) => l.replace(/\d/g, '•')).slice(0, 2),
+    fix: 'Remove your SIN, date of birth, age and marital status. Employers in Canada don’t ask for them before hiring, and a SIN on a resume can be used for identity fraud.' },
   { id: 'place', group: 'Contact', weight: 1, label: 'City and province',
     test: (t) => /\b(nova scotia|new brunswick|prince edward island|newfoundland|labrador|ontario|quebec|alberta|manitoba|saskatchewan|british columbia|halifax|dartmouth|moncton|saint john|fredericton|charlottetown|st\.? john'?s|sydney|truro|summerside)\b|,\s*(NS|NB|PE|PEI|NL|ON|QC|AB|BC|MB|SK)\b/i.test(t),
     fix: 'Add your city and province. Recruiters filling local roles look for it first.' },
@@ -47,6 +86,9 @@ export const CHECKS = [
   { id: 'dates', group: 'Experience', weight: 2, label: 'Dates for each job',
     test: (t) => count(t, /\b(19|20)\d{2}\b/g) >= 2,
     fix: 'Add start and end dates (month and year) to each job. Gaps without dates raise more questions than gaps with them.' },
+  { id: 'gaps', group: 'Experience', weight: 1, label: 'No unexplained gaps',
+    test: (t) => !gapsIn(t).length,
+    fix: (t) => { const [a, b] = gapsIn(t)[0]; return `There’s a gap between ${a} and ${b}. Add a line for it (school, family, a course, travel), so a recruiter doesn’t have to guess.`; } },
   { id: 'bullets', group: 'Experience', weight: 1, label: 'Bullet points, not paragraphs',
     test: (t) => lines(t).filter((l) => BULLET.test(l)).length >= 3,
     fix: 'Use three to five short bullet points under each job instead of paragraphs.' },
@@ -57,6 +99,8 @@ export const CHECKS = [
       const hits = ls.filter((l) => VERBS.includes((l.split(/\s+/)[0] || '').toLowerCase().replace(/[^a-z]/g, '')));
       return hits.length / ls.length >= 0.4;
     },
+    quote: (t) => lines(t).filter((l) => BULLET.test(l)).map((l) => l.replace(BULLET, ''))
+      .filter((l) => !VERBS.includes((l.split(/\s+/)[0] || '').toLowerCase().replace(/[^a-z]/g, ''))).map(clip).slice(0, 2),
     fix: 'Start each bullet with a verb: "Operated", "Trained", "Reduced". It reads as doing, not describing.' },
   { id: 'numbers', group: 'Achievements', weight: 3, label: 'At least two quantified examples',
     test: (t) => quantifiedExamples(t) >= 2,
@@ -65,6 +109,7 @@ export const CHECKS = [
       : 'Add numbers: how many, how much, how often. "Picked 120 orders an hour" says more than "picked orders".' },
   { id: 'weak', group: 'Achievements', weight: 2, label: 'No "responsible for" lists',
     test: (t) => count(t, /\b(responsible for|duties included|tasks included|helped with|worked on)\b/gi) <= 1,
+    quote: (t) => linesMatching(t, WEAK).slice(0, 3),
     fix: 'Replace "responsible for" and "duties included" with what you actually did or achieved.' },
   { id: 'skills', group: 'Skills', weight: 1, label: 'A skills section',
     test: (t) => SECTION('(key |technical |core )?skills|skills (and|&) (abilities|qualifications)|qualifications|core competencies').test(t),
@@ -77,12 +122,15 @@ export const CHECKS = [
     fix: 'Add your education, even if it’s high school or a course. Some roles require it.' },
   { id: 'firstperson', group: 'Writing', weight: 1, label: 'No "I" and "my"',
     test: (t) => count(t, /\b(I|me|my)\b/g) <= 2,
+    quote: (t) => linesMatching(t, /\b(I|me|my)\b/).slice(0, 2),
     fix: 'Drop "I" and "my". Start lines with what you did instead.' },
   { id: 'cliches', group: 'Writing', weight: 1, label: 'No filler phrases',
-    test: (t) => count(t, /\b(hard[- ]?working|team player|detail[- ]oriented|go[- ]getter|self[- ]starter|results[- ]driven|think outside the box|synergy|dynamic individual|people person)\b/gi) <= 1,
+    test: (t) => count(t, CLICHE) <= 1,
+    quote: (t) => [...new Set((t.match(CLICHE) || []).map((m) => m.toLowerCase()))],
     fix: 'Phrases like "team player" and "hard-working" are on every resume. Swap them for an example that shows it.' },
   { id: 'refs', group: 'Writing', weight: 1, label: 'No "references available"',
     test: (t) => !/references (are )?available (up)?on request/i.test(t),
+    quote: (t) => linesMatching(t, /references (are )?available (up)?on request/i).slice(0, 1),
     fix: 'Remove "References available upon request". Recruiters assume it, and the line is better used for a result.' },
 ];
 
@@ -92,7 +140,9 @@ export function checkResume(text) {
   const t = String(text || '');
   const results = CHECKS.map((c) => {
     const pass = !!c.test(t);
-    return { id: c.id, group: c.group, label: c.label, weight: c.weight, pass, fix: pass ? '' : (typeof c.fix === 'function' ? c.fix(t) : c.fix) };
+    return { id: c.id, group: c.group, label: c.label, weight: c.weight, pass,
+      fix: pass ? '' : (typeof c.fix === 'function' ? c.fix(t) : c.fix),
+      quotes: pass || !c.quote ? [] : c.quote(t) };
   });
   const got = results.filter((r) => r.pass).reduce((n, r) => n + r.weight, 0);
   return {

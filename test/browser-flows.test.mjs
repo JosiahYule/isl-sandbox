@@ -72,7 +72,7 @@ test('a posting returns to the same filtered results without accepting an extern
   try {
     run();
     const back = w.document.querySelector('a.back');
-    assert.equal(back.textContent, '← Back to results');
+    assert.equal(back.textContent, 'Back to results');
     const destination = new URL(back.href);
     assert.equal(destination.pathname, '/isl-sandbox/find-work/');
     assert.equal(destination.searchParams.get('q'), 'warehouse');
