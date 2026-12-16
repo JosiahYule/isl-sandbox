@@ -17,8 +17,8 @@ import { links } from '../../../data/site.js';
 const jobTerms = jobs.map((j) => ({ id: j.id, title: j.title, place: [j.city, j.province].filter(Boolean).join(', '), label: `${j.title}, ${[j.city, j.province].filter(Boolean).join(' ')}`, url: j.url, pay: j.pay, type: j.type, terms: keywordsFor(j) }));
 const groups = [...new Set(CHECKS.map((c) => c.group))];
 ---
-<Base live title="Resume check" description="Paste your resume for a score and the fixes that matter most to recruiters. It never leaves your browser." assistantMode="seeker">
-  <PageHero compact title="Resume check." lead="Paste your resume for a score, the fixes that matter most and the open jobs it fits. It never leaves your browser." />
+<Base live title="Resume check" description="Paste your resume for a score and the fixes that matter most to recruiters." assistantMode="seeker">
+  <PageHero compact title="Resume check." lead="Paste your resume for a score, the fixes that matter most and the open jobs it fits." />
 
   <section class="tool" data-resume>
     <div class="wrap grid">
@@ -36,7 +36,7 @@ const groups = [...new Set(CHECKS.map((c) => c.group))];
         </label>
         <button type="button" class="go" data-run>Check my resume</button>
         <p class="need" data-need hidden>Paste your resume above first, then check it.</p>
-        <p class="private">Nothing is sent or saved. The check runs on this page only.</p>
+        <p class="private">Nothing is sent or saved.</p>
       </form>
 
       <div class="out" aria-live="polite">

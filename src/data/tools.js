@@ -12,7 +12,7 @@ export const tools = [
     key: 'jobs-report', preview: 'jobs',
     title: 'Atlantic jobs report',
     who: 'For employers and job seekers',
-    d: 'Statistics Canada’s monthly jobs numbers for the four Atlantic provinces, and whether each market is tighter or looser than usual. Updated each month.',
+    d: 'Statistics Canada’s monthly jobs numbers for the four Atlantic provinces, and whether each market is tighter or looser than usual.',
     cta: 'See this month',
   },
   {
@@ -33,7 +33,7 @@ export const tools = [
     key: 'resume-check', preview: 'resume',
     title: 'Resume check',
     who: 'For job seekers',
-    d: 'A score, the fixes that matter most, and which of our open jobs it fits. It never leaves your browser.',
+    d: 'A score, the fixes that matter most, and which of our open jobs it fits.',
     cta: 'Check my resume',
   },
 ]

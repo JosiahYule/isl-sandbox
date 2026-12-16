@@ -139,14 +139,14 @@ const TABLES = [
 ];
 ---
 <Base live title="Atlantic jobs report" description="Statistics Canada’s monthly Labour Force Survey for the four Atlantic provinces, in charts: unemployment, jobs, industries and wages." assistantMode="employer">
-  <PageHero compact title="Atlantic jobs report." lead={lfs ? `${monthName(M)}, from Statistics Canada’s Labour Force Survey${releasedText ? `, released ${releasedText}` : ''}. It updates on its own each month.` : 'Statistics Canada’s monthly Labour Force Survey for the four Atlantic provinces, in charts.'} />
+  <PageHero compact title="Atlantic jobs report." lead={lfs ? `${monthName(M)}, from Statistics Canada’s Labour Force Survey.` : 'From Statistics Canada’s Labour Force Survey.'} />
 
   {lfs?.fixture && <p class="sample wrap" role="note">Sample figures for building the page. These are not real.</p>}
 
   {!lfs && (
     <section class="section section--rule">
       <div class="wrap">
-        <p class="lead">The first report is on its way. It loads from Statistics Canada automatically, then updates itself each month.</p>
+        <p class="lead">The first report is on its way.</p>
       </div>
     </section>
   )}
@@ -179,7 +179,7 @@ const TABLES = [
     <div class="wrap">
       <div class="section-head section-head--split">
         <h2>Hiring conditions</h2>
-        <p class="lead">Unemployment in each province against its own last two years. Below its average, fewer people are looking for work than usual.</p>
+        <p class="lead">Unemployment in each province against its own two-year average.</p>
       </div>
       <div class="ur">
         <figure class="ur-map" aria-hidden="true" data-animate>
@@ -218,9 +218,7 @@ const TABLES = [
   <!-- JOBS over the year -->
   <section class="section section--tint">
     <div class="wrap">
-      <div class="section-head section-head--split">
-        <h2>Employment</h2>
-        <p class="lead">People working in each province, and the change since {yearAgo}.</p>
+      <div class="section-head"><h2>Employment</h2>
       </div>
       <div class="jobs" data-animate>
         {jobRows.map((r) => (
@@ -272,9 +270,7 @@ const TABLES = [
   {wageRows.length > 0 && (
   <section class="section">
     <div class="wrap">
-      <div class="section-head section-head--split">
-        <h2>Wages</h2>
-        <p class="lead">The average hourly wage of employees, its change over the year, and the province’s minimum wage.</p>
+      <div class="section-head"><h2>Wages</h2>
       </div>
       <div class="wages" data-animate>
         <div class="w-axis" aria-hidden="true">{wTicks.map((t) => <span style={`left:${wx(t)}`}>${t}</span>)}</div>
@@ -291,7 +287,6 @@ const TABLES = [
         ))}
         <p class="key" aria-hidden="true"><span class="k k--wage">Average hourly wage</span><span class="k k--min">Minimum wage</span></p>
       </div>
-      <p class="note">Wages aren’t seasonally adjusted, so they’re compared with the same month last year. Minimum wage is each province’s general hourly rate today. <a href={url('/learn/tools/pay-on-open-jobs/')}>See what our open jobs pay</a>.</p>
     </div>
   </section>
   )}
@@ -303,7 +298,7 @@ const TABLES = [
         <summary>More detail for {monthName(M)}</summary>
         {trend.length > 0 && (<div class="more-trend">
           <h3 class="history-heading">Two years of unemployment</h3>
-      <p id="trend-help" class="visually-hidden">Use the left and right arrow keys to read each month, Home and End for the first and latest months, and Escape to dismiss the readout. Monthly values are available in All the numbers below.</p>
+      <p id="trend-help" class="visually-hidden">Use the left and right arrow keys to read each month, Home and End for the first and latest months, and Escape to dismiss the readout. Monthly values are in the table below.</p>
           <div class="multiples">
             {trend.map((t) => (
               <figure class="sm" data-sm={JSON.stringify({ m: t.months.map((m) => monthName(m)), short: t.months.map((m) => monthName(m, true)), a: t.a, b: t.b, n: NAME[t.g], scale: { width: W, height: H, left: PADL, bottom: PADB, top: PADT, min: tLo, max: tHi } })} data-animate tabindex="0" aria-describedby="trend-help" aria-details="unemployment-history" aria-label={`${NAME[t.g]} unemployment, ${monthName(t.months[0])} to ${monthName(t.months.at(-1))}.`}>
@@ -361,7 +356,7 @@ const TABLES = [
           </div>
         </>)}
       </details>
-      <p class="note">Source: Statistics Canada, Labour Force Survey, {monthName(M)}: {TABLES.map(([id, name, href], i) => <>{i > 0 && '; '}<a href={href}>{name}</a> (table {id})</>)}. Rates and jobs are seasonally adjusted, which takes out the usual swings of the year (summer jobs, the holidays) so one month can be compared with the next. Updated automatically the morning each new survey comes out, usually the first Friday of the month.</p>
+      <p class="note">Source: Statistics Canada, Labour Force Survey, {monthName(M)}: {TABLES.map(([id, name, href], i) => <>{i > 0 && '; '}<a href={href}>{name}</a> (table {id})</>)}. Rates and jobs are seasonally adjusted; wages are compared with the same month a year earlier.</p>
     </div>
   </section>
   </>)}

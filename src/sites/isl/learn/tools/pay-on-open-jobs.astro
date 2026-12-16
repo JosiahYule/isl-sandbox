@@ -119,7 +119,7 @@ const payText = (j) => j.payInfo.unit === 'year' ? `${j.pay} (about ${perHour(j.
       </table>
       </div>
 
-      <p class="note">{counted} of our {jobs.length} open jobs, as of {snapshotDate}. {left > 0 && `${left} without a stated pay, or with only a part-time yearly figure, aren’t shown. `}Salaries are shown per hour over a 2,080-hour year. Select a dot to open that job. Minimum wages: {Object.entries(MIN_WAGE).map(([k, m], i) => <>{i > 0 && ', '}{k === 'PE' ? 'PEI' : k} ${m.rate.toFixed(2)}</>)}, the general rate in each province today.</p>
+      <p class="note">{counted} of our {jobs.length} open jobs with a stated pay, as of {snapshotDate}. Salaries are per hour over a 2,080-hour year.</p>
     </div>
   </section>
 

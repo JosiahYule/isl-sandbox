@@ -76,7 +76,7 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
         </div>
         <!-- The added costs, up close: the same pieces without the wage, so the small ones can be seen -->
         <div class="zoom" aria-hidden="true">
-          <p class="z-label"><span data-out="added">{money(r.perHour - r.wage)}</span> added to every hour, up close</p>
+          <p class="z-label"><span data-out="added">{money(r.perHour - r.wage)}</span> added to every hour</p>
           <div class="z-bar">
             {r.lines.slice(1).map((l) => <span class:list={['piece', `piece--${l.key}`]} data-zoom={l.key} hidden={!l.hour} style={`flex-grow:${l.hour}`}><span class="z-v" data-zv={l.key}>{money(l.hour)}</span></span>)}
           </div>
@@ -104,7 +104,6 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
     <div class="wrap hours-grid">
       <div class="section-head">
         <h2>You pay for hours nobody works.</h2>
-        <p class="lead">Vacation and paid holidays are paid but not worked, so the cost of every working hour rises.</p>
       </div>
       <div class="hours" data-animate>
         <p class="h-figs"><span><span class="figure" data-out="paidHours">{n0(h.paid)}</span> hours paid</span><span><span class="figure" data-out="workedHours">{n0(h.worked)}</span> hours worked</span></p>
@@ -123,7 +122,7 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
     <div class="wrap">
       <div class="section-head section-head--split">
         <h2>The same job, province by province</h2>
-        <p class="lead">What the law adds to each hour at <span data-out="wageLine">{money(start.wage)}/hour</span> and <span data-out="hoursLine">{start.hours} hours</span> a week, with each province’s average workers’ comp rate.</p>
+        <p class="lead">At <span data-out="wageLine">{money(start.wage)}/hour</span> and <span data-out="hoursLine">{start.hours} hours</span> a week, with each province’s average workers’ comp rate.</p>
       </div>
       <ul class="across" data-animate>
         {across.map((a) => (
