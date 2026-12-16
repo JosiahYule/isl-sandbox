@@ -3,8 +3,8 @@
 // One page per open posting, from the same job data as the board (src/data/jobs.js).
 //
 //   header       service, title, where
-//   side card    pay, type, posted, Apply, and who to ask (routing.js: the Halifax job
-//                seeker contact, otherwise the office that covers the job's town)
+//   side card    pay, type, posted, Apply, and who to ask (routing.js: permanent jobs, the two direct
+//                hire recruiters; contract jobs, the contact for the province; elsewhere, Nicole)
 //   description  the posting, turned into headings, lists and paragraphs (src/lib/jobtext.js)
 //   more jobs    others near the same office, or in the same province
 //
@@ -47,13 +47,14 @@ const area = areas.find((a) => a.key === job.area);
 // AS and ADS: the office that covers the job's province.
 function askFor() {
   if (!provinceOffice) {
-    const { person, office } = route({ audience: 'seeker', service: job.type, place: placeFrom(`${job.city} ${provinces[job.province] || job.province}`) });
+    const { person, also, office } = route({ audience: 'seeker', service: job.type, place: placeFrom(`${job.city} ${provinces[job.province] || job.province}`) });
+    const card = (p) => ({ name: p.name, phone: p.phone, href: url(`/team/${p.slug}/`) });
     return person
-      ? { name: person.name, phone: person.phone, href: url(`/team/${person.slug}/`) }
-      : { name: `Our ${office.city} office`, phone: office.phone, href: url(`/offices/${office.key}/`) };
+      ? [person, also].filter(Boolean).map(card)
+      : [{ name: `Our ${office.city} office`, phone: office.phone, href: url(`/offices/${office.key}/`) }];
   }
   const o = offices.find((x) => x.city === provinceOffice[job.province]) ?? offices[0];
-  return { name: `Our ${o.city} office`, phone: o.phone, href: url('/contact/') };
+  return [{ name: `Our ${o.city} office`, phone: o.phone, href: url('/contact/') }];
 }
 const ask = askFor();
 const tel = (n) => `tel:+1${n.replace(/\D/g, '')}`;
@@ -125,7 +126,7 @@ const schema = {
         </p>
         <div class="ask">
           <p class="ask-label">Questions?</p>
-          <p class="ask-who"><a href={ask.href}>{ask.name}</a><a class="tel" href={tel(ask.phone)}>{ask.phone}</a></p>
+          {ask.map((a) => <p class="ask-who"><a href={a.href}>{a.name}</a><a class="tel" href={tel(a.phone)}>{a.phone}</a></p>)}
         </div>
       </aside>
 
@@ -243,6 +244,7 @@ const schema = {
   .ask-who a { color: var(--ink); font-weight: var(--fw-bold); text-decoration: none; }
   .ask-who a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .ask-who .tel { font-variant-numeric: tabular-nums; }
+  .ask-who + .ask-who { margin-top: var(--s2); }
 
   /* The posting: a comfortable reading column */
   .body { grid-column: 1; grid-row: 1; max-width: 60ch; } /* a ch is a zero's width, wider than most letters: 60ch is about 75 characters */
