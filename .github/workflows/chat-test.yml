@@ -18,9 +18,9 @@ on:
         options: [claude-haiku-5-5, claude-sonnet-5-5]
         default: claude-haiku-5-5
       area:
-        description: Which conversations (purpose = the employer tests built on the purpose doc)
+        description: Which conversations (purpose = the employer tests built on the purpose doc; faq = follow-ups to the pages' FAQs and the page the chat was opened on)
         type: choice
-        options: [all, purpose, employer, seeker, safety, offices, tools]
+        options: [all, purpose, faq, employer, seeker, safety, offices, tools]
         default: all
       repeat:
         description: Times to play each conversation (AI answers vary a little run to run)
