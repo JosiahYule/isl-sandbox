@@ -24,11 +24,10 @@ const orgSchema = {
 };
 // The newest real postings, in the table under the hero
 const latest = jobs.slice(0, 3);
-// The longer introduction (Ross's, Dec 2026) in the dark band under the photo, with four figures.
-// TODO confirm with Ross: 150,000+ network, COR in NS and NL, the award wording
+// The longer introduction (Ross's rendering, word for word) under the photo, its opening in blue
 const intro = {
-  text: `Locally owned and trusted since ${brand.since}, Integrated Staffing connects businesses with qualified talent and individuals with meaningful employment opportunities through contract staffing across Atlantic Canada and permanent recruitment across Canada.`, // Ross's rendering, word for word
-  facts: [[String(brand.since), 'Locally owned since'], ['150,000+', 'Candidate network'], ['COR', 'Certified in NS and NL'], ['Best Places to Work', 'Atlantic Business Magazine']],
+  lead: `Locally owned and trusted since ${brand.since},`,
+  text: `Integrated Staffing connects businesses with qualified talent and individuals with meaningful employment opportunities through contract staffing across Atlantic Canada and permanent recruitment across Canada.`, // Ross's rendering, word for word
 };
 
 ---

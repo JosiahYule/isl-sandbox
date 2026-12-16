@@ -4,7 +4,7 @@
 // the words, the search and the intro share the left edge of every section below. The
 // newest openings follow underneath as a short table, so they read as a list, not as hero text.
 // long: a longer headline (ADS's) sets a size smaller and may wrap within a line
-// intro: { text, facts: [[figure, label], ...] } a dark band straight under the photo (the search bar
+// intro: { lead?, text, facts?: [[figure, label], ...] } (lead: an opening phrase in the brand blue) a band straight under the photo (the search bar
 //   straddles the two), carrying the longer introduction so the hero itself stays short (Dec 2026, ISL).
 //   With a band, leave out `lead`: the band says it (Josiah, Dec 10)
 //
@@ -50,7 +50,7 @@ const sayCount = jobs.length >= 10;
 
 {intro && <section class="intro">
   <div class="wrap intro-inner">
-    <p class="intro-text" data-animate>{intro.text}</p>
+    <p class="intro-text" data-animate>{intro.lead && <span class="intro-lead">{intro.lead}</span>} {intro.text}</p>
     {intro.facts?.length > 0 && <ul class="intro-facts" data-stagger>
       {intro.facts.map(([fig, label]) => <li><span class="fig">{fig}</span><span class="lab">{label}</span></li>)}
     </ul>}
@@ -89,7 +89,8 @@ const sayCount = jobs.length >= 10;
   .hero--intro { margin-bottom: 0; }
   .intro { background: var(--paper); color: var(--ink); padding-block: calc(var(--bar, 72px) / 2 + clamp(3rem, 6vw, 4.5rem)) 0; } /* white: the next section supplies the gap below */
   /* Light and large with tight tracking, like the statements in "What we cover" */
-  .intro-text { font-size: clamp(1.35rem, 0.95rem + 1.25vw, 1.95rem); font-weight: var(--fw-light); letter-spacing: -0.025em; line-height: 1.3; max-width: 44ch; margin: 0; color: var(--ink); }
+  .intro-text { font-size: clamp(1.6rem, 0.9rem + 2.3vw, 2.9rem); font-weight: var(--fw-light); letter-spacing: -0.035em; line-height: 1.16; max-width: 40ch; margin: 0; color: var(--ink); }
+  .intro-lead { color: var(--direct); } /* the opening in the brand blue, like "We recruit." */
   .intro-facts { list-style: none; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-top: 1px solid var(--line); }
   .intro-facts li { padding: var(--s5) var(--s5) 0 0; }
   .intro-facts li + li { padding-left: var(--s5); border-left: 1px solid var(--line); }
@@ -146,6 +147,7 @@ const sayCount = jobs.length >= 10;
   .latest-list a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
 
   @media (max-width: 760px) {
+    .intro { padding-bottom: var(--s5); } /* a little more room before the openings on phones */
     .hero { --bar: auto; margin-bottom: 0; }
     .intro { padding-top: var(--s7); }
     .hero { min-height: max(540px, 100svh); }
