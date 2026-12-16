@@ -62,7 +62,7 @@ const TOOL_PAGES = {
 export function pageNote(path = "") {
   const p = String(path).toLowerCase().slice(0, 160);
   let m;
-  if ((m = p.match(/\/industries\/([a-z-]+)\/?$/)) && INDUSTRY_PAGES[m[1]]) return `the industry page for ${INDUSTRY_PAGES[m[1]]}. If they ask about hiring without naming the work, assume this industry, but still find out the roles and how many.`;
+  if ((m = p.match(/\/industries\/([a-z-]+)\/?$/)) && INDUSTRY_PAGES[m[1]]) return `the industry page for ${INDUSTRY_PAGES[m[1]]}. If they ask about hiring without naming the work, assume this industry and show it in your question, naming two or three of the kinds of work listed here, then find out the roles and how many.`;
   if ((m = p.match(/\/offices\/([a-z-]+)\/?$/)) && OFFICES[m[1]]) return `the page for ISL's ${OFFICES[m[1]].city} office. If they haven't said where the work is, take it as the ${OFFICES[m[1]].city} area and say so, so they can correct you.`;
   if ((m = p.match(/\/learn\/tools\/([a-z-]+)\/?$/)) && TOOL_PAGES[m[1]]) return TOOL_PAGES[m[1]] + ".";
   if (/\/contract\/?$/.test(p)) return "the Contract staffing page: they are probably weighing contract workers.";
