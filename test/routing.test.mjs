@@ -25,3 +25,24 @@ test('employers are routed as before', () => {
   assert.equal(route({ audience: 'employer', service: 'contract', place: { province: 'NS', city: 'Halifax' } }).person.first, 'Meg');
   assert.equal(route({ audience: 'employer', service: 'direct', place: { province: 'NB', city: 'Moncton' } }).person.first, 'Zowie');
 });
+
+test('the chat knows the page it was opened on, with any address prefix', async () => {
+  const { pageNote, INDUSTRY_PAGES } = await import('../assistant/supabase/functions/_shared/assistant.js');
+  const { pageOrder } = await import('../src/data/industries.js');
+  // Every industry page on the site has a line for the chat, and no line points at a page that's gone
+  assert.deepEqual(Object.keys(INDUSTRY_PAGES).sort(), [...pageOrder].sort());
+  assert.match(pageNote('/isl-sandbox/next/industries/hospitality/'), /hospitality/);
+  assert.match(pageNote('/offices/moncton/'), /Moncton/);
+  assert.match(pageNote('/learn/tools/true-cost-of-an-employee/'), /true_cost_of_employee/);
+  assert.match(pageNote('/contract/'), /contract/i);
+  assert.equal(pageNote('/find-work/'), '');
+});
+
+test('the chat’s true cost matches the calculator, overtime and long service included', async () => {
+  const { costFor } = await import('../assistant/supabase/functions/_shared/insights.js');
+  const { trueCost } = await import('../src/lib/payroll.js');
+  const r = costFor({ wage: 20, hours: 46, province: 'NB', years: 9 });
+  assert.equal(r.perHour.toFixed(2), trueCost({ wage: 20, hours: 46, province: 'NB', years: 9 }).perHour.toFixed(2));
+  assert.match(r.rules.overtime, /after 44/);
+  assert.match(r.rules.vacation, /6%/);
+});

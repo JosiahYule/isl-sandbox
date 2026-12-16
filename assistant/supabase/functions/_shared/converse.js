@@ -81,6 +81,7 @@ export async function converse({ messages, context = {}, jobs, callModel, today 
   const first = Array.isArray(messages) ? messages[0] : null;
   const pageMode = first?.role === "assistant" && ["employer", "seeker"].includes(first?.meta?.mode) ? first.meta.mode : null;
   const jobId = typeof context?.job === "string" ? context.job.slice(0, 40) : "";
+  const page = typeof context?.page === "string" ? context.page.slice(0, 160) : ""; // the address the chat was opened on
   const job = jobId ? jobs.find((j) => j.id === jobId) || null : null;
 
   const state = {};
@@ -93,7 +94,7 @@ export async function converse({ messages, context = {}, jobs, callModel, today 
   const said = []; // everything the model wrote this turn: words before a tool call ("Call 911 first") belong in the reply too
   try {
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-      const result = await callModel({ system: systemPrompt(today, pageMode, job), tools: TOOLS, messages: turn });
+      const result = await callModel({ system: systemPrompt(today, pageMode, job, page), tools: TOOLS, messages: turn });
       usage.calls++;
       for (const k of Object.keys(usage)) if (k !== "calls" && Number.isFinite(result?.usage?.[k])) usage[k] += result.usage[k];
       if (!Array.isArray(result?.content)) throw new Error("Invalid model response");

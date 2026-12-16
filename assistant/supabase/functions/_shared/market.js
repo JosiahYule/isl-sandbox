@@ -90,6 +90,7 @@ export function marketInsight(code = "ATL", { lang = "en", family = null, link =
   const ind = industry && MARKET.industries?.[code]?.[industry];
   if (ind) rows.push([T(lang, `Working in ${industry.toLowerCase()}`, `Emplois : ${INDUSTRY_FR[industry] || industry}`), `${count(people(ind.now), lang)} (${signed(people(ind.now - ind.year), lang)})`]);
   if (m.wage) rows.push([T(lang, "Average hourly wage", "Salaire horaire moyen"), `${money(m.wage.now, lang)} (${m.wage.year ? `${m.wage.now >= m.wage.year ? "+" : "−"}${pct(Math.abs((m.wage.now / m.wage.year - 1) * 100), lang)} ${T(lang, "on the year", "sur un an")}` : ""})`.replace(" ()", "")]);
+  if (m.conditions) rows.push([T(lang, "Against its two-year average", "Par rapport à sa moyenne sur deux ans"), `${CONDITION[lang === "fr" ? "fr" : "en"][m.conditions.verdict]} (${pct(m.conditions.average, lang)})`]);
   if (m.youth) rows.push([T(lang, "Unemployment, ages 15 to 24", "Chômage, 15 à 24 ans"), pct(m.youth.now, lang)]);
   if (code === "ATL") for (const p of ATLANTIC) { const g = MARKET.geos[p]; if (g) rows.push([T(lang, `Unemployment, ${placeName(p)}`, `Chômage, ${placeName(p, "fr")}`), pct(g.unemployment.now, lang)]); }
   return {
@@ -103,6 +104,8 @@ export function marketInsight(code = "ATL", { lang = "en", family = null, link =
   };
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// Hiring conditions, as the Atlantic jobs report words them
+const CONDITION = { en: { tighter: "Tighter than usual", looser: "Looser than usual", usual: "About usual" }, fr: { tighter: "Plus serré que d’habitude", looser: "Plus souple que d’habitude", usual: "Comme d’habitude" } };
 const INDUSTRY_FR = { "Transportation and warehousing": "transport et entreposage", Construction: "construction", "Accommodation and food services": "hébergement et restauration", Manufacturing: "fabrication" };
 
 // What the numbers mean for the person asking, in one sentence, without overreaching

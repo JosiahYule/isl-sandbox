@@ -13,7 +13,7 @@
 //   offices and their numbers instead of an error.
 // Steps 3 to 5 live in _shared/converse.js, which the test harness (assistant/evals/run.mjs) runs too.
 //
-// On a job page the widget also sends { context: { job: "<job id>" } }, so questions
+// The widget sends { context: { page: "<address>" } }, and on a job page { job: "<job id>" } too, so questions
 // like "what are the hours?" are answered from that posting.
 //
 // Secrets (set in Supabase, never in this file):

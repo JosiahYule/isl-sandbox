@@ -101,12 +101,14 @@ export function payInsight(r, siteUrl) {
 /**
  * costFor({ wage: 20, hours: 40, province: "NS" }) -> the True cost calculator's answer, trimmed
  */
-export function costFor({ wage, hours = 40, province = "NS" } = {}) {
+export function costFor({ wage, hours = 40, province = "NS", years = 0 } = {}) {
   const w = Number(wage);
   if (!(w > 0) || w > 500) return null;
   const prov = RATES.provinces[provinceCode(province)] ? provinceCode(province) : "NS";
-  const h = Math.min(Math.max(Number(hours) || 40, 5), 60);
-  const c = trueCost({ wage: w, hours: h, province: prov });
+  const h = Math.min(Math.max(Number(hours) || 40, 5), 70);
+  const y = Math.min(Math.max(Math.round(Number(years) || 0), 0), 45);
+  const c = trueCost({ wage: w, hours: h, province: prov, years: y });
+  const p = RATES.provinces[prov];
   const by = (keys) => c.lines.filter((l) => keys.includes(l.key)).reduce((n, l) => n + l.hour, 0);
   return {
     wage: w, hours: h, province: prov,
@@ -114,18 +116,29 @@ export function costFor({ wage, hours = 40, province = "NS" } = {}) {
     uplift: c.uplift,
     timeOff: by(["holidays", "vacation"]),
     government: by(["cpp", "ei", "wcb"]),
+    overtimePremium: by(["overtime"]),
     yearTotal: c.total,
     hoursWorked: c.worked,
+    years: y,
+    // The province's rules as they applied, so the chat can say why (the same as the calculator's notes)
+    rules: {
+      overtime: c.overtime.perWeek > 0
+        ? `${c.overtime.perWeek} hours a week of overtime (${p.name}'s starts after ${c.overtime.after}), paid ${c.overtime.basis === "wage" ? "at 1.5 times the wage" : "at least 1.5 times the minimum wage"}: ${money(c.overtime.rate)}${c.overtime.rate > w ? "" : ", which this wage already covers"}.`
+        : h > 40 ? `No overtime in ${p.name} until ${c.overtime.after} hours a week.` : null,
+      vacation: `${c.vacation.weeks} weeks and ${Math.round(c.vacation.rate * 100)}% vacation pay${y ? ` after ${y} ${y === 1 ? "year" : "years"}` : ""} (in ${p.name}, 6% from ${p.vac.pay6} years and three weeks from ${p.vac.weeks3}).`,
+      belowMinimum: c.belowMin ? `Below ${p.name}'s minimum wage of ${money(p.minWage)}.` : null,
+    },
   };
 }
 
 export function costInsight(r, siteUrl) {
   const q = new URLSearchParams({ wage: String(r.wage), hours: String(r.hours), province: r.province });
+  if (r.years > 0) q.set("years", String(r.years));
   return {
     kicker: `True cost at ${money(r.wage)}/hour, ${provinceName(r.province)}`,
     figure: money(r.perHour),
     sub: `per hour worked, ${Math.round(r.uplift * 100)}% on top of the wage`,
-    rows: [["Wage", money(r.wage)], ["Paid holidays and vacation", money(r.timeOff)], ["CPP, EI and workers’ comp", money(r.government)]],
+    rows: [["Wage", money(r.wage)], ...(r.overtimePremium > 0 ? [["Overtime", money(r.overtimePremium)]] : []), ["Paid holidays and vacation", money(r.timeOff)], ["CPP, EI and workers’ comp", money(r.government)]],
     link: { label: "See the full breakdown", href: siteUrl("/learn/tools/true-cost-of-an-employee/?" + q.toString()) },
   };
 }

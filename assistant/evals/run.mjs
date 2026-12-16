@@ -85,7 +85,9 @@ async function aiModel() {
 // ---- Play one case the way the chat window would ----
 async function play(c, answer) {
   const lang = c.lang === 'fr' ? 'fr' : 'en';
-  const messages = [{ role: 'assistant', content: 'Hi there! I can help you find a job, or find the right people to hire.', meta: { mode: c.context?.job ? 'seeker' : null, lang } }];
+  const messages = [{ role: 'assistant', content: 'Hi there! I can help you find a job, or find the right people to hire.', meta: { mode: c.context?.job ? 'seeker' : c.mode || null, lang } }];
+  // history: what was already in the window, e.g. a FAQ question and the page's answer (AskList hands both over)
+  for (const [q, a] of c.history || []) messages.push({ role: 'user', content: q }, { role: 'assistant', content: a, meta: { mode: c.mode || 'employer' } });
   const responses = [], times = [];
   const usage = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, calls: 0 };
   for (const line of c.turns) {
@@ -116,7 +118,8 @@ const cost = (u) => { const p = PRICES[model]; if (!p) return null; return (u.in
 
 // ---- Run ----
 const answer = target === 'ai' ? await aiModel() : await rulesEngine();
-const chosen = CASES.filter((c) => (!only || only.has(c.id)) && (area === 'all' || c.area === area));
+// aiOnly: cases that test what only the AI chat does (building on a page's FAQ answer), skipped for the rules engine
+const chosen = CASES.filter((c) => (!only || only.has(c.id)) && (area === 'all' || c.area === area) && (target === 'ai' || !c.aiOnly));
 const report = [];
 for (const c of chosen) {
   for (let n = 0; n < repeat; n++) {

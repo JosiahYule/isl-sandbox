@@ -309,8 +309,9 @@
     // (the homepage's latest openings, the phone Apply bar) lift it above themselves with --isl-chat-lift instead.
     // The one exception: the site's full-screen phone menu.
     document.addEventListener('isl:menu', (event) => { host.style.display = event.detail?.open ? 'none' : ''; });
-    // What the page tells the backend: on a job page, which job it is
-    const context = opts.job ? { job: String(opts.job) } : {};
+    // What the page tells the backend: its address (so the chat knows the industry, office or tool the
+    // visitor was reading) and, on a job page, which job it is
+    const context = { page: location.pathname.slice(0, 160), ...(opts.job ? { job: String(opts.job) } : {}) };
     const pageMode = context.job ? "job" : GREETINGS[opts.mode] ? opts.mode : "ask";
 
     // ---- State: the conversation. turns: [{role, content, jobs?, contact?, summary?, choices?, meta?}] ----

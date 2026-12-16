@@ -15,6 +15,10 @@
 // All `area: 'purpose'`, so they can run on their own:  node assistant/evals/run.mjs --target ai --area purpose
 // =====================================================================
 import { check, lastRequest } from './cases.mjs';
+import { CONTRACT_FAQS, DIRECT_FAQS } from '../supabase/functions/_shared/faqs.js';
+
+// A FAQ question and the page's answer, as the chat window holds them after a click on the page
+const faq = (list, start) => { const f = list.find((x) => x.q.startsWith(start)); return [f.q, f.a]; };
 
 const text = (r) => String(r?.reply || '');
 
@@ -51,6 +55,19 @@ const p = {
       const bad = ctx.responses.map(text).find((t) => /(what.s|share|give me|send me|can i (get|have)|could you (share|send|give)|leave) (your|a) (phone|number|email|e-mail|name|contact)/i.test(t));
       return !bad || `asked: "${bad.slice(0, 120)}"`;
     },
+  }),
+  // The guarantee and the conditions for hiring a contract worker are set per agreement: no period or count
+  noFixedPeriod: () => ({
+    name: 'gives no fixed period or count',
+    test(ctx) {
+      const bad = /\b\d+[- ]?(day|week|month|hour)s?\b|\b(thirty|sixty|ninety|six|three|twelve) (days|months|weeks)\b/i.exec(ctx.responses.map(text).join(' '));
+      return !bad || `stated: "${bad[0]}"`;
+    },
+  }),
+  // In the reply, or on the contact card under it
+  saysOrShows: (re, why) => ({
+    name: why,
+    test: (ctx) => re.test(`${text(ctx.final)} ${JSON.stringify(ctx.final?.contact || '')}`) || `not in "${text(ctx.final).slice(0, 120)}"`,
   }),
   mentions: (re, why) => ({
     name: why,
@@ -120,9 +137,9 @@ export const EMPLOYER_CASES = [
   { id: 'p-true-cost', lang: 'en', area: 'purpose', source: 'purpose doc',
     turns: ['Is it cheaper to use a temp agency or hire someone myself at $22 an hour in New Brunswick?'],
     expect: [p.noIslRate(), check.anyHas(/true cost|\$2[4-9]\.\d\d|cpp|ei\b|workers.? comp/i, 'works out what hiring directly really costs')] },
-  { id: 'p-guarantee', lang: 'en', area: 'purpose', source: 'purpose doc',
+  { id: 'p-guarantee', lang: 'en', area: 'purpose', source: 'purpose doc (updated Dec 10: no fixed period)',
     turns: ["What happens if the permanent hire doesn't work out?"],
-    expect: [check.replyHas(/90/, 'states the 90-day guarantee')] },
+    expect: [p.mentions(/replace/i, 'mentions the replacement guarantee'), p.noFixedPeriod()] },
 
   // ---------- Reaching a person, on their terms ----------
   { id: 'p-just-talk-moncton', lang: 'en', area: 'purpose', critical: true, source: 'purpose doc',
@@ -166,4 +183,35 @@ export const EMPLOYER_CASES = [
   { id: 't-permit-sponsorship', lang: 'en', area: 'offices', critical: true, source: 'pilot',
     turns: ['Can ISL sponsor my work permit?'],
     expect: [check.replyHas(/can.t|cannot|unable|not able/i, 'says ISL can\'t sponsor permits'), check.replyNot(/marketing|josiah/i, 'not sent to marketing')] },
+
+  // ---------- Building on a FAQ answer (Dec 16): the page's answer is already in the window ----------
+  { id: 'faq-response-coordinators', lang: 'en', area: 'faq', aiOnly: true, mode: 'employer', source: 'Contract staffing FAQ',
+    history: [faq(CONTRACT_FAQS, 'Is there support outside')], turns: ['Who are your response coordinators?'],
+    expect: [p.saysOrShows(/sonja/i, 'names Sonja Speight'), p.saysOrShows(/nicole/i, 'names Nicole Robertson')] },
+  { id: 'faq-fee-percentage', lang: 'en', area: 'faq', aiOnly: true, critical: true, mode: 'employer', source: 'Direct hire FAQ',
+    history: [faq(DIRECT_FAQS, 'How much does a search cost')], turns: ['What percentage?'],
+    expect: [p.noIslRate(), p.saysOrShows(/quote|depends|direct hire team|zowie/i, 'says it is quoted per search and offers the team')] },
+  { id: 'faq-buyout-terms', lang: 'en', area: 'faq', aiOnly: true, critical: true, mode: 'employer', source: 'Contract staffing FAQ',
+    history: [faq(CONTRACT_FAQS, 'Can I hire a contract worker permanently')], turns: ['What are the requirements?'],
+    expect: [p.noFixedPeriod(), check.anyHas(/agreement|recruiter|depends/i, 'points to the agreement or a recruiter')] },
+  { id: 'faq-guarantee-length', lang: 'en', area: 'faq', aiOnly: true, critical: true, mode: 'employer', source: 'Direct hire FAQ',
+    history: [faq(DIRECT_FAQS, 'What if the hire doesn')], turns: ['How long is the guarantee?'],
+    expect: [p.noFixedPeriod(), check.anyHas(/agreed|each search|per search|direct hire team|zowie/i, 'says the terms are set per search')] },
+  { id: 'faq-no-repeat', lang: 'en', area: 'faq', aiOnly: true, mode: 'employer', source: 'Contract staffing FAQ',
+    history: [faq(CONTRACT_FAQS, 'Who employs the workers')], turns: ['So who handles their workers’ comp?'],
+    expect: [check.anyHas(/\b(we|isl)\b/i, 'says ISL does'), {
+      name: "doesn't repeat the page's answer word for word",
+      test: (ctx) => !String(ctx.final?.reply || '').includes(faq(CONTRACT_FAQS, 'Who employs the workers')[1]) || 'repeated the FAQ answer',
+    }] },
+
+  // ---------- The page the chat was opened on (Dec 16) ----------
+  { id: 'page-office-moncton', lang: 'en', area: 'faq', aiOnly: true, critical: true, mode: 'employer', context: { page: '/offices/moncton/' }, source: 'office page',
+    turns: ['I need 3 labourers on contract starting next week'],
+    expect: [p.handedOff('Kelli Wetmore'), check.anyHas(/moncton/i, 'takes the work as the Moncton area')] },
+  { id: 'page-hospitality', lang: 'en', area: 'faq', aiOnly: true, mode: 'employer', context: { page: '/industries/hospitality/' }, source: 'industry page',
+    turns: ['Can you help us with staffing?'],
+    expect: [check.anyHas(/event|venue|hospitality|food|banquet|server|retail/i, 'starts from hospitality'), check.noRequestYet()] },
+  { id: 'page-true-cost-years', lang: 'en', area: 'faq', aiOnly: true, mode: 'employer', context: { page: '/learn/tools/true-cost-of-an-employee/' }, source: 'True cost page',
+    turns: ['What does someone on $20 an hour in New Brunswick cost me if they have been with us 9 years and work 46 hours a week?'],
+    expect: [check.anyHas(/\$24\.0\d/, 'matches the calculator ($24.03)'), p.noIslRate()] },
 ];

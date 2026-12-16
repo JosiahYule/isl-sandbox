@@ -38,12 +38,44 @@ const LINKS = {
 // The instructions in two parts. The first never changes, so the Claude API can cache it
 // (cheaper and faster on every message after the first). The second holds today's date and
 // what the page told us, which change from visitor to visitor.
-export function systemPrompt(today = new Date().toISOString().slice(0, 10), pageMode = null, job = null) {
-  return [STATIC_PROMPT, pagePrompt(today, pageMode, job)];
+export function systemPrompt(today = new Date().toISOString().slice(0, 10), pageMode = null, job = null, page = "") {
+  return [STATIC_PROMPT, pagePrompt(today, pageMode, job, page)];
 }
 
-function pagePrompt(today, pageMode, job) {
+// THE PAGE THE CHAT WAS OPENED ON: the widget sends the address (location.pathname). Each kind of page
+// gets one line of context, so the chat starts from what the visitor was reading. Addresses work with
+// any prefix (/isl-sandbox/next/industries/hospitality/ on the sandbox, /industries/hospitality/ live).
+export const INDUSTRY_PAGES = {
+  "waste-and-recycling": "waste and recycling (collection, sorting, processing, industrial cleaning)",
+  hospitality: "hospitality, retail and customer service (events and venues, food service, retail, contact with the public)",
+  "warehousing-and-logistics": "warehousing, logistics and transportation (warehouse staff, forklift operators, drivers)",
+  manufacturing: "manufacturing and production (production line, processing, packaging)",
+  "construction-and-trades": "construction and skilled trades (labourers, tradespeople, industrial projects and shutdowns)",
+  "administrative-and-office": "administrative, office and contact centre roles",
+};
+const TOOL_PAGES = {
+  "true-cost-of-an-employee": "the True cost of an employee calculator (use true_cost_of_employee for their numbers)",
+  "pay-on-open-jobs": "the Pay on our open jobs tool (use pay_on_open_jobs for a role)",
+  "jobs-report": "the Atlantic jobs report (use labour_market for a province)",
+  "resume-check": "the Resume check tool, as a job seeker",
+};
+export function pageNote(path = "") {
+  const p = String(path).toLowerCase().slice(0, 160);
+  let m;
+  if ((m = p.match(/\/industries\/([a-z-]+)\/?$/)) && INDUSTRY_PAGES[m[1]]) return `the industry page for ${INDUSTRY_PAGES[m[1]]}. If they ask about hiring without naming the work, assume this industry, but still find out the roles and how many.`;
+  if ((m = p.match(/\/offices\/([a-z-]+)\/?$/)) && OFFICES[m[1]]) return `the page for ISL's ${OFFICES[m[1]].city} office. If they haven't said where the work is, take it as the ${OFFICES[m[1]].city} area and say so, so they can correct you.`;
+  if ((m = p.match(/\/learn\/tools\/([a-z-]+)\/?$/)) && TOOL_PAGES[m[1]]) return TOOL_PAGES[m[1]] + ".";
+  if (/\/contract\/?$/.test(p)) return "the Contract staffing page: they are probably weighing contract workers.";
+  if (/\/direct-hire\/?$/.test(p)) return "the Direct hire page: they are probably weighing a permanent search.";
+  if (/\/hire\/?$/.test(p)) return "the Request talent form: they are close to sending a request, so help them finish it.";
+  if (/\/(contact|about|team)\/?$/.test(p)) return `the ${p.match(/(contact|about|team)\/?$/)[1]} page.`;
+  return "";
+}
+
+function pagePrompt(today, pageMode, job, page) {
   const lines = [`Today is ${today}.`];
+  const where = pageNote(page);
+  if (where && !job) lines.push(`The visitor opened the chat on ${where}`);
   if (pageMode === "employer") lines.push("This visitor opened the chat on a hiring page, so they are probably an employer.");
   if (pageMode === "seeker") lines.push("This visitor opened the chat on the job board, so they are probably looking for work.");
   if (job) lines.push(`The visitor is reading the posting for "${job.title}" in ${[job.city, job.province].filter(Boolean).join(", ")} (job_id ${job.id}). When they say "this job", "the hours", "the pay" and so on, they mean this posting: call get_job_details with job_id ${job.id} and answer from it in a sentence or two. If the posting doesn't say, tell them so and offer the recruiter (find_contact, audience seeker, with the job's place). To apply, they use the Apply button on the page.`);
@@ -127,13 +159,14 @@ export const TOOLS = [
   {
     name: "true_cost_of_employee",
     description:
-      "What one hour actually worked costs an employer once vacation pay, paid holidays, CPP, EI and workers' comp are added, using 2026 rates, and shows it as a card with a link to the full calculator.",
+      "What one hour actually worked costs an employer once vacation pay, paid holidays, CPP, EI, workers' comp and the province's overtime rules are added, using 2026 rates, and shows it as a card with a link to the full calculator. Overtime: NS and PEI after 48 hours a week at 1.5 times the wage; NB after 44 and NL after 40 at 1.5 times the minimum wage. Vacation rises to 6% and three weeks with years of service. The result's `rules` says which applied: use them to explain, in a sentence.",
     input_schema: {
       type: "object",
       properties: {
         hourly_wage: { type: "number", description: "The hourly wage, e.g. 20." },
         hours_per_week: { type: "number", description: "Scheduled hours a week. Default 40." },
         province: { type: "string", enum: ["NS", "NB", "PE", "NL"], description: "Default NS." },
+        years_of_service: { type: "integer", description: "How long the person has worked for them, in years, if they said. Sets vacation pay and time." },
       },
       required: ["hourly_wage"],
     },
@@ -153,7 +186,7 @@ export const TOOLS = [
   {
     name: "labour_market",
     description:
-      "The latest Statistics Canada Labour Force Survey figures for an Atlantic province, or Atlantic Canada as a whole: unemployment (and Canada's for comparison), the change from a year ago, people working, average hourly wage and youth unemployment, as a card. With a role, adds jobs in that role's industry. The same figures as ISL's Atlantic jobs report.",
+      "The latest Statistics Canada Labour Force Survey figures for an Atlantic province, or Atlantic Canada as a whole: unemployment (and Canada's for comparison), the change from a year ago, people working, average hourly wage and youth unemployment, and whether the market is tighter or looser than its own two-year average, as a card. With a role, adds jobs in that role's industry. The same figures as ISL's Atlantic jobs report.",
     input_schema: {
       type: "object",
       properties: {
@@ -255,10 +288,10 @@ export function runTool(name, input, jobs, state) {
     return { ...summary, examples, note: "The visitor can see a card with the figure, range and count. Don't repeat them; say where it comes from in a few words." };
   }
   if (name === "true_cost_of_employee") {
-    const r = costFor({ wage: input?.hourly_wage, hours: input?.hours_per_week, province: input?.province });
+    const r = costFor({ wage: input?.hourly_wage, hours: input?.hours_per_week, province: input?.province, years: input?.years_of_service });
     if (!r) throw new Error("hourly_wage must be a number above 0.");
     state.insight = costInsight(r, siteUrl);
-    return { ...r, note: "The visitor can see a card with the cost per hour worked and a link to the full breakdown. Don't repeat the numbers; one short sentence." };
+    return { ...r, note: "The visitor can see a card with the cost per hour worked and a link to the full breakdown. Don't repeat the numbers; one short sentence, plus a second only if a rule in `rules` changed the answer (overtime, long service, below minimum wage)." };
   }
   if (name === "minimum_wage") {
     const province = ["NS", "NB", "PE", "NL"].includes(input?.province) ? input.province : "";
@@ -275,7 +308,7 @@ export function runTool(name, input, jobs, state) {
     const m = marketFor(code);
     if (!m) return { result: null, note: "The figures aren't available right now. Say so and offer the jobs_report link." };
     state.insight = marketInsight(code, { family: input?.role ? familyOf(input.role) : null, link: LINKS.jobs_report });
-    return { ...m, note: "Unemployment and rates are percentages; employment is thousands of people. The visitor can see a card with these figures; say what they mean in one sentence." };
+    return { ...m, note: "Unemployment and rates are percentages; employment is thousands of people. `conditions` compares this month's unemployment with the province's own two-year average: tighter means fewer people looking for work than usual, so roles can take longer to fill. The visitor can see a card with these figures; say what they mean for hiring in one sentence." };
   }
   if (name === "get_job_details") return getJobDetails(jobs, input?.job_id);
   if (name === "recommend_jobs") {

@@ -44,6 +44,7 @@ const out = 'public/assistant';
 // Supabase backend imports it too; the jobs report workflow refreshes it when new figures arrive.
 {
   const { MIN_WAGE, MIN_WAGE_CHECKED } = await import('../src/lib/minwage.js');
+  const { hiringCondition } = await import('../src/lib/lfs-report.js');
   let lfs = null;
   try { lfs = JSON.parse(readFileSync('src/data/lfs/latest.json', 'utf8')); } catch {}
   const market = { minWage: MIN_WAGE, minWageChecked: MIN_WAGE_CHECKED, month: null, released: null, geos: {}, industries: {} };
@@ -57,7 +58,10 @@ const out = 'public/assistant';
     for (const g of ['NS', 'NB', 'PE', 'NL', 'CA']) {
       const p = lfs.provinces?.[g];
       if (!p) continue;
-      market.geos[g] = { unemployment: pair(p.unemploymentRate), employment: pair(p.employment), wage: pair(lfs.wages?.[g]?.averageHourly), youth: pair(p.youthUnemploymentRate) };
+      // conditions: this month against the province's own two-year average (the jobs report's Hiring conditions)
+      const c = hiringCondition(p.unemploymentRate, now);
+      market.geos[g] = { unemployment: pair(p.unemploymentRate), employment: pair(p.employment), wage: pair(lfs.wages?.[g]?.averageHourly), youth: pair(p.youthUnemploymentRate),
+        conditions: c && { verdict: c.verdict, average: Math.round(c.avg * 10) / 10, low: c.lo, high: c.hi, months: c.months } };
       if (g !== 'CA') market.industries[g] = Object.fromEntries(Object.entries(lfs.industries?.[g] || {}).filter(([k]) => k !== 'Total').map(([k, s]) => [k, pair(s)]).filter(([, v]) => v));
     }
     // The four provinces together: unemployment from the people in the labour force and the people working
