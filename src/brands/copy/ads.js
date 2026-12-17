@@ -16,7 +16,7 @@ export const copy = {
     // The live site's was "Focused on staffing administrative positions."
     h1: ['Hires that run', 'the office.'],
     // Shortened from the live site's 55-word paragraph (November 2026), which filled the hero on a phone
-    lead: 'Temporary and permanent administrative staff for employers across Canada, junior to senior.',
+    lead: 'Temporary and permanent administrative staff for employers in Atlantic Canada, junior to senior.',
     findJob: 'Find your next job!',
     whyTitle: "Administrative hiring is all we do.", // live: "Why choose Administrative Staffing?"
     why: [
@@ -28,8 +28,9 @@ export const copy = {
     ],
     // The homepage shows these short versions (Dec 2, 2026: lighter pages); the live site's are above
     whyShort: [
-      ['Quick turnaround', 'We already know the candidates, so searches move fast.'],
-      ['Relationships', 'We get to know people beyond their resumes.'],
+      // Gill (Dec 17, 2026): a curated service, contract and permanent alike, never "too fast" or salesy
+      ['Atlantic Canadian', 'We live here, work here and have recruited here since 2006.'],
+      ['Relationships', 'We get to know people beyond their resumes, many of them over years.'],
       ['Fit', 'The right person for the role and your culture, whether it’s a one-week contract or permanent.'],
     ],
     rolesTitle: "Every role in the office.", // live: "What our clients are looking for"
@@ -39,9 +40,11 @@ export const copy = {
     ],
     // The live site's "Locally owned and operated" read as local-only; the new site says where we're based and how far we hire
     localLines: ['Three offices across Atlantic Canada.'],
-    localLead: 'Three offices, and searches anywhere in Canada.',
+    localLead: 'Halifax, Moncton and St. John’s, covering all four Atlantic provinces.',
     localTitle: 'Locally owned and operated',
     localText: 'Owned and operated in Atlantic Canada, we believe supporting locally owned businesses builds stronger communities for us all.',
+    // The homepage statement, under the hero (Gill, Dec 17, 2026: "that simple sentence captures everything")
+    intro: { lead: 'We meet candidates before you need them.', text: 'So when you call, for a three-day contract or an office manager search, we introduce people we already know.' },
     ctaTitle: 'We’d love to hear from you.',
     ctaText: 'Looking for your next opportunity or need staff support?',
   },
@@ -87,11 +90,11 @@ export const copy = {
 
   // Permanent Recruitment FAQ  (questions and answers EXACT)
   permanent: {
-    heroLead: "Reception to executive assistant, anywhere in Canada.",
+    heroLead: "Reception to executive assistant, across Atlantic Canada.",
     // What's checked before a hire, from the live Employers page's process
     checks: [
       ["References", "Checked with past employers, for your review."],
-      ["Skills tests", "Relevant to the role, taken when they register."],
+      ["Skills testing", "Where the role calls for it, matched to their level."],
       ["Software", "What they know, reviewed before you meet them."],
       ["Background check", "Criminal record check for anyone receiving an offer."],
     ],
@@ -117,7 +120,7 @@ export const copy = {
   temporary: {
     // The new service page (Dec 2026). The situations are the live FAQ's reasons (peak periods, leaves,
     // special projects, sudden vacancies) in this field's terms: TODO confirm with Troy and Gill.
-    heroTitle: "Office help, ready to start.",
+    heroTitle: "Office help, chosen for your team.",
     uses: [
       ["Busy seasons", "Extra hands for the peak, then back to normal."],
       ["Leave cover", "Parental leave, vacation or a leave of absence, covered for as long as it runs."],
@@ -131,7 +134,8 @@ export const copy = {
         ['Special projects', 'Parental leaves', 'Peak work periods', 'Sudden position vacancies', 'Vacation coverage', 'Employee leaves of absence'],
         'Temporary staffing allows you to meet your immediate staffing needs quickly and flexibly. Additionally, employers may want to evaluate a contract candidate as a potential permanent employee.',
       ]],
-      ['How long does it take to fill a position?', 'As part of the registration process, candidates must pass a thorough pre-screening process including skills testing, a comprehensive interview and reference checking. Consequently, our contractors are ready to go at a moment’s notice and we are able to fill temporary positions very quickly.'],
+      // Rewritten (Gill, Dec 17, 2026): not every candidate is skills tested, and the answer leads with knowing them, not speed
+      ['How long does it take to fill a position?', 'Every contractor is interviewed and registered with us before we introduce them, with references and background checks as the role needs. Because we already know them, we can usually introduce the right person soon after we talk.'],
       ['Can I determine the length of a contract?', 'Absolutely. Our contracts are designed to ensure you have complete flexibility in your staffing needs. While it helps the process to know the approximate length at the start of the contract, you are free to terminate the contract at any time, without penalty, should your needs change or extend the contract should the person continue to be available.'],
       ['Do contract employees ever become permanent?', 'Yes. In a significant number of our assignments, the contract employee is hired permanently by our client either during the contract or following its completion. In fact, many employers view the contract option as a good way of seeing if the person is a good long-term fit before making the decision to hire permanently.'],
       ['Are there any upfront fees?', 'No. We work only on a contingency basis. Whether you require a temporary worker or would like to engage our services to complete a permanent search, you pay a fee only if you hire one of our candidates.'],
@@ -144,7 +148,7 @@ export const copy = {
   seekers: {
     title: 'Find your next role.', // live: "Job placement solutions for workers."
     intro: [
-      'At Administrative Staffing, our sole focus is the recruitment and placement of talented administrative professionals across Canada.',
+      'At Administrative Staffing, our sole focus is the recruitment and placement of talented administrative professionals in Atlantic Canada.',
       'Whether you are looking for a permanent career change or the flexibility and experience that can be gained from temporary assignments, we can help.',
       'We use sophisticated database technology to track and match candidates to opportunities. But technology can only go so far. We get to know you personally – your experience and education, as well as your preferences and career goals.',
       'By registering with us you will have confidential access to some of the best administrative assignments and positions available. Our experience in this specialized market enables us to provide guidance with respect to current market demands, the skills employers are seeking, salary levels and other assistance.',
@@ -163,7 +167,7 @@ export const copy = {
     ],
     // The steps the Job Seekers page shows: the live ones above, one short line each
     meetShort: [
-      ["A skills test", "About 30 minutes of online tests."],
+      ["A skills test, if needed", "About 30 minutes online, for roles that call for one."],
       ["References and details", "Your references, software experience and salary expectations."],
       ["When a role fits", "We call to see if it interests you."],
     ],
@@ -196,9 +200,9 @@ export const copy = {
   // About Us  (EXACT)
   about: {
     title: 'The office hiring specialists.', // was "Administrative recruitment specialists, based in Atlantic Canada."
-    lead: 'A specialist recruitment firm based in Atlantic Canada, hiring for clients across Canada.', // the intro's line; text[0] says it at more length
+    lead: 'A specialist recruitment firm in Atlantic Canada.', // the intro's line; text[0] says it at more length
     text: [
-      'We are a specialist recruitment firm based in Atlantic Canada catering to the needs of a broad spectrum of clients across Canada.',
+      'We are a specialist recruitment firm based in Atlantic Canada catering to the needs of a broad spectrum of clients across Atlantic Canada.',
       'Focusing on a wide variety of administrative positions, we assist employers with the candidate search process and meet with qualified candidates looking for that next, great opportunity.',
       'Established in 2006, Administrative Staffing is a division within its parent company, JMS Accountant Staffing Ltd., which began in 2002. Due to ongoing client requests from our Accountant Staffing division for administrative candidates, we started the division holding the same, high standards of service and a specialized focus. This division of recruitment is a wonderful complement to Accountant Staffing and offers our clients one place to get assistance with all their office hiring.',
       'Our business is people. We listen carefully to employers and candidates to understand their needs so that we can match the skills, experience and goals of our candidates with the exact requirements of the employer. It’s all about “fit”.',

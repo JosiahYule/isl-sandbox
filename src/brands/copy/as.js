@@ -13,7 +13,7 @@ export const copy = {
     // accounting and finance professionals." The range is the live About page's "Junior Accounting Clerk to CFO"
     h1: ['From clerk to CFO.', 'Hires that add up.'],
     // Shortened from the live site's paragraph (November 2026), to match ADS
-    lead: 'Temporary and permanent accounting and finance professionals for employers across Canada, junior to senior.',
+    lead: 'Temporary and permanent accounting and finance professionals for employers in Atlantic Canada, junior to senior.',
     findJob: 'Find your next job!',
     whyTitle: "Accounting and finance is all we do.", // live: "Why choose Accountant Staffing?"
     why: [
@@ -25,8 +25,9 @@ export const copy = {
     ],
     // The homepage shows these short versions (Dec 2, 2026: lighter pages); the live site's are above
     whyShort: [
-      ['Quick turnaround', 'We already know the candidates, so searches move fast.'],
-      ['Relationships', 'We get to know people beyond their resumes.'],
+      // Gill (Dec 17, 2026): a curated service, contract and permanent alike, never "too fast" or salesy
+      ['Atlantic Canadian', 'We live here, work here and have recruited here since 2002.'],
+      ['Relationships', 'We get to know people beyond their resumes, many of them over years.'],
       ['Fit', 'The right person for the role and your culture, whether it’s a one-week contract or permanent.'],
     ],
     rolesTitle: "Every level of the finance team.", // live: "What our clients are looking for"
@@ -36,9 +37,11 @@ export const copy = {
     ],
     // The live site's "Locally owned and operated" read as local-only; the new site says where we're based and how far we hire
     localLines: ['Three offices across Atlantic Canada.'],
-    localLead: 'Three offices, and searches anywhere in Canada.',
+    localLead: 'Halifax, Moncton and St. John’s, covering all four Atlantic provinces.',
     localTitle: 'Locally owned and operated',
     localText: 'Owned and operated in Atlantic Canada, we believe supporting locally owned businesses builds stronger communities for us all.',
+    // The homepage statement, under the hero (Gill, Dec 17, 2026: "that simple sentence captures everything")
+    intro: { lead: 'We meet candidates before you need them.', text: 'So when you call, for a three-day contract or a CFO search, we introduce people we already know.' },
     ctaTitle: 'We’d love to hear from you.',
     ctaText: 'Looking for your next opportunity or need staff support?',
   },
@@ -84,11 +87,11 @@ export const copy = {
 
   // Permanent Recruitment FAQ  (questions and answers EXACT)
   permanent: {
-    heroLead: "Clerk to CFO, anywhere in Canada.",
+    heroLead: "Clerk to CFO, across Atlantic Canada.",
     // What's checked before a hire, from the live Employers page's process
     checks: [
       ["References", "Checked with past employers, for your review."],
-      ["Accounting test", "Matched to their level. CPAs are exempt."],
+      ["Skills testing", "Where the role calls for it, matched to their level."],
       ["Designations", "Verified for every designated accountant."],
       ["Background check", "Criminal record check for the person you hire."],
     ],
@@ -113,7 +116,7 @@ export const copy = {
   temporary: {
     // The new service page (Dec 2026). The situations are the live FAQ's reasons (peak periods, leaves,
     // special projects, sudden vacancies) in this field's terms: TODO confirm with Troy and Gill.
-    heroTitle: "Contract accountants, ready to start.",
+    heroTitle: "Contract accountants, chosen for your team.",
     uses: [
       ["Month-end and year-end", "Extra hands for the close, then back to normal."],
       ["Leave cover", "Parental leave, vacation or a leave of absence, covered for as long as it runs."],
@@ -127,7 +130,8 @@ export const copy = {
         ['Special projects', 'Parental leaves', 'Peak work periods', 'Sudden position vacancies', 'Vacation coverage', 'Employee leaves of absence'],
         'Temporary staffing allows you to meet your immediate staffing needs quickly and flexibly. Additionally, employers may want to evaluate a contract candidate as a potential permanent employee.',
       ]],
-      ['How long does it take to fill a position?', 'As part of the registration process, candidates must pass a thorough pre-screening process including skills testing, a comprehensive interview and reference checking. Consequently, our contractors are ready to go at a moment’s notice and we are able to fill temporary positions very quickly.'],
+      // Rewritten (Gill, Dec 17, 2026): not every candidate is skills tested, and the answer leads with knowing them, not speed
+      ['How long does it take to fill a position?', 'Every contractor is interviewed and registered with us before we introduce them, with references and background checks as the role needs. Because we already know them, we can usually introduce the right person soon after we talk.'],
       ['Can I determine the length of a contract?', 'Absolutely. Our contracts are designed to ensure you have complete flexibility in your staffing needs. While it helps the process to know the approximate length at the start of the contract, you are free to terminate the contract at any time, without penalty, should your needs change or extend the contract should the person continue to be available.'],
       ['Do contract employees ever become permanent?', 'Yes. In a significant number of our assignments, the contract employee is hired permanently by our client either during the contract or following its completion. In fact, many employers view the contract option as a good way of seeing if the person is a good long-term fit before making the decision to hire permanently.'],
       ['Are there any upfront fees?', 'No. We work only on a contingency basis. Whether you require a contract accountant or would like to engage our services to complete a permanent search, you pay a fee only if you hire one of our candidates.'],
@@ -140,7 +144,7 @@ export const copy = {
   seekers: {
     title: 'Find your next role.', // live: "Job placement solutions for workers."
     intro: [
-      'At Accountant Staffing, our sole focus is the recruitment and placement of talented accounting and finance professionals across Canada.',
+      'At Accountant Staffing, our sole focus is the recruitment and placement of talented accounting and finance professionals in Atlantic Canada.',
       'Whether you are looking for a permanent career change or the flexibility and experience that can be gained from temporary assignments, we can help.',
       'We use sophisticated database technology to track and match candidates to opportunities. But technology can only go so far. We get to know you personally – your experience and education, as well as your preferences and career goals.',
       'By registering with us you will have confidential access to some of the best accounting and finance assignments and positions available. Our experience in this specialized market enables us to provide guidance with respect to current market demands, the skills employers are seeking, salary levels and professional accounting programs.',
@@ -160,7 +164,7 @@ export const copy = {
     ],
     // The steps the Job Seekers page shows: the live ones above, one short line each
     meetShort: [
-      ["A skills test", "About 30 minutes, unless you hold an accounting designation."],
+      ["A skills test, if needed", "About 30 minutes online, for roles that call for one."],
       ["References and details", "Your references, software experience and salary expectations."],
       ["When a role fits", "We call to see if it interests you."],
       ["Your resume on file", "If nothing fits yet, we keep it and call when something does."],
@@ -197,8 +201,8 @@ export const copy = {
     title: 'The finance hiring specialists.', // live: "The only financial recruitment specialists."
     text: [
       'Accountant Staffing is the only specialist recruitment firm in Atlantic Canada focusing on accounting and finance positions.',
-      'We assist employers across Canada with junior to senior level and temporary or permanent staffing requirements. So whatever your staffing requirements from Junior Accounting Clerk to CFO – we are here to help.',
-      'Established in 2002, Accountant Staffing is headquartered in Halifax, Nova Scotia and offers recruitment services across Canada. Our Consultants have current knowledge in every aspect of the accounting market in Atlantic Canada and have developed relationships with accounting professionals throughout our region and beyond.',
+      'We assist employers across Atlantic Canada with junior to senior level and temporary or permanent staffing requirements. So whatever your staffing requirements from Junior Accounting Clerk to CFO – we are here to help.',
+      'Established in 2002, Accountant Staffing is headquartered in Halifax, Nova Scotia and offers recruitment services across Atlantic Canada. Our Consultants have current knowledge in every aspect of the accounting market in Atlantic Canada and have developed relationships with accounting professionals throughout our region and beyond.',
       'Over time, we recognized the need for an administrative staffing division that held the same, high standards of service and a specialized focus. Therefore, in 2006, we began Administrative Staffing. This division of recruitment is a wonderful complement to Accountant Staffing and offers our clients one place to get assistance with all their office hiring.',
       'Our business is people. We listen carefully to employers and candidates to understand their needs so that we can match the skills, experience and goals of our candidates with the exact requirements of the employer. It’s all about “fit”.',
     ],

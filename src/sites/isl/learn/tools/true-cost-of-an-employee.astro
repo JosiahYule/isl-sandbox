@@ -1,16 +1,17 @@
 ---
-// TOOL: TRUE COST OF AN EMPLOYEE  →  /learn/tools/true-cost-of-an-employee/
+// TOOL: TRUE COST OF AN EMPLOYEE  →  /learn/tools/true-cost-of-an-employee/   (ISL only since Dec 17, 2026:
+// AS and ADS bill differently, and will get their own version, designed with Gill)
 // Enter a wage, hours and province; see what each hour worked really costs.
 // The maths and every rate (with sources) are in src/lib/payroll.js. The page is drawn once
 // on the server with a $20 example, then the script redraws it as the inputs change.
 // The figures live in the address (?wage=22&hours=37.5&province=NB&wcb=1.4&years=3): the assistant
 // links here that way, and a visitor can copy the link to share their numbers.
-import CtaBand from '../../../components/CtaBand.astro';
-import Base from '../../../layouts/Base.astro';
-import PageHero from '../../../components/PageHero.astro';
-import { trueCost, money, RATES, SOURCES } from '../../../lib/payroll.js';
-import { url } from '../../../lib/url.js';
-import { tools } from '../../../data/site.js';
+import CtaBand from '../../../../components/CtaBand.astro';
+import Base from '../../../../layouts/Base.astro';
+import PageHero from '../../../../components/PageHero.astro';
+import { trueCost, money, RATES, SOURCES } from '../../../../lib/payroll.js';
+import { url } from '../../../../lib/url.js';
+import { tools } from '../../../../data/site.js';
 
 const start = { wage: tools.cost.wage, hours: 40, province: 'NS', people: 1, years: 0 };
 const r = trueCost(start);
@@ -166,7 +167,7 @@ const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
 </Base>
 
 <script>
-  import { trueCost, money, RATES } from '../../../lib/payroll.js';
+  import { trueCost, money, RATES } from '../../../../lib/payroll.js';
 
   const root = document.querySelector<HTMLElement>('[data-cost]')!;
   const form = root.querySelector('form')!;

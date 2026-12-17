@@ -3,8 +3,10 @@
 // Written from what this site actually does (checked October 20, 2026; chat misses and job alerts added October 30). If the site starts
 // collecting something new (analytics, job alerts, a newsletter), add it here first.
 import LegalPage from '../components/LegalPage.astro';
-import { brand, analytics } from '../data/site.js';
+import { brand, analytics, tools } from '../data/site.js';
 import { url } from '../lib/url.js';
+// The cost calculator is ISL's only (AS and ADS took it down, Dec 17, 2026)
+const hasCost = tools.list.includes('true-cost-of-an-employee');
 ---
 <LegalPage title="Privacy" lead="What we collect on this site, why, and what you can ask us to do with it." updated="2026-10-30">
   {brand.key !== 'isl' && <p>This page covers what this website collects. Our <a href={url('/privacy-policy/')}>privacy policy</a> covers how JMS Accountant Staffing Ltd., including {brand.name}, protects the personal information of everyone who uses its services.</p>}
@@ -19,7 +21,7 @@ import { url } from '../lib/url.js';
   </ul>
 
   <h2>What stays with you</h2>
-  <p>The <a href={url('/learn/tools/resume-check/')}>resume check</a> and the <a href={url('/learn/tools/true-cost-of-an-employee/')}>cost calculator</a> run in your browser. What you paste or type into them is never sent to us or stored.</p>
+  <p>The <a href={url('/learn/tools/resume-check/')}>resume check</a>{hasCost ? <> and the <a href={url('/learn/tools/true-cost-of-an-employee/')}>cost calculator</a> run</> : ' runs'} in your browser. What you paste or type into {hasCost ? 'them' : 'it'} is never sent to us or stored.</p>
 
   <h2>Cookies</h2>
   <p>We do not use advertising cookies. When analytics is enabled, Google Analytics loads only after you accept. We count employer enquiries separately from job application clicks, and do not send your name, email, company, phone number or form answers to analytics. Anonymous campaign and landing-page information may be kept for the current browser tab to accompany an enquiry. Choosing “No thanks” stops that storage; campaign tags may instead stay in internal links.</p>

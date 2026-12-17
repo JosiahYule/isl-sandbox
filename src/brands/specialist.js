@@ -32,7 +32,7 @@ export const nav = [
 ];
 
 export const services = {
-  contract: { name: 'Temporary recruitment', href: '/temporary-recruitment/', jobLabel: 'Temporary', ask: 'A temporary contractor', askMeta: 'Pre-screened, ready at a moment’s notice' },
+  contract: { name: 'Temporary recruitment', href: '/temporary-recruitment/', jobLabel: 'Temporary', ask: 'A temporary contractor', askMeta: 'Interviewed and registered with us' },
   direct: { name: 'Permanent recruitment', href: '/permanent-recruitment/', jobLabel: 'Permanent', ask: 'A permanent hire', askMeta: 'A full search with a six-month guarantee' },
 };
 
@@ -40,13 +40,13 @@ export const services = {
 export const terms = {
   guarantee: 'six-month',
   permanentFee: 'A one-time fee based on the hire’s first-year compensation.',
-  temporaryRate: 'One hourly rate covers the contractor’s pay, employer EI and CPP, payroll and our fee.',
+  temporaryRate: 'One hourly rate, with everything included.',
   tempToPerm: '1 in 4', // of contract assignments lead to a permanent hire (Job Seekers FAQ: "about 25%")
 };
 
 // Where candidates come from (Employers page)
 export const sourcing = [
-  ['Registered candidates', 'People we have already met, tested and checked.'],
+  ['Registered candidates', 'People we have already met and interviewed.'],
   ['Professional networks', 'Industry contacts, associations and referrals from candidates we’ve placed.'],
   ['People coming home', 'Candidates moving to, or back to, Atlantic Canada.'],
   ['Targeted ads', 'Our sites, job boards, professional networks and social media.'],
@@ -76,7 +76,9 @@ export const pagePhotos = {
 };
 
 export const toolsBase = {
-  list: ['true-cost-of-an-employee', 'resume-check'], // Job ad check removed Dec 2, 2026 (it coaches employers to do our job)
+  // True cost removed Dec 17, 2026 (Gill: their bill rate works differently from ISL's; an AS/ADS version to be
+  // designed with her in January). Job ad check removed Dec 2, 2026 (it coaches employers to do our job).
+  list: ['resume-check'],
   cost: {
     title: 'One rate covers it.',
     text: 'With temporary staffing, the contractor is on our payroll. Their pay, employer EI and CPP, payroll and our fee are in one hourly rate.',

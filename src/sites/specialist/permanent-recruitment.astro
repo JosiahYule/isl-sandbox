@@ -26,7 +26,7 @@ const facts = [
 ];
 // The live FAQ's answer to "How could your search results differ from my own?"
 const why = [
-  ['Time', 'We find, interview and test the candidates. You meet a short-list.'],
+  ['Time', 'We find and interview the candidates. You meet a short-list.'],
   ['Reach', 'Many of the best people aren’t reading job ads. We already know them.'],
   ['Longevity', 'We know what each candidate wants long term, so we suggest people who’ll be happy in the role.'],
 ];
@@ -41,7 +41,7 @@ const steps = [
 const faq = c.faq.filter(([q]) => /how long does it take|upfront fees|how much does/i.test(q));
 const photo = introPhoto({ key: 'cand-office-notebook', position: 'center 40%' });
 ---
-<Base assistantMode="employer" title="Permanent recruitment" description={`Permanent ${field.short} recruitment across Canada, with a six-month guarantee and no fee unless you hire.`}>
+<Base assistantMode="employer" title="Permanent recruitment" description={`Permanent ${field.short} recruitment in Atlantic Canada, with a six-month guarantee and no fee unless you hire.`}>
   <PageHero title="Permanent hires, guaranteed for six months." lead={c.heroLead} photo={introPhoto(pagePhotos.permanent)}>
     <Button href="/hire/?service=direct" size="lg">Start a search</Button>
   </PageHero>
@@ -69,7 +69,7 @@ const photo = introPhoto({ key: 'cand-office-notebook', position: 'center 40%' }
       <div class="check-copy">
         <div class="section-head">
           <h2>Checked before you hire.</h2>
-          <p class="lead">You only meet people we’ve already interviewed and tested.</p>
+          <p class="lead">You only meet people we’ve already interviewed.</p>
         </div>
         <Photo src={photo.src} alt={photo.alt} ratio="3/2" sizes="(max-width: 900px) 100vw, 40vw" position={photo.position} />
       </div>

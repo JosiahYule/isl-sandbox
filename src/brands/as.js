@@ -11,8 +11,9 @@ export const brand = {
   wordmark: ['Accountant', 'Staffing'],
   tagline: 'Specialist recruitment for accounting and finance professionals, based in Atlantic Canada.', // the live footer
   since: 2002,
-  scope: 'Accounting and finance recruitment across Canada.',
-  titleTail: 'Accounting and finance recruitment across Canada',
+  // Atlantic Canada first (Gill, Dec 17, 2026: "we work here, we live here, we contribute here")
+  scope: 'Accounting and finance recruitment in Atlantic Canada.',
+  titleTail: 'Accounting and finance recruitment in Atlantic Canada',
   // Made from the logo Josiah sent (a 384px jpg, white made transparent). TODO: replace with an SVG export.
   logo: url('/brands/as-logo.png'),
   logoWhite: url('/brands/as-logo-white.png'), // for the dark footer
@@ -23,7 +24,7 @@ export const brand = {
   email: 'info@accountantstaffing.com', // the address the live privacy policy gives (read October 30, 2026)
   resumeEmail: 'apply@accountantstaffing.com',
   mainPhone: '902-491-1301',
-  footerAbout: 'Specialist recruitment for accounting and finance professionals across Canada. Locally owned and operated in Atlantic Canada.', // the live footer, word for word
+  footerAbout: 'Specialist recruitment for accounting and finance professionals in Atlantic Canada. Locally owned and operated.', // the live footer, made Atlantic first (Gill, Dec 17, 2026)
   loginUrl: '',
   // Colours from accountantstaffing.ca's own stylesheet (its Squarespace palette):
   //   navy   hsl(215 69% 19%) #0f2b52  links, buttons, headings
