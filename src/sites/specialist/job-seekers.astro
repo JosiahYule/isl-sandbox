@@ -31,7 +31,7 @@ const resumeCheck = tools.find((t) => t.key === 'resume-check');
 const faq = c.faq.filter(([q]) => /cost me anything|confidentiality|how long will it take|benefits of temporary/i.test(q));
 ---
 <Base assistantMode="seeker" title="Job seekers" description={`${c.title} ${c.intro[0]}`}>
-  <PageHero title={c.title} lead={`Temporary and permanent ${field.short} roles across Canada.`} photo={introPhoto(pagePhotos.seekers)}>
+  <PageHero title={c.title} lead={`Temporary and permanent ${field.short} roles in Atlantic Canada.`} photo={introPhoto(pagePhotos.seekers)}>
     <Button href="/find-work/" size="lg"><span>See <span data-isl-count="all">{jobs.length}</span> open jobs</span></Button>
     <a class="textlink" href={links.resume}>Send your resume</a>
   </PageHero>

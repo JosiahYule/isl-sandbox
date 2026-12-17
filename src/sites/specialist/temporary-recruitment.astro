@@ -20,22 +20,23 @@ import { pagePhotos } from '../../brands/specialist.js';
 
 const c = copy.temporary;
 const facts = [
-  ['One rate', 'pay, EI, CPP, payroll and our fee'],
+  ['One rate', 'everything included'],
   [terms.tempToPerm, 'contracts become permanent'],
   ['No fees', 'upfront'],
 ];
-// What the hourly rate covers (the live FAQ: "How much does the service cost?")
+// What the client's rate includes, as ease for them (Gill, Dec 17, 2026: "here's what's included in the
+// bill rate", without the contractor's pay rate, and no workers' comp, which doesn't matter to their clients)
 const covered = [
-  ['Their pay', 'For every hour they work.'],
+  ['Your contractor', 'Chosen for your role, interviewed and registered with us.'],
+  ['Payroll', 'Run by us, start to finish.'],
   ['Employer EI and CPP', 'Calculated and remitted for you.'],
-  ['Payroll', 'Run on our payroll, start to finish.'],
-  ['Screening', 'Skills tests, an interview and reference checks before they start.'],
+  ['Our support', 'We check in with you and your contractor along the way.'],
   ['Our fee', 'Built into the rate. Nothing upfront.'],
 ];
-// The live FAQ's answers, as steps
+// The live FAQ's answers, as steps, in Gill's words (Dec 17, 2026)
 const steps = [
-  ['Tell us the role', 'The work, the dates and the skills it needs.'],
-  ['We match a contractor', 'Already tested, interviewed and reference checked.'],
+  ['Describe the role', 'Talk to us about the work, the dates and the person you need.'],
+  ['We introduce a contractor', 'Interviewed and registered with us, with references and background checks as needed.'],
   ['They start', 'Working for you, on our payroll. We check in along the way.'],
   ['Extend, end or hire', 'Change the length any time, or hire them permanently.'],
 ];
@@ -43,8 +44,8 @@ const steps = [
 const faq = c.faq.filter(([q]) => /how long does it take|length of a contract|ever become permanent|does not work out/i.test(q));
 const photo = introPhoto({ key: 'cand-office-laptop', position: 'center 40%' });
 ---
-<Base assistantMode="employer" title="Temporary recruitment" description={`Pre-screened temporary ${field.people} for leave cover, busy periods and projects, on one hourly rate.`}>
-  <PageHero title={c.heroTitle} lead="Pre-screened and on our payroll, for a week or a year." photo={introPhoto(pagePhotos.temporary)}>
+<Base assistantMode="employer" title="Temporary recruitment" description={`Temporary ${field.people} in Atlantic Canada for leave cover, busy periods and projects, chosen with the same care as a permanent hire.`}>
+  <PageHero title={c.heroTitle} lead="Chosen with the same care as a permanent hire, and on our payroll." photo={introPhoto(pagePhotos.temporary)}>
     <Button href="/hire/?service=contract" size="lg">Request a contractor</Button>
   </PageHero>
 
@@ -63,8 +64,8 @@ const photo = introPhoto({ key: 'cand-office-laptop', position: 'center 40%' });
     <div class="wrap rate-grid">
       <div class="rate-copy">
         <div class="section-head">
-          <h2>One rate. Everything inside it.</h2>
-          <p class="lead">Hire directly and each of these is yours to arrange. With us, it’s one hourly rate.</p>
+          <h2>One rate. Everything included.</h2>
+          <p class="lead">One invoice, and nothing else for you to arrange.</p>
         </div>
         <Photo src={photo.src} alt={photo.alt} ratio="3/2" sizes="(max-width: 900px) 100vw, 40vw" position={photo.position} />
       </div>
@@ -95,7 +96,7 @@ const photo = introPhoto({ key: 'cand-office-laptop', position: 'center 40%' });
     </div>
   </section>
 
-  <CtaBand title="Need cover soon?" text="Tell us the role and the dates." href="/hire/?service=contract" label="Request a contractor" />
+  <CtaBand title="Tell us about the role." text="We’ll introduce someone we already know." href="/hire/?service=contract" label="Request a contractor" />
 </Base>
 
 <style>

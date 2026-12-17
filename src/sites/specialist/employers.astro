@@ -19,15 +19,18 @@ const cols = [
   { key: 'contract', name: 'Temporary', line: 'A contractor for as long as you need one.', href: services.contract.href, go: 'How temporary works', ask: '/hire/?service=contract' },
   { key: 'direct', name: 'Permanent', line: 'A direct hire, searched for and guaranteed.', href: services.direct.href, go: 'How permanent works', ask: '/hire/?service=direct' },
 ];
+// One row spans both columns: contract and permanent work the same way, only the billing differs
+// (Gill, Dec 17, 2026: "whether they're working on a contract or perm search, it's the same")
 const rows = [
+  ['How we work', 'One consultant and the same care, for three days or for good. Only the billing differs.'],
   ['Best for', `Leave cover, busy periods, projects, sudden vacancies, and trying someone first (${terms.tempToPerm} contracts become permanent).`, 'A role you’re filling for the long term.'],
   ['Who employs them', 'We do. They work for you, on our payroll.', 'You do, from their first day.'],
-  ['How fast', 'Contractors are pre-screened, so they can start at short notice.', 'We start with candidates we’ve already met, then search further.'],
-  ['What you pay', 'One hourly rate: their pay, EI, CPP, payroll and our fee.', 'One fee, based on first-year pay, only if you hire.'],
+  ['Who you meet', 'A contractor we’ve already interviewed, chosen for your role.', 'A short-list from people we’ve already met, then a wider search.'],
+  ['What you pay', 'One hourly rate, with everything included.', 'One fee, based on first-year pay, only if you hire.'],
   ['If it doesn’t work out', 'We find a replacement, or you end the contract.', 'A replacement at no cost within six months.'],
 ];
 ---
-<Base assistantMode="employer" title="Temporary or permanent?" description={`Temporary or permanent ${field.short} recruitment across Canada: how the two compare.`}>
+<Base assistantMode="employer" title="Temporary or permanent?" description={`Temporary or permanent ${field.short} recruitment in Atlantic Canada: how the two compare.`}>
   <PageHero title="Temporary or permanent?" photo={introPhoto(pagePhotos.employers)}>
     <Button href="/hire/" size="lg">Request talent</Button>
   </PageHero>
@@ -46,8 +49,7 @@ const rows = [
           {rows.map(([label, temp, perm]) => (
             <tr>
               <th scope="row">{label}</th>
-              <td>{temp}</td>
-              <td>{perm}</td>
+              {perm ? <><td>{temp}</td><td>{perm}</td></> : <td colspan="2" class="both">{temp}</td>}
             </tr>
           ))}
         </tbody>
@@ -108,6 +110,7 @@ const rows = [
     .compare thead tr, .compare tfoot tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s4); }
     .col-name { font-size: var(--fs-h3); }
     .compare th, .compare td { padding-right: 0; }
+    .compare tbody td.both { grid-column: 1 / -1; }
   }
   @media (max-width: 900px) { .approach { grid-template-columns: 1fr; } }
 </style>
