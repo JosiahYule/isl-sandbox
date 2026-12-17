@@ -96,6 +96,7 @@ export const copy = {
 
   // Permanent Recruitment FAQ  (questions and answers EXACT)
   permanent: {
+    intro: "We search for permanent office and administrative hires, reception to executive assistant, starting with people we’ve already met. You pay one fee, only if you hire, and every hire is guaranteed for six months.", // under the hero (Dec 17, 2026)
     heroLead: "Reception to executive assistant, across Atlantic Canada.",
     // What's checked before a hire, from the live Employers page's process
     checks: [
@@ -107,7 +108,7 @@ export const copy = {
     title: 'Permanent recruitment, explained.', // live: "Permanent recruitment FAQ"
     faq: [
       ['How long does it take to fill a position?', [
-        'As a local firm specializing in administrative recruitment, we meet with and register candidates at all levels on an ongoing basis. The result is a strong network of contacts in our industry and the ability to assist employers with their recruitment needs quickly and within their timeline.',
+        'As a local firm specializing in administrative recruitment, we meet with and register candidates at all levels on an ongoing basis. The result is a strong network of contacts in our industry and the ability to assist employers with their recruitment needs within their timeline.',
         'While we are often able to find the perfect candidates for your position in our current network, we also perform a full search to source additional candidates including development and placement of recruitment ads, ongoing interviews with prospective candidates, and reaching out to industry associations relevant to your business.',
       ]],
       ['How could your search results differ from my own?', [
@@ -127,6 +128,7 @@ export const copy = {
     // The new service page (Dec 2026). The situations are the live FAQ's reasons (peak periods, leaves,
     // special projects, sudden vacancies) in this field's terms: TODO confirm with Troy and Gill.
     heroTitle: "Office help, chosen for your team.",
+    intro: "We place contract office staff for busy seasons, leave cover and projects, chosen with the same care as a permanent hire. They work for you and stay on our payroll, and one hourly rate covers it all.", // under the hero (Dec 17, 2026), as ISL's Contract staffing intro
     uses: [
       ["Busy seasons", "Extra hands for the peak, then back to normal."],
       ["Leave cover", "Parental leave, vacation or a leave of absence, covered for as long as it runs."],

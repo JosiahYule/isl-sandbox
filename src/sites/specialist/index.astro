@@ -1,9 +1,10 @@
 ---
 // HOMEPAGE  →  /   (Accountant Staffing and Administrative Staffing)
 // The same opening as ISL's homepage (src/sites/isl/index.astro), with the live site's words
-// (src/brands/copy/): hero and job search, why choose us and the two services, the roles at
-// each level, locally owned and the offices, and the closing call to action. Under the hero, the line Gill
-// picked out as the whole message (Dec 17, 2026): "We meet candidates before you need them."
+// (src/brands/copy/). Under the hero, the line Gill picked out as the whole message (Dec 17, 2026):
+// "We meet candidates before you need them." Reworked Dec 17, 2026 to read less like the live site:
+// the field as the big statement over the two services (as ISL's "We recruit."), the roles, then one
+// navy band with the terms and the three reasons, the offices on white, and the closing band.
 import Base from '../../layouts/Base.astro';
 import HomeHeroCentered from '../../components/HomeHeroCentered.astro';
 import Reviews from '../../components/Reviews.astro';
@@ -11,7 +12,6 @@ import ServiceBlocks from '../../components/ServiceBlocks.astro';
 import RollingRoles from '../../components/RollingRoles.astro';
 import OfficesSection from '../../components/OfficesSection.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import Facts from '../../components/Facts.astro';
 import { brand, offices, social, images, field, services, terms, copy, reviews } from '../../data/site.js';
 import { jobs } from '../../data/jobs.js';
 
@@ -28,12 +28,14 @@ const orgSchema = {
 };
 // A moving strip needs enough postings to fill it; with only a few, the search alone is cleaner
 const hasReviews = (reviews?.items?.length ?? 0) >= 3;
+// The terms, in the navy band with the three reasons (no office count: the map says it, right after)
 const proof = [
-  [String(offices.length), 'offices in Atlantic Canada'],
-  ['6 months', 'guarantee on every permanent hire', 'direct'],
+  ['6 months', 'guarantee on every permanent hire'],
   [terms.tempToPerm, 'contracts become permanent'],
   ['No fees', 'unless you hire one of our candidates'],
 ];
+// "Accounting and finance is what we do." as two lines, the field in the brand blue (ISL's "We recruit.")
+const [field1] = c.whyTitle.split(/ is what we do/);
 const latest = jobs.length >= 3 ? jobs.slice(0, 3) : [];
 
 // The two services, permanent first (as on the live sites), as two photos
@@ -47,38 +49,62 @@ const svcs = [
        search across its bottom edge, then the newest openings (a longer headline, like ADS's, a size smaller) -->
   <HomeHeroCentered photo={images.hero} lines={c.h1} intro={c.intro} latest={latest} long={c.h1.join(' ').length > 40} />
 
-  <!-- 2. WHY CHOOSE US, then the two services -->
+  <!-- 2. THE FIELD, then the two services -->
   <section class="section">
     <div class="wrap">
-      <div class="section-head"><h2>{c.whyTitle}</h2></div>
-      <ul class="items why" data-stagger>
-        {why.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
-      </ul>
+      <h2 class="we-title" data-reveal><span class="line we-blue">{field1}</span> <span class="line">is what we do.</span></h2>
+      <ServiceBlocks services={svcs} />
     </div>
-    <div class="wrap svcs-wrap"><ServiceBlocks services={svcs} /></div>
   </section>
 
-  <!-- 3. THE ROLES WE FILL: the industry pages' rolling "We fill ..." sentence (Josiah, Dec 17, 2026), with
-       every role from junior to senior underneath -->
+  <!-- 3. THE ROLES WE PLACE: the industry pages' rolling sentence, every role from junior to senior underneath -->
   <section class="section section--rule">
     <div class="wrap">
       <RollingRoles roles={copy.roles} verb="place" />
     </div>
   </section>
 
-  <!-- 4. WHERE WE'RE BASED AND HOW FAR WE HIRE, with the offices -->
+  <!-- 4. THE NAVY BAND: Google reviews once this brand has some; until then the terms and the three reasons -->
+  {hasReviews ? <Reviews dark /> : (
+    <section class="section on-dark proof">
+      <div class="wrap">
+        <h2 class="proof-title">Specialists since {brand.since}.</h2>
+        <ul class="proof-facts" data-stagger>
+          {proof.map(([f, d]) => <li><span class="pf">{f}</span><span class="pd">{d}</span></li>)}
+        </ul>
+        <ul class="items proof-why" data-stagger>
+          {why.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- 5. WHERE WE ARE: the offices on white, between the navy band and the closing one -->
   <OfficesSection lines={c.localLines ?? [c.localTitle]} lead={c.localLead ?? c.localText} />
-
-  <!-- 5. GOOGLE REVIEWS on the navy band, once this brand has some (src/brands/: reviews). Until then the
-       same band carries the firm's figures, so the page still has its one dark break before the end -->
-  {hasReviews ? <Reviews dark /> : <Facts dark title={`Specialists since ${brand.since}.`} facts={proof} />}
-
 
   <CtaBand />
 </Base>
 
 <style>
-  .svcs-wrap { margin-top: clamp(3rem, 6vw, 5rem); }
-  /* Three reasons: one row on wide screens */
-  .why { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .we-title { font-weight: var(--fw-light); font-size: var(--fs-h1); letter-spacing: -0.035em; line-height: 1.02; margin: 0 0 clamp(3rem, 6vw, 5rem); }
+  .we-title .line { display: block; }
+  .we-blue { color: var(--direct); }
+
+  .proof { background: var(--dark); margin-bottom: clamp(2rem, 5vw, 4rem); } /* white space before the map, which runs to its section's top edge */
+  .proof-title { font-size: var(--fs-h2); margin: 0 0 var(--s6); }
+  .proof-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-dark); }
+  .proof-facts li { padding: var(--s6) var(--s5) var(--s6) 0; }
+  .proof-facts li + li { padding-left: var(--s5); border-left: 1px solid var(--line-dark); }
+  .pf { display: block; font-size: clamp(2.6rem, 1rem + 3.6vw, 4.25rem); font-weight: var(--fw-light); letter-spacing: -0.04em; line-height: 1.05; color: #fff; margin-bottom: var(--s2); }
+  .proof-facts li:first-child .pf { color: var(--accent-on-dark); }
+  .pd { display: block; color: var(--on-dark-soft); max-width: 26ch; }
+  .proof-why { margin-top: clamp(3rem, 6vw, 4.5rem); grid-template-columns: repeat(3, 1fr); }
+  .proof-why .item { --rule: var(--line-dark); }
+  .proof-why h3 { color: #fff; }
+  .proof-why p { color: var(--on-dark-soft); }
+  @media (max-width: 800px) {
+    .proof-facts, .proof-why { grid-template-columns: 1fr; }
+    .proof-facts li, .proof-facts li + li { padding: var(--s5) 0; border-left: 0; border-top: 1px solid var(--line-dark); }
+    .proof-facts li:first-child { border-top: 0; }
+  }
 </style>

@@ -132,7 +132,7 @@ const afterSteps = [
       </form>
 
       <!-- Who will reply: updates with the service and province chosen -->
-      <div class="reply" aria-live="polite">
+      <div class="reply r--none" aria-live="polite">
         <p class="r-label">Who'll reply</p>
         <div class="r-card">
           <span class="r-face"><img alt="" hidden /><span class="r-ini"></span></span>
@@ -194,6 +194,7 @@ const afterSteps = [
       $('.r-name').textContent = 'The office nearest the work';
       $('.r-role').textContent = '';
       $('.r-ini').textContent = said.short; (card.querySelector('.r-face img') as HTMLImageElement).hidden = true;
+      card.classList.add('r--none'); // no face until there's a person to show (Dec 17, 2026: a box of initials looked unfinished)
       $('.r-mail').hidden = true;
       toLine.textContent = ''; replier = 'A recruiter';
       return;
@@ -204,6 +205,7 @@ const afterSteps = [
       : route({ audience: 'employer', service: svc === 'direct' ? 'direct' : svc === 'unsure' ? 'unsure' : 'contract', place });
     const p = r.person;
     const name = p?.name || `Our ${r.office.city} office`;
+    card.classList.toggle('r--none', !p);
     $('.r-name').textContent = name;
     $('.r-role').textContent = p?.handles || r.office.address;
     $('.r-ini').textContent = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2);
@@ -371,6 +373,7 @@ const afterSteps = [
   .sent-note { color: var(--ink-soft); font-size: var(--fs-small); }
 
   /* Who'll reply */
+  .reply.r--none .r-face { display: none; }
   .reply { position: sticky; top: 100px; padding-top: var(--s4); border-top: 3px solid var(--ink); display: grid; gap: var(--s4); }
   .r-label { margin: 0; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--ink-soft); }
   .r-card { display: flex; gap: var(--s4); align-items: center; }

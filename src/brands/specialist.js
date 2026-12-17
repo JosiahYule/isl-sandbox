@@ -17,18 +17,19 @@ export const offices = [
 // Which office answers for each province (PEI has no office of its own; Halifax covers it)
 export const provinceOffice = { NS: 'Halifax', PE: 'Halifax', NB: 'Moncton', NL: "St. John's" };
 
-// The menu, as the live sites label it. Employers opens the two FAQ pages (Header.astro).
-// The live pages' addresses are kept where the page exists here (/employers/, /job-seekers/,
-// /permanent-recruitment/, /temporary-recruitment/), so old links keep working at launch.
-// Old addresses (/job-opportunities, /our-team, /about-us, /contact-us) redirect to these: src/sites/specialist/redirects.txt.js
+// The menu (Dec 17, 2026: shorter labels, as ISL's, in place of the live sites' "About us", "Our team",
+// "Contact us"; "Job opportunities" is Find work, and the Job seekers page sits in its menu).
+// Employers opens the two service pages (Header.astro). The live pages' addresses are kept where the
+// page exists here (/employers/, /job-seekers/, /permanent-recruitment/, /temporary-recruitment/), so old
+// links keep working at launch. Old addresses (/job-opportunities, /our-team, /about-us, /contact-us)
+// redirect to these: src/sites/specialist/redirects.txt.js
 export const nav = [
   { label: 'Employers', href: '/employers/' },
-  { label: 'Job seekers', href: '/job-seekers/' },
-  { label: 'Job opportunities', href: '/find-work/' },
-  { label: 'About us', href: '/about/' },
-  { label: 'Our team', href: '/team/' },
+  { label: 'Find work', href: '/find-work/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Team', href: '/team/' },
   { label: 'Learn', href: '/learn/' },
-  { label: 'Contact us', href: '/contact/' },
+  { label: 'Contact', href: '/contact/' },
 ];
 
 export const services = {
@@ -58,8 +59,8 @@ export const hire = {
 };
 
 export const cta = {
-  title: 'We’d love to hear from you.', // the live sites' closing line
-  text: 'Looking for your next opportunity or need staff support?',
+  title: 'Tell us who you need.', // as ISL's (Dec 17, 2026), in place of the live sites' "We'd love to hear from you."
+  text: 'A temporary contractor or a permanent hire, junior to senior.',
   faces: true, // Ellen, Sarah and Lori (CtaBand.astro)
   candidateLink: true,
 };

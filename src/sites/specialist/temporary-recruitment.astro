@@ -1,29 +1,25 @@
 ---
 // TEMPORARY RECRUITMENT  →  /temporary-recruitment/   (AS and ADS; the live sites' address)
-// Rebuilt as a service page like ISL's Contract staffing (Dec 2026): when employers call, what the
-// one rate covers, how it works, the roles, who to call, then the questions employers ask most.
+// A service page in the rhythm of ISL's Contract staffing (reworked Dec 17, 2026): the intro, when employers
+// call (the navy band), what the one rate covers, how it works and what comes after, the questions
+// employers ask, then the closing band with who takes requests in each province.
 // Words: the live FAQ (src/brands/copy/), shortened.
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import PageHero from '../../components/PageHero.astro';
-import Facts from '../../components/Facts.astro';
+import IntroBand from '../../components/IntroBand.astro';
+import StatementBand from '../../components/StatementBand.astro';
 import Steps from '../../components/Steps.astro';
 import RateCard from '../../components/RateCard.astro';
-import RolesByLevel from '../../components/RolesByLevel.astro';
-import ProvinceContacts from '../../components/ProvinceContacts.astro';
 import Photo from '../../components/Photo.astro';
-import Faq from '../../components/Faq.astro';
+import AskList from '../../components/AskList.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import { field, terms, copy } from '../../data/site.js';
+import { field, terms, copy, services } from '../../data/site.js';
 import { introPhoto } from '../../data/photos.js';
 import { pagePhotos } from '../../brands/specialist.js';
+import { provinceContacts } from '../../lib/specialist-contacts.js';
 
 const c = copy.temporary;
-const facts = [
-  ['One rate', 'everything included'],
-  [terms.tempToPerm, 'contracts become permanent'],
-  ['No fees', 'upfront'],
-];
 // What the client's rate includes, as ease for them (Gill, Dec 17, 2026: "here's what's included in the
 // bill rate", without the contractor's pay rate, and no workers' comp, which doesn't matter to their clients)
 const covered = [
@@ -41,26 +37,19 @@ const steps = [
   ['Extend, end or hire', 'Change the length any time, or hire them permanently.'],
 ];
 // The questions the page doesn't already answer
-const faq = c.faq.filter(([q]) => /how long does it take|length of a contract|ever become permanent|does not work out/i.test(q));
+const faq = c.faq.filter(([q]) => /how long does it take|length of a contract|does not work out/i.test(q));
 const photo = introPhoto({ key: 'cand-office-laptop', position: 'center 40%' });
 ---
 <Base assistantMode="employer" title="Temporary recruitment" description={`Temporary ${field.people} in Atlantic Canada for leave cover, busy periods and projects, chosen with the same care as a permanent hire.`}>
-  <PageHero title={c.heroTitle} lead="Chosen with the same care as a permanent hire, and on our payroll." photo={introPhoto(pagePhotos.temporary)}>
+  <PageHero title={c.heroTitle} photo={introPhoto(pagePhotos.temporary)}>
     <Button href="/hire/?service=contract" size="lg">Request a contractor</Button>
   </PageHero>
 
-  <Facts facts={facts} />
+  <IntroBand text={c.intro} />
+
+  <StatementBand title="When employers call us." items={c.uses} />
 
   <section class="section">
-    <div class="wrap">
-      <div class="section-head"><h2>When employers call us</h2></div>
-      <ul class="items uses" data-stagger>
-        {c.uses.map(([t, d]) => <li class="item item--contract"><h3>{t}</h3><p>{d}</p></li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section section--rule">
     <div class="wrap rate-grid">
       <div class="rate-copy">
         <div class="section-head">
@@ -77,31 +66,26 @@ const photo = introPhoto({ key: 'cand-office-laptop', position: 'center 40%' });
     <div class="wrap">
       <div class="section-head"><h2>How it works</h2></div>
       <Steps steps={steps} />
+      <!-- What comes after: the live FAQ's "about 25%" of contracts become permanent -->
+      <div class="after-steps">
+        <p class="after-title" data-reveal>Try them first, <span class="blue">then hire them.</span></p>
+        <p class="lead">{terms.tempToPerm} of our contracts become permanent. When you want to keep someone, tell us.</p>
+      </div>
     </div>
   </section>
 
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head"><h2>Roles we fill on contract</h2></div>
-      <RolesByLevel levels={field.levels.map((l) => ({ ...l, roles: l.roles.slice(0, 6) }))} />
-    </div>
-  </section>
+  <AskList items={faq} />
 
-  <ProvinceContacts />
-
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head"><h2>Questions employers ask</h2></div>
-      <Faq items={faq} />
-    </div>
-  </section>
-
-  <CtaBand title="Tell us about the role." text="We’ll introduce someone we already know." href="/hire/?service=contract" label="Request a contractor" />
+  <CtaBand title="Tell us about the role." text="We’ll introduce someone we already know." href="/hire/?service=contract" label="Request a contractor"
+    secondary={{ href: services.direct.href, label: 'Hiring permanently?' }} contacts={provinceContacts} />
 </Base>
 
 <style>
-  .uses { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
   .rate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
   .rate-copy .section-head { margin-bottom: var(--s6); }
-  @media (max-width: 900px) { .rate-grid { grid-template-columns: 1fr; } }
+  .after-steps { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: end; margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .after-title { font-weight: var(--fw-light); font-size: var(--fs-h1); letter-spacing: -0.035em; line-height: 1.02; margin: 0; }
+  .after-title .blue { color: var(--direct); }
+  .after-steps .lead { margin: 0; }
+  @media (max-width: 900px) { .rate-grid, .after-steps { grid-template-columns: 1fr; } }
 </style>

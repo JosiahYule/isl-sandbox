@@ -6,6 +6,8 @@
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import ToolCards from '../../../components/ToolCards.astro';
+import Button from '../../../components/Button.astro';
+import { tools } from '../../../data/tools.js';
 import { field } from '../../../data/site.js';
 import { posts } from '../../../data/posts.js';
 
@@ -14,9 +16,19 @@ const audienceLabel = { employers: 'For employers', 'job seekers': 'For job seek
 const [featured, ...rest] = posts;
 ---
 <Base title="Learn" description={`Free tools and articles for employers hiring and people looking for ${field.short} work in Atlantic Canada.`}>
-  <PageHero title={posts.length ? 'Tools, guides and hiring advice.' : 'Tools for both sides of the hire.'} />
+  <PageHero title={posts.length ? 'Tools, guides and hiring advice.' : tools.length === 1 ? 'Free tools for job seekers.' : 'Tools for both sides of the hire.'} />
   <section class="section section--rule">
-    <div class="wrap"><h2 class="visually-hidden">Tools</h2><ToolCards /></div>
+    <!-- One tool (Resume check, since True cost came off on Dec 17, 2026): a row of its own, as on the Job
+         seekers page, in place of a single card stretched across the page -->
+    {tools.length === 1 ? (
+      <div class="wrap one-tool">
+        <div>
+          <h2>{tools[0].title}</h2>
+          <p class="lead">{tools[0].d}</p>
+        </div>
+        <Button href={tools[0].url} variant="outline" size="lg">{tools[0].cta}</Button>
+      </div>
+    ) : <div class="wrap"><h2 class="visually-hidden">Tools</h2><ToolCards /></div>}
   </section>
 
   {featured && (
@@ -47,6 +59,8 @@ const [featured, ...rest] = posts;
 </Base>
 
 <style>
+  .one-tool { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s5); }
+  .one-tool .lead { margin-top: var(--s3); max-width: 48ch; }
   /* The same layout as ISL's Learn page: the newest article set large, the rest as a dated list */
   .featured { display: grid; gap: var(--s4); justify-items: start; padding-bottom: var(--s7); color: var(--ink); text-decoration: none; }
   .featured:hover .f-title { text-decoration: underline; text-decoration-thickness: 2px; }

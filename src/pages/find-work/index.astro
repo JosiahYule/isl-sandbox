@@ -86,7 +86,7 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
       <div class="wrap general-grid">
         <h2>Diversity and inclusion</h2>
         <details class="dei">
-          <summary>{copy.jobs.inclusion[0].split(/(?<=[.!?])\s+/)[0]} <span class="more">Read our full statement</span></summary>
+          <summary>{copy.jobs.inclusion[0].split(/(?<=[.!?])\s+/)[0]} <span class="dei-more">Read our full statement</span></summary>
           {copy.jobs.inclusion.map((p, i) => <p>{i === 0 ? p.split(/(?<=[.!?])\s+/).slice(1).join(' ') : p}</p>)}
         </details>
       </div>
@@ -285,7 +285,7 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
   .inclusion p + p { margin-top: var(--s3); }
   .dei summary { cursor: pointer; list-style: none; color: var(--ink-soft); }
   .dei summary::-webkit-details-marker { display: none; }
-  .dei .more { display: block; margin-top: var(--s3); color: var(--ink); font-size: var(--fs-small); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 0.25em; }
-  .dei[open] .more { display: none; }
+  .dei .dei-more { display: block; margin-top: var(--s3); color: var(--ink); font-size: var(--fs-small); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 0.25em; }
+  .dei[open] .dei-more { display: none; }
   .dei p { color: var(--ink-soft); margin: var(--s3) 0 0; }
 </style>

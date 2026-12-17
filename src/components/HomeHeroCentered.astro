@@ -13,6 +13,7 @@ import '@fontsource/anton/latin-400.css';
 import Photo from './Photo.astro';
 import { jobs, provinces } from '../data/jobs.js';
 import { url } from '../lib/url.js';
+import { brand } from '../data/site.js';
 const { photo, lines, lead, latest = [], long = false, intro = null } = Astro.props;
 // Postings often carry the client or a code after a dash ("Construction Manager - NB Power"): the row
 // shows the job, the posting has the rest
@@ -40,7 +41,7 @@ const sayCount = jobs.length >= 10;
       <input id="hero-q" name="q" type="search" placeholder="Job title or keyword" autocomplete="off" />
       <label class="visually-hidden" for="hero-where">Where</label>
       <select id="hero-where" name="province">
-        <option value="">All of Canada</option>
+        <option value="">{brand.key === 'isl' ? 'All of Canada' : 'All provinces'}</option>
         {places.map((p) => <option value={p.code}>{p.label}</option>)}
       </select>
       <button type="submit">Search jobs</button>

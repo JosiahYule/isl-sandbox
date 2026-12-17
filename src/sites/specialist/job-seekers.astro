@@ -1,14 +1,15 @@
 ---
 // JOB SEEKERS  →  /job-seekers/   (AS and ADS; the live sites' address)
-// Lighter (Dec 2026): the newest openings first, what registering gets you, what happens after,
-// the resume check, and the four questions candidates ask most. Words: the live Job Seekers page
-// (src/brands/copy/), shortened.
+// Reworked Dec 17, 2026: the page is "Register with us" in the menu (Find work lists the jobs), so it
+// leads with registering: what happens after, why (the navy band), the newest jobs, the resume check and
+// the questions candidates ask most. Words: the live Job Seekers page (src/brands/copy/), shortened.
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import PageHero from '../../components/PageHero.astro';
 import Steps from '../../components/Steps.astro';
 import JobRow from '../../components/JobRow.astro';
-import Faq from '../../components/Faq.astro';
+import AskList from '../../components/AskList.astro';
+import StatementBand from '../../components/StatementBand.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { field, links, terms, copy } from '../../data/site.js';
 import { introPhoto } from '../../data/photos.js';
@@ -31,10 +32,21 @@ const resumeCheck = tools.find((t) => t.key === 'resume-check');
 const faq = c.faq.filter(([q]) => /cost me anything|confidentiality|how long will it take|benefits of temporary/i.test(q));
 ---
 <Base assistantMode="seeker" title="Job seekers" description={`${c.title} ${c.intro[0]}`}>
-  <PageHero title={c.title} lead={`Temporary and permanent ${field.short} roles in Atlantic Canada.`} photo={introPhoto(pagePhotos.seekers)}>
-    <Button href="/find-work/" size="lg"><span>See <span data-isl-count="all">{jobs.length}</span> open jobs</span></Button>
-    <a class="textlink" href={links.resume}>Send your resume</a>
+  <!-- Reworked Dec 17, 2026: the page is "Register with us" in the menu (Find work lists the jobs), so it leads with
+       registering, the reasons on the navy band, the steps, then the newest jobs and the questions -->
+  <PageHero title="Register once. We’ll call when a role fits." lead={`Temporary and permanent ${field.short} roles in Atlantic Canada.`} photo={introPhoto(pagePhotos.seekers)}>
+    <Button href={links.resume} size="lg">Send your resume</Button>
+    <a class="textlink" href={url('/find-work/')}><span>See <span data-isl-count="all">{jobs.length}</span> open jobs</span></a>
   </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>After you register</h2></div>
+      <Steps steps={c.meetShort ?? c.meet.map(([t, d]) => [t, first(d)])} tone="direct" />
+    </div>
+  </section>
+
+  <StatementBand title="Why register with us." items={perks} />
 
   {latest.length > 0 && <section class="section">
     <div class="wrap">
@@ -46,22 +58,6 @@ const faq = c.faq.filter(([q]) => /cost me anything|confidentiality|how long wil
     </div>
   </section>}
 
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head"><h2>Register once. We’ll call when a role fits.</h2></div>
-      <ul class="items perks" data-stagger>
-        {perks.map(([t, d]) => <li class="item item--direct"><h3>{t}</h3><p>{d}</p></li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head"><h2>After you register</h2></div>
-      <Steps steps={c.meetShort ?? c.meet.map(([t, d]) => [t, first(d)])} tone="direct" />
-    </div>
-  </section>
-
   {resumeCheck && <section class="section section--rule">
     <div class="wrap check">
       <div>
@@ -72,21 +68,15 @@ const faq = c.faq.filter(([q]) => /cost me anything|confidentiality|how long wil
     </div>
   </section>}
 
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head"><h2>Questions candidates ask</h2></div>
-      <Faq items={faq} />
-    </div>
-  </section>
+  <AskList title="Questions candidates ask" mode="seeker" items={faq} />
 
-  <CtaBand title="Ready for your next role?" text="Every open role, temporary and permanent." href="/find-work/" label="See open jobs" />
+  <CtaBand title="Ready for your next role?" text="Every open role, temporary and permanent." href="/find-work/" label="See open jobs" people={false} />
 </Base>
 
 <style>
   .open-head { align-items: baseline; }
-  .all { font-weight: var(--fw-bold); text-underline-offset: 0.25em; }
+  .all { justify-self: end; font-weight: var(--fw-bold); text-underline-offset: 0.25em; }
   .list { border-top: 1.5px solid var(--ink); }
-  .perks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
   .check { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s5); }
   .check .lead { margin-top: var(--s3); max-width: 48ch; }
 </style>

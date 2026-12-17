@@ -4,6 +4,7 @@
 // (assistant/demo-mode.js -> widget's answer()), and the visitor can keep asking. Without the chat
 // (it's paused for the public), the same question unfolds its answer here, like the FAQ lists.
 // <AskList title="Questions employers ask" mode="employer" items={[['Question?', 'Answer.'], ...]} />
+// An answer can be a list of paragraphs, with a nested list for bullet points (the AS and ADS FAQs).
 const { title = 'Questions employers ask', items = [], mode = 'employer' } = Astro.props;
 ---
 <section class="section section--rule">
@@ -22,7 +23,7 @@ const { title = 'Questions employers ask', items = [], mode = 'employer' } = Ast
               <svg class="bubble" viewBox="0 0 20 20"><path d="M3 4h14v9H8l-4 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
             </span>
           </summary>
-          <div class="ask-a"><p>{a}</p></div>
+          <div class="ask-a">{(Array.isArray(a) ? a : [a]).map((x) => (Array.isArray(x) ? <ul>{x.map((i) => <li>{i}</li>)}</ul> : <p>{x}</p>))}</div>
         </details>
       ))}
     </div>
@@ -52,5 +53,7 @@ const { title = 'Questions employers ask', items = [], mode = 'employer' } = Ast
   details[open] .pm::after { transform: rotate(0deg); }
   .ask-a { padding-bottom: var(--s4); color: var(--ink-soft); max-width: 60ch; }
   .ask-a p { margin: 0; }
+  .ask-a p + p, .ask-a ul + p, .ask-a p + ul { margin-top: var(--s3); }
+  .ask-a ul { margin: 0; padding-left: 1.2em; }
   @media (max-width: 900px) { .ask-grid { grid-template-columns: 1fr; } }
 </style>

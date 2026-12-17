@@ -1,29 +1,25 @@
 ---
 // PERMANENT RECRUITMENT  →  /permanent-recruitment/   (AS and ADS; the live sites' address)
-// Rebuilt as a service page like ISL's Direct hire (Dec 2026): why a search beats an ad (the live
-// FAQ's "Time. Reach. Longevity."), how a search runs, what's checked, the roles, who to call, then
-// the questions employers ask most. Words: the live FAQ and Employers pages (src/brands/copy/), shortened.
+// A service page in the rhythm of ISL's Direct hire (reworked Dec 17, 2026): the intro, what a search adds
+// (the live FAQ's "Time. Reach. Longevity.", on the navy band), how a search runs, what's checked, the
+// questions employers ask, then the closing band with who takes requests in each province.
+// Words: the live FAQ and Employers pages (src/brands/copy/), shortened.
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import PageHero from '../../components/PageHero.astro';
-import Facts from '../../components/Facts.astro';
+import IntroBand from '../../components/IntroBand.astro';
+import StatementBand from '../../components/StatementBand.astro';
 import Steps from '../../components/Steps.astro';
 import RateCard from '../../components/RateCard.astro';
-import RolesByLevel from '../../components/RolesByLevel.astro';
-import ProvinceContacts from '../../components/ProvinceContacts.astro';
 import Photo from '../../components/Photo.astro';
-import Faq from '../../components/Faq.astro';
+import AskList from '../../components/AskList.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import { field, copy } from '../../data/site.js';
+import { field, copy, services } from '../../data/site.js';
 import { introPhoto } from '../../data/photos.js';
 import { pagePhotos } from '../../brands/specialist.js';
+import { provinceContacts } from '../../lib/specialist-contacts.js';
 
 const c = copy.permanent;
-const facts = [
-  ['6 months', 'guarantee on every permanent hire', 'direct'],
-  ['No fees', 'unless you hire one of our candidates', 'direct'],
-  ['One fee', 'based on first-year compensation'],
-];
 // The live FAQ's answer to "How could your search results differ from my own?"
 const why = [
   ['Time', 'We find and interview the candidates. You meet a short-list.'],
@@ -42,22 +38,15 @@ const faq = c.faq.filter(([q]) => /how long does it take|upfront fees|how much d
 const photo = introPhoto({ key: 'cand-office-notebook', position: 'center 40%' });
 ---
 <Base assistantMode="employer" title="Permanent recruitment" description={`Permanent ${field.short} recruitment in Atlantic Canada, with a six-month guarantee and no fee unless you hire.`}>
-  <PageHero title="Permanent hires, guaranteed for six months." lead={c.heroLead} photo={introPhoto(pagePhotos.permanent)}>
+  <PageHero title="Permanent hires, guaranteed for six months." photo={introPhoto(pagePhotos.permanent)}>
     <Button href="/hire/?service=direct" size="lg">Start a search</Button>
   </PageHero>
 
-  <Facts facts={facts} />
+  <IntroBand text={c.intro} />
+
+  <StatementBand title="What a search adds." items={why} />
 
   <section class="section">
-    <div class="wrap">
-      <div class="section-head"><h2>Time. Reach. Longevity.</h2></div>
-      <ul class="items" data-stagger>
-        {why.map(([t, d]) => <li class="item item--direct"><h3>{t}</h3><p>{d}</p></li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section section--rule">
     <div class="wrap">
       <div class="section-head"><h2>How a search runs</h2></div>
       <Steps steps={steps} tone="direct" dashedLast />
@@ -77,23 +66,10 @@ const photo = introPhoto({ key: 'cand-office-notebook', position: 'center 40%' }
     </div>
   </section>
 
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head"><h2>Roles we fill permanently</h2></div>
-      <RolesByLevel levels={field.levels.map((l) => ({ ...l, roles: l.roles.slice(0, 6) }))} />
-    </div>
-  </section>
+  <AskList items={faq} />
 
-  <ProvinceContacts />
-
-  <section class="section section--rule">
-    <div class="wrap">
-      <div class="section-head"><h2>Questions employers ask</h2></div>
-      <Faq items={faq} />
-    </div>
-  </section>
-
-  <CtaBand title="Hiring for the long term?" text="Tell us about the role." href="/hire/?service=direct" label="Start a search" />
+  <CtaBand title="Hiring for the long term?" text="Tell us about the role." href="/hire/?service=direct" label="Start a search"
+    secondary={{ href: services.contract.href, label: 'Need a contractor?' }} contacts={provinceContacts} />
 </Base>
 
 <style>
