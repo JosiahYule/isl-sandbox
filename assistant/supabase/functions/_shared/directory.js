@@ -238,7 +238,7 @@ export const DIRECTORY = [
   "title": "Response Coordinator",
   "province": "NS",
   "email": "sonja@integratedstaffing.ca",
-  "phone": "709-689-3533",
+  "phone": "709-689-1882",
   "photo": "https://images.squarespace-cdn.com/content/v1/691490c94119776708e69bbe/12ae6951-323c-462a-a24f-68becebbed01/Sonja+Headshot_1.jpg?format=300w"
  },
  {

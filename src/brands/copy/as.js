@@ -15,7 +15,7 @@ export const copy = {
     // Shortened from the live site's paragraph (November 2026), to match ADS
     lead: 'Temporary and permanent accounting and finance professionals for employers in Atlantic Canada, junior to senior.',
     findJob: 'Find your next job!',
-    whyTitle: "Accounting and finance is all we do.", // live: "Why choose Accountant Staffing?"
+    whyTitle: "Accounting and finance is what we do.", // live: "Why choose Accountant Staffing?"
     why: [
       ['Specialization', 'By focusing on our area of expertise, we know the industry, the market, and provide your organization with the most current, professional, and experienced accounting and finance candidates.'],
       ['Quick turnaround', 'We continuously meet with new candidates and build lasting relationships, allowing us to manage your search quickly and efficiently when you need it most.'],
@@ -54,6 +54,12 @@ export const copy = {
     { name: 'Intermediate', roles: ['General Accountant', 'Property Accountant', 'Bookkeeper', 'Office Manager', 'Financial Analyst / Budget Analyst', 'AR/AP Supervisor', 'Payroll Specialist', 'Part-time Bookkeeper', 'Procurement Manager'] },
     { name: 'Senior', roles: ['CFO', 'VP Finance', 'Director of Finance', 'Controller', 'Accounting Manager', 'Assistant Controller', 'Senior Level Accountant', 'Senior Financial Analyst', 'Internal Auditor', 'Financial Reporting Officer'] },
   ],
+
+  // The homepage's "We fill ..." roll and index (Dec 17, 2026): the levels above as plural job titles in
+  // sentence case, as on ISL's industry pages, junior to senior
+  roles: ['Accounting clerks', 'Junior accountants', 'Accounting technicians', 'Accounts payable and receivable specialists', 'Payroll clerks', 'Tax clerks', 'Data entry clerks',
+    'General accountants', 'Property accountants', 'Bookkeepers', 'Office managers', 'Financial and budget analysts', 'AR/AP supervisors', 'Payroll specialists',
+    'CFOs', 'VPs of finance', 'Directors of finance', 'Controllers', 'Accounting managers', 'Assistant controllers', 'Senior accountants', 'Senior financial analysts', 'Internal auditors', 'Financial reporting officers'],
 
   // Employers  (EXACT)
   employers: {
@@ -205,6 +211,24 @@ export const copy = {
       'Established in 2002, Accountant Staffing is headquartered in Halifax, Nova Scotia and offers recruitment services across Atlantic Canada. Our Consultants have current knowledge in every aspect of the accounting market in Atlantic Canada and have developed relationships with accounting professionals throughout our region and beyond.',
       'Over time, we recognized the need for an administrative staffing division that held the same, high standards of service and a specialized focus. Therefore, in 2006, we began Administrative Staffing. This division of recruitment is a wonderful complement to Accountant Staffing and offers our clients one place to get assistance with all their office hiring.',
       'Our business is people. We listen carefully to employers and candidates to understand their needs so that we can match the skills, experience and goals of our candidates with the exact requirements of the employer. It’s all about “fit”.',
+    ],
+  },
+
+  // The About page (Dec 17, 2026), in the shape of ISL's: the intro, the story, the dark band, the team.
+  // From the live About page above, the live FAQ (fees, guarantee) and Ross's bio (the 2021 merger)
+  aboutPage: {
+    intro: 'Atlantic Canada’s only recruitment firm that specializes in accounting and finance, from junior clerk to CFO.',
+    storyTitle: 'Started in Halifax in 2002.',
+    story: [
+      'We’ve recruited accounting and finance professionals across Atlantic Canada ever since, for temporary and permanent roles.',
+      'In 2006, clients asked us for the same service for their office roles, so we started Administrative Staffing. In 2021, we merged with our sister company, Integrated Staffing.',
+    ],
+    lines: ['Our business is people.', 'It’s all about fit.'],
+    points: [
+      ['Specialists', 'Accounting and finance is what we do. We know the roles, the designations and the local market.'],
+      ['People we already know', 'We meet candidates all year, so the people we introduce are ones we’ve interviewed.'],
+      ['No fees unless you hire', 'Temporary or permanent, you pay only if you hire one of our candidates.'],
+      ['A six-month guarantee', 'If a permanent hire leaves within six months, we find a replacement at no cost.'],
     ],
   },
 

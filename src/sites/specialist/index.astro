@@ -8,7 +8,7 @@ import Base from '../../layouts/Base.astro';
 import HomeHeroCentered from '../../components/HomeHeroCentered.astro';
 import Reviews from '../../components/Reviews.astro';
 import ServiceBlocks from '../../components/ServiceBlocks.astro';
-import RolesByLevel from '../../components/RolesByLevel.astro';
+import RollingRoles from '../../components/RollingRoles.astro';
 import OfficesSection from '../../components/OfficesSection.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Facts from '../../components/Facts.astro';
@@ -58,11 +58,11 @@ const svcs = [
     <div class="wrap svcs-wrap"><ServiceBlocks services={svcs} /></div>
   </section>
 
-  <!-- 3. WHAT OUR CLIENTS ARE LOOKING FOR: the roles at each level -->
+  <!-- 3. THE ROLES WE FILL: the industry pages' rolling "We fill ..." sentence (Josiah, Dec 17, 2026), with
+       every role from junior to senior underneath -->
   <section class="section section--rule">
     <div class="wrap">
-      <div class="section-head"><h2>{c.rolesTitle}</h2></div>
-      <RolesByLevel levels={field.levels.map((l) => ({ ...l, roles: l.roles.slice(0, 6) }))} />
+      <RollingRoles roles={copy.roles} />
     </div>
   </section>
 

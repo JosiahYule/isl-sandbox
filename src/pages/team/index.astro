@@ -14,7 +14,11 @@ import { photos } from '../../data/photos.js';
 const PROVINCES = [['NS', 'Nova Scotia'], ['NB', 'New Brunswick'], ['PE', 'PEI'], ['NL', 'Newfoundland and Labrador']];
 // Everyone in alphabetical order by last name (then first name)
 const last = (p) => p.name.trim().split(/\s+/).at(-1);
-const people = [...team].sort((a, b) => last(a).localeCompare(last(b), 'en-CA') || a.name.localeCompare(b.name, 'en-CA'));
+const alpha = (list) => [...list].sort((a, b) => last(a).localeCompare(last(b), 'en-CA') || a.name.localeCompare(b.name, 'en-CA'));
+// AS and ADS: the four partners first, in the order Josiah set (Dec 17, 2026: Troy, Gill, Greg, Ross),
+// which is their order in team-as.js and team-ads.js; then everyone else alphabetically
+const people = brand.key === 'isl' ? alpha(team)
+  : [...team.filter((p) => p.team === 'Leadership'), ...alpha(team.filter((p) => p.team !== 'Leadership'))];
 const provinceNames = Object.fromEntries(PROVINCES);
 const tel = (n) => `tel:+1${n.replace(/\D/g, '')}`;
 const filters = [

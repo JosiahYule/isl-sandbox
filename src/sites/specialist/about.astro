@@ -1,46 +1,56 @@
 ---
 // ABOUT US  →  /about/   (Accountant Staffing and Administrative Staffing)
-// The same shape as ISL's About page: the promise, the key figures, then the firm itself,
-// in the live About page's words (src/brands/copy/). The three sister firms are in every footer
-// ("Three brands. One network."), so this page doesn't repeat them.
+// Rebuilt on ISL's About page (Dec 17, 2026): title-only hero, the team photo, the white intro band,
+// the story beside its heading, the dark band ("Our business is people. It's all about fit.", the live
+// About page's words) with four points, then the partners and recruiters. The words are in
+// src/brands/copy/ (aboutPage). The three sister firms are in every footer, so this page doesn't list them.
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
-import Facts from '../../components/Facts.astro';
+import IntroBand from '../../components/IntroBand.astro';
+import Advantage from '../../components/Advantage.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import Photo from '../../components/Photo.astro';
 import PersonCard from '../../components/PersonCard.astro';
-import { introPhoto } from '../../data/photos.js';
+import { photos } from '../../data/photos.js';
 import { team } from '../../data/team.js';
-import { pagePhotos } from '../../brands/specialist.js';
 import { url } from '../../lib/url.js';
-import { brand, offices, terms, copy } from '../../data/site.js';
+import { copy } from '../../data/site.js';
 
 const c = copy.about;
-// The recruiters themselves (this brand's team list), in place of ISL's event photos (Dec 2026)
-const recruiters = team.filter((p) => /recruit/i.test(p.role));
-const facts = [
-  [String(new Date().getFullYear() - brand.since), 'years in business'],
-  [String(offices.length), 'local offices'],
-  ['6 months', 'guarantee on permanent hires', 'direct'],
-  [terms.tempToPerm, 'contracts become permanent', 'direct'],
+const a = copy.aboutPage;
+// The partners (Troy, Gill, Greg, Ross, in that order, as on the team page), then the recruiters: one row each
+const groups = [
+  ['Partners', team.filter((p) => p.team === 'Leadership')],
+  ['Recruiters', team.filter((p) => p.team !== 'Leadership' && /recruit/i.test(p.role))],
 ];
 ---
-<Base title="About us" description={c.lead ?? c.text[0]}>
-  <PageHero title={c.title} lead={c.lead ?? c.text[0]} photo={introPhoto(pagePhotos.about)} />
+<Base title="About us" description={a.intro}>
+  <PageHero title={c.title} />
 
-  <Facts facts={facts} />
+  <div class="wrap team-photo" data-reveal>
+    <Photo src={photos.teamTogether.src} alt="Our team together in the office" ratio="21/9" sizes="(max-width: 1280px) 100vw, 1200px" position="center 85%" eager />
+  </div>
+
+  <IntroBand text={a.intro} />
 
   <section class="section">
     <div class="wrap story">
-      {c.text.slice(1, 3).map((p) => <p>{p}</p>)}
+      <h2>{a.storyTitle}</h2>
+      <div class="story-text">{a.story.map((p) => <p>{p}</p>)}</div>
     </div>
   </section>
 
+  <Advantage dark lines={a.lines} points={a.points} />
+
   <section class="section">
     <div class="wrap">
-      <div class="section-head section-head--split gal-head"><h2>The people behind the placements</h2><p class="lead"><a href={url('/team/')}>Meet the team</a></p></div>
-      <div class="people" data-stagger>
-        {recruiters.map((p) => <PersonCard person={p} />)}
-      </div>
+      <div class="section-head section-head--split gal-head"><h2>Our team</h2><p class="lead"><a href={url('/team/')}>Meet the whole team</a></p></div>
+      {groups.map(([label, list]) => (
+        <div class="group">
+          <h3>{label}</h3>
+          <div class="people" data-stagger>{list.map((p) => <PersonCard person={p} />)}</div>
+        </div>
+      ))}
     </div>
   </section>
 
@@ -48,8 +58,21 @@ const facts = [
 </Base>
 
 <style>
-  .story { display: grid; gap: var(--s5); max-width: 62ch; }
-  .story p { font-size: var(--fs-lead); font-weight: var(--fw-light); line-height: 1.55; }
-  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: var(--s6) var(--s4); }
+  /* On phones a 21:9 strip makes the group tiny, so the frame gets taller */
+  @media (max-width: 700px) { .team-photo :global(.frame) { aspect-ratio: 3 / 2 !important; } }
+
+  .story { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .story h2 { margin: 0; }
+  .story-text p { font-size: var(--fs-lead); color: var(--ink-soft); max-width: 52ch; }
+  .story-text p + p { margin-top: var(--s4); }
+
+  .gal-head .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
+  @media (max-width: 860px) { .gal-head .lead { justify-self: start; } }
+
+  .group + .group { margin-top: var(--s7); }
+  .group h3 { font-size: var(--fs-body); font-weight: var(--fw-bold); border-top: 1.5px solid var(--ink); padding-top: var(--s3); margin: 0 0 var(--s5); }
+  .people { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s6) var(--s4); }
+  @media (max-width: 900px) { .people { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .people { grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s3); } }
+  @media (max-width: 900px) { .story { grid-template-columns: 1fr; } }
 </style>

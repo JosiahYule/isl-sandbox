@@ -18,7 +18,7 @@ export const copy = {
     // Shortened from the live site's 55-word paragraph (November 2026), which filled the hero on a phone
     lead: 'Temporary and permanent administrative staff for employers in Atlantic Canada, junior to senior.',
     findJob: 'Find your next job!',
-    whyTitle: "Administrative hiring is all we do.", // live: "Why choose Administrative Staffing?"
+    whyTitle: "Administrative hiring is what we do.", // live: "Why choose Administrative Staffing?"
     why: [
       ['Specialization', 'By focusing on our area of expertise, we know the industry, the market, and provide your organization with the most current, professional, and experienced administrative candidates.'],
       ['Quick turnaround', 'We continuously meet with new candidates and build lasting relationships, allowing us to manage your search quickly and efficiently when you need it most.'],
@@ -55,6 +55,12 @@ export const copy = {
     { name: 'Intermediate', roles: ['Administrative Coordinator', 'Human Resources Assistant', 'Marketing Assistant', 'Project Administrator', 'Legal Administrator', 'Paralegal'] },
     { name: 'Senior', roles: ['Executive Assistant', 'Office Manager', 'Donor Relations Officer', 'Project Coordinator'] },
   ],
+
+  // The homepage's "We fill ..." roll and index (Dec 17, 2026): the levels above as plural job titles in
+  // sentence case, as on ISL's industry pages, junior to senior
+  roles: ['Receptionists', 'Administrative support staff', 'Data entry clerks', 'File clerks', 'Records clerks',
+    'Administrative coordinators', 'Human resources assistants', 'Marketing assistants', 'Project administrators', 'Legal administrators', 'Paralegals',
+    'Executive assistants', 'Office managers', 'Donor relations officers', 'Project coordinators'],
 
   // Employers  (EXACT; each step's two paragraphs run together)
   employers: {
@@ -206,6 +212,24 @@ export const copy = {
       'Focusing on a wide variety of administrative positions, we assist employers with the candidate search process and meet with qualified candidates looking for that next, great opportunity.',
       'Established in 2006, Administrative Staffing is a division within its parent company, JMS Accountant Staffing Ltd., which began in 2002. Due to ongoing client requests from our Accountant Staffing division for administrative candidates, we started the division holding the same, high standards of service and a specialized focus. This division of recruitment is a wonderful complement to Accountant Staffing and offers our clients one place to get assistance with all their office hiring.',
       'Our business is people. We listen carefully to employers and candidates to understand their needs so that we can match the skills, experience and goals of our candidates with the exact requirements of the employer. It’s all about “fit”.',
+    ],
+  },
+
+  // The About page (Dec 17, 2026), in the shape of ISL's: the intro, the story, the dark band, the team.
+  // From the live About page above and the live FAQ (fees, guarantee)
+  aboutPage: {
+    intro: 'A specialist recruitment firm for administrative and office roles in Atlantic Canada, from reception to executive assistant.',
+    storyTitle: 'Started in Halifax in 2006.',
+    story: [
+      'Accountant Staffing’s clients kept asking us for administrative candidates, so we started a division with the same standards and the same focus.',
+      'Today we recruit for office roles across Atlantic Canada, temporary and permanent. With Accountant Staffing, clients have one place for all their office hiring.',
+    ],
+    lines: ['Our business is people.', 'It’s all about fit.'],
+    points: [
+      ['Specialists', 'Administrative hiring is what we do. We know the roles, the software and the local market.'],
+      ['People we already know', 'We meet candidates all year, so the people we introduce are ones we’ve interviewed.'],
+      ['No fees unless you hire', 'Temporary or permanent, you pay only if you hire one of our candidates.'],
+      ['A six-month guarantee', 'If a permanent hire leaves within six months, we find a replacement at no cost.'],
     ],
   },
 
