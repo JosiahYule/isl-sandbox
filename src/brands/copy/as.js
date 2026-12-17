@@ -57,8 +57,8 @@ export const copy = {
 
   // The homepage's "We fill ..." roll and index (Dec 17, 2026): the levels above as plural job titles in
   // sentence case, as on ISL's industry pages, junior to senior
-  roles: ['Accounting clerks', 'Junior accountants', 'Accounting technicians', 'Accounts payable and receivable specialists', 'Payroll clerks', 'Tax clerks', 'Data entry clerks',
-    'General accountants', 'Property accountants', 'Bookkeepers', 'Office managers', 'Financial and budget analysts', 'AR/AP supervisors', 'Payroll specialists',
+  roles: ['Accounting clerks', 'Junior accountants', 'Accounting technicians', 'AR/AP specialists', 'Payroll clerks', 'Tax clerks', 'Data entry clerks',
+    'General accountants', 'Property accountants', 'Bookkeepers', 'Office managers', 'Financial analysts', 'AR/AP supervisors', 'Payroll specialists',
     'CFOs', 'VPs of finance', 'Directors of finance', 'Controllers', 'Accounting managers', 'Assistant controllers', 'Senior accountants', 'Senior financial analysts', 'Internal auditors', 'Financial reporting officers'],
 
   // Employers  (EXACT)

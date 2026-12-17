@@ -13,7 +13,8 @@
 // No role ever wraps onto a second line. Once the fonts load, the script measures every role and sets
 // the sentence's size so this page's longest role fits on one line (down to 72% of the design size).
 // A role that still wouldn't fit (a long one on a phone) shrinks on its own just enough to fit.
-const { roles, also, alsoLabel = 'Also recruited permanently', alsoLink } = Astro.props;
+// verb: "fill" on ISL's industry pages, "place" on AS and ADS (Josiah, Dec 17, 2026: it sounds more personal)
+const { roles, also, alsoLabel = 'Also recruited permanently', alsoLink, verb = 'fill' } = Astro.props;
 
 // Mixed up (the same way on every build), so the roll doesn't run through one kind of role at a time
 const mixed = (() => {
@@ -25,8 +26,8 @@ const mixed = (() => {
 const inSentence = (r) => (/^[A-Z][a-z]/.test(r) && !/^Class\b/.test(r) ? r[0].toLowerCase() + r.slice(1) : r);
 ---
 <div class="rr">
-  <h2 class="visually-hidden">Roles we fill</h2>
-  <p class="roll" aria-hidden="true"><span class="roll-lead">We fill </span><span class="roll-win" data-roll><span class="roll-list">{[...mixed, mixed[0]].map((r) => <span class="roll-item">{inSentence(r)}<span class="dot">.</span></span>)}</span></span></p>
+  <h2 class="visually-hidden">Roles we {verb}</h2>
+  <p class="roll" aria-hidden="true"><span class="roll-lead">We {verb} </span><span class="roll-win" data-roll><span class="roll-list">{[...mixed, mixed[0]].map((r) => <span class="roll-item">{inSentence(r)}<span class="dot">.</span></span>)}</span></span></p>
   <ul class="roll-all">{roles.map((r) => <li>{r}</li>)}</ul>
   {also && <div class="roll-also">
     <p class="also-head"><strong>{alsoLabel}</strong>{alsoLink && <a href={alsoLink.href}>{alsoLink.label}</a>}</p>
