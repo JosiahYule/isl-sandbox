@@ -26,7 +26,7 @@ const [featured, ...rest] = posts;
           <h2>{tools[0].title}</h2>
           <p class="lead">{tools[0].d}</p>
         </div>
-        <Button href={tools[0].url} variant="outline" size="lg">{tools[0].cta}</Button>
+        <Button href={`/learn/tools/${tools[0].key}/`} variant="outline" size="lg">{tools[0].cta}</Button>
       </div>
     ) : <div class="wrap"><h2 class="visually-hidden">Tools</h2><ToolCards /></div>}
   </section>
