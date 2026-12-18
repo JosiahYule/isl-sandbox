@@ -49,7 +49,7 @@ export const check = {
     name: `routed to ${name}`,
     test(ctx) { const r = lastRequest(ctx) || ctx.final; const who = r?.contact?.name || ''; return who === name || `routed to "${who || 'nobody'}"`; },
   }),
-  replyHas: (re, why) => ({ name: why || `reply mentions ${re}`, test: (ctx) => re.test(text(ctx.final)) || `reply: "${text(ctx.final).slice(0, 120)}"` }),
+  replyHas: (re, why) => ({ name: why || `reply mentions ${re}`, test: (ctx) => re.test(text(ctx.final)) || `reply: "${text(ctx.final).slice(0, 400)}"` }),
   replyNot: (re, why) => ({ name: why || `reply doesn't say ${re}`, test: (ctx) => !re.test(text(ctx.final)) || `reply says it: "${text(ctx.final).slice(0, 120)}"` }),
   anyHas: (re, why) => ({
     name: why || `answer shows ${re}`,
