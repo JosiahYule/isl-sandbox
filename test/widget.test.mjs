@@ -61,7 +61,32 @@ test('closing the window puts focus back on the launcher', async () => {
   const p = await page();
   try {
     p.chat.open();
-    p.$$('.icon-btn')[1].click();
+    p.$$('.icon-btn').at(-1).click(); // the header's last button is Close (Start over moved to the bottom row, Dec 17)
     assert.equal(p.host.shadowRoot.activeElement, p.$('.launcher'));
+  } finally { p.w.close(); }
+});
+
+test('page links in a reply become links; anything that is not http(s) stays words', async () => {
+  const p = await page({ reply: 'Our [contract staffing](https://www.integratedstaffing.ca/contract/) rate covers it. [x](javascript:alert(1))' });
+  try {
+    p.chat.open();
+    send(p, 'how does contract work');
+    await wait(1300);
+    const links = p.$$('.msg.bot a').map((a) => [a.textContent, a.getAttribute('href')]);
+    assert.deepEqual(links, [['contract staffing', 'https://www.integratedstaffing.ca/contract/']]);
+  } finally { p.w.close(); }
+});
+
+test('the bottom row: the other language before a conversation, Start over during one, Undo after', async () => {
+  const p = await page({ reply: 'Sure.' });
+  try {
+    p.chat.open();
+    const row = () => p.$$('.util button').map((b) => b.textContent);
+    assert.deepEqual(row(), ['Français']);
+    send(p, 'hello');
+    await wait(1300);
+    assert.deepEqual(row(), ['Start over']);
+    p.$$('.util button')[0].click();
+    assert.deepEqual(row(), ['Undo start over', 'Français']);
   } finally { p.w.close(); }
 });
