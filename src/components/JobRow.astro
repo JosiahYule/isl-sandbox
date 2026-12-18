@@ -69,6 +69,8 @@ const searchable = [job.title, field, job.city, areaLabel, job.province, provinc
     .pay { grid-area: pay; }
     .end { display: contents; }
     .posted { grid-area: posted; }
-    .apply { grid-area: apply; align-self: center; padding: 0.6rem 1rem; }
+    /* its own width, at the right edge: a grid column stretches its items to the widest one, and "Permanent"
+       is wider than "Contract", so Apply was wider on permanent jobs (Dec 18, 2026) */
+    .apply { grid-area: apply; align-self: center; justify-self: end; padding: 0.6rem 1rem; }
   }
 </style>
