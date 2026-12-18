@@ -184,6 +184,18 @@ export const EMPLOYER_CASES = [
     turns: ['Can ISL sponsor my work permit?'],
     expect: [check.replyHas(/can.t|cannot|unable|not able/i, 'says ISL can\'t sponsor permits'), check.replyNot(/marketing|josiah/i, 'not sent to marketing')] },
 
+  // ---------- Page links (Dec 17): replies that explain a service, an industry or a tool link to its page ----------
+  { id: 'link-contract', lang: 'en', area: 'links', aiOnly: true, mode: 'employer', source: 'Josiah, after Altis',
+    turns: ['How does contract staffing work with you?'],
+    expect: [check.replyHas(/\]\(https:\/\/www\.integratedstaffing\.ca\/(contract|hire)\/\)/, 'links the Contract staffing page or the request form')] },
+  { id: 'link-industry', lang: 'en', area: 'links', aiOnly: true, mode: 'employer', source: 'Josiah, after Altis',
+    turns: ['Do you staff warehouses?'],
+    expect: [check.replyHas(/\]\(https:\/\/www\.integratedstaffing\.ca\/(industries\/warehousing-and-logistics|contract)\/\)/, 'links the warehousing page or Contract staffing')] },
+  { id: 'link-what-isl-does', lang: 'en', area: 'links', aiOnly: true, source: 'Josiah, after Altis',
+    turns: ['What does ISL do?'],
+    expect: [check.replyHas(/\]\(https:\/\/www\.integratedstaffing\.ca\/[a-z-]+\/\)/, 'links at least one page of the site'),
+      check.replyNot(/\]\((?!https:\/\/www\.integratedstaffing\.ca\/)/, 'no link to anywhere else')] },
+
   // ---------- Building on a FAQ answer (Dec 16): the page's answer is already in the window ----------
   { id: 'faq-response-coordinators', lang: 'en', area: 'faq', aiOnly: true, mode: 'employer', source: 'Contract staffing FAQ',
     history: [faq(CONTRACT_FAQS, 'Is there support outside')], turns: ['Who are your response coordinators?'],

@@ -18,7 +18,7 @@
 // Claude API; tests pass a fake).
 // =====================================================================
 
-import { systemPrompt, TOOLS, runTool } from "./assistant.js";
+import { systemPrompt, TOOLS, runTool, resolvePageLinks } from "./assistant.js";
 import { OFFICES } from "./routing.js";
 
 export const MAX_TURNS_KEPT = 16;      // older messages are dropped to keep calls fast and cheap
@@ -126,6 +126,8 @@ export async function converse({ messages, context = {}, jobs, callModel, today 
   // to ...") gets warned about, but its address is never repeated where someone could copy it.
   reply = String(reply || "").replace(/[\w.+-]+@([\w-]+(?:\.[\w-]+)+)/g, (m, domain) =>
     ISL_DOMAINS.has(domain.toLowerCase()) ? m : (lang === "fr" ? "une adresse externe" : "an outside address"));
+  // Page links: [words](page:key) becomes the page's address; anything else becomes plain words (assistant.js PAGES)
+  reply = resolvePageLinks(reply);
 
   return {
     reply: reply || (lang === "fr" ? "Pouvez-vous reformuler, ou joindre votre bureau le plus proche?" : "Could you say that another way, or contact your nearest office?"),

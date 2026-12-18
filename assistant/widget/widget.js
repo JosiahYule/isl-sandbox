@@ -487,7 +487,21 @@
 
     // Phone numbers and email addresses in a reply become links, so "call your office" is one tap on a phone
     const LINKABLE = /(\b\d{3}[- .]\d{3}[- .]\d{4}\b)|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
+    // Page links the server has already checked against ISL's own pages: [words](https://...) (Dec 17, 2026)
+    const PAGE_LINK = /\[([^\]\n]{1,80})\]\((https?:\/\/[^)\s]+)\)/g;
     function richText(node, text) {
+      text = String(text);
+      let at = 0;
+      for (const m of text.matchAll(PAGE_LINK)) {
+        if (m.index > at) plainText(node, text.slice(at, m.index));
+        const a = el("a", "page-link", m[1]); a.href = m[2];
+        node.append(a);
+        at = m.index + m[0].length;
+      }
+      if (at < text.length) plainText(node, text.slice(at));
+      return node;
+    }
+    function plainText(node, text) {
       let last = 0;
       for (const m of String(text).matchAll(LINKABLE)) {
         if (m.index > last) node.append(text.slice(last, m.index));

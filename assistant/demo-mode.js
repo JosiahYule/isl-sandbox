@@ -61,13 +61,13 @@ const pilot = (() => {
     return localStorage.getItem('isl-chat-pilot') === '1';
   } catch { return new URLSearchParams(location.search).has('pilot'); }
 })();
-// The AI's links point at integratedstaffing.ca, but the request form and the tools only exist on the
-// sandbox so far: send those two to the sandbox's pages.
-const SANDBOX_ONLY = ['hire/', 'learn/tools/'];
+// The AI's links point at integratedstaffing.ca, where most of these pages don't exist yet: send every
+// site page to the sandbox's copy. Applying (careers/) and the live job pages (find-work/job) stay live.
+const LIVE_ROOT = /https:\/\/www\.integratedstaffing\.ca\/(?!careers\/|find-work\/job)/g;
 async function pilotRespond(messages, context) {
   const res = await fetch(PILOT_ENDPOINT, { method: 'POST', signal: AbortSignal.timeout(45000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages, context }) });
   let text = await res.text();
-  for (const path of SANDBOX_ONLY) text = text.split(`https://www.integratedstaffing.ca/${path}`).join(new URL(path, site).href);
+  text = text.replace(LIVE_ROOT, site.href);
   let data = {};
   try { data = JSON.parse(text); } catch { /* handled below */ }
   if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');

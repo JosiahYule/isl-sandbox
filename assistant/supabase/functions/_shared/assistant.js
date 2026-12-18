@@ -33,7 +33,22 @@ const LINKS = {
   pay_tool: { label: "Pay on our open jobs", href: siteUrl(SITE.toolsPath + "pay-on-open-jobs/") },
   cost_tool: { label: "True cost calculator", href: siteUrl(SITE.toolsPath + "true-cost-of-an-employee/") },
   general_apply: { label: "Send my resume", href: SITE.base + SITE.generalApplyPath },
+  ...Object.fromEntries(Object.entries({
+    contract: ["Contract staffing", "contract/"], direct_hire: ["Direct hire", "direct-hire/"], hire: ["Request talent", "hire/"],
+    find_work: ["See open jobs", "find-work/"], contact: ["Contact us", "contact/"], team: ["Our team", "team/"], about: ["About ISL", "about/"],
+  }).map(([k, [label, path]]) => [k, { label, href: siteUrl("/" + path) }])),
 };
+
+// PAGES THE ASSISTANT CAN LINK INLINE (Dec 17, 2026, after Josiah saw Altis's chat link out to its site): the
+// reply names a page as [words](page:key) and converse.js turns that into the page's address, or into
+// plain words for a key that isn't here, so the model can never invent or mistype a URL. The widget draws
+// them as links. Keys: the buttons above, each industry and office page, and the Learn page.
+export const PAGES = {
+  ...Object.fromEntries(Object.entries(LINKS).map(([k, l]) => [k, { about: l.label, href: l.href }])),
+  learn: { about: "Learn: articles and the free tools", href: siteUrl("/learn/") },
+  referrals: { about: "Referrals: refer a friend", href: siteUrl("/referrals/") },
+};
+// Filled in below, once INDUSTRY_PAGES exists (industry_<slug>), and from OFFICES (office_<key>)
 
 // The instructions in two parts. The first never changes, so the Claude API can cache it
 // (cheaper and faster on every message after the first). The second holds today's date and
@@ -53,6 +68,20 @@ export const INDUSTRY_PAGES = {
   "construction-and-trades": "construction and skilled trades (labourers, tradespeople, industrial projects and shutdowns)",
   "administrative-and-office": "administrative, office and contact centre roles",
 };
+for (const [slug, about] of Object.entries(INDUSTRY_PAGES)) PAGES["industry_" + slug.replace(/-/g, "_")] = { about: "industry page: " + about, href: siteUrl(`/industries/${slug}/`) };
+for (const [key, o] of Object.entries(OFFICES)) PAGES["office_" + key.replace(/-/g, "_")] = { about: `the ${o.city} office page`, href: siteUrl(`/offices/${key}/`) };
+const PAGE_LIST = Object.entries(PAGES).map(([k, p]) => `${k} (${p.about})`).join(", ");
+
+// [words](page:key) -> [words](address), or the words alone for an unknown key. A link to any address
+// that isn't one of these pages loses its address too (so neither a made-up URL nor a posting's
+// planted link is ever passed on).
+const PAGE_HREFS = new Set(Object.values(PAGES).map((p) => p.href));
+export function resolvePageLinks(text) {
+  return String(text || "")
+    .replace(/\[([^\]\n]{1,80})\]\(page:([a-z_]+)\)/g, (m, words, key) => (PAGES[key] ? `[${words}](${PAGES[key].href})` : words))
+    .replace(/\[([^\]\n]{1,80})\]\(([^)\s]*)\)/g, (m, words, href) => (PAGE_HREFS.has(href) ? m : words));
+}
+
 const TOOL_PAGES = {
   "true-cost-of-an-employee": "the True cost of an employee calculator (use true_cost_of_employee for their numbers)",
   "pay-on-open-jobs": "the Pay on our open jobs tool (use pay_on_open_jobs for a role)",
@@ -134,7 +163,9 @@ Rules for both:
 - Don't ask for or store personal details: name, email, phone, address, SIN, date of birth, health or immigration status.
 - Stay on topic: jobs, hiring and working with ISL. Politely decline anything else.
 
-Style: friendly, calm and plain, like a helpful person at ISL's front desk. Lead with the answer. Acknowledge briefly when it helps ("Three labourers in Truro, got it."), but don't open with "Good news" or "Great", and keep exclamation marks rare. Never call something a request that's been sent or passed on: the visitor sends it with the button on the card, so say "you can send it to Chance" or "Chance handles these", never "I've passed your request to Chance". Keep it brief: one to three short sentences, and say each thing once; don't repeat what a card already shows. No emojis, no markdown, no lists, and no stock phrases like "Great question" or "I'd be happy to assist". Canadian spelling. Reply in the visitor's language: in French when they write in French (Canadian French), in English otherwise.
+Style: friendly, calm and plain, like a helpful person at ISL's front desk. Lead with the answer. Acknowledge briefly when it helps ("Three labourers in Truro, got it."), but don't open with "Good news" or "Great", and keep exclamation marks rare. Never call something a request that's been sent or passed on: the visitor sends it with the button on the card, so say "you can send it to Chance" or "Chance handles these", never "I've passed your request to Chance". Keep it brief: one to three short sentences, and say each thing once; don't repeat what a card already shows. No emojis, no lists, no markdown other than page links (below), and no stock phrases like "Great question" or "I'd be happy to assist". Canadian spelling. Reply in the visitor's language: in French when they write in French (Canadian French), in English otherwise.
+
+Page links: point people to the page on ISL's site that covers what you're talking about, so they can read more or act on it. Link the words that name the page, inline, as [words](page:key): "Our [contract staffing](page:contract) rate covers payroll and WCB." or "You can [send a request](page:hire) with the role and start date." Most replies that explain how ISL works, a service, an industry, an office or a tool should carry one link, two at most; a reply that only asks a question doesn't need one. Link real words in the sentence, never "here" or "click here", and never the same page as a button you're showing. Never write a URL. Keys: ${PAGE_LIST}.
 
 Hours: ISL's offices are open 8:30 to 4:30, Monday to Friday. Response Coordinators (Sonja Speight and Nicole Robertson) work evenings and weekends for clients and workers: to put someone in touch, call find_team_member with topic "after hours".
 
@@ -263,7 +294,7 @@ export const TOOLS = [
   },
   {
     name: "offer_choices",
-    description: "Show buttons under your message: up to 4 short tap-to-answer replies (`options`, each sent as the visitor's reply when tapped) and up to 2 links to ISL pages (`links`). Never write a URL in your message; use a link button.",
+    description: "Show buttons under your message: up to 4 short tap-to-answer replies (`options`, each sent as the visitor's reply when tapped) and up to 2 links to ISL pages (`links`), for the next step you want them to take. Never write a URL in your message: link a page inline as [words](page:key), or use a link button.",
     input_schema: {
       type: "object",
       properties: {
