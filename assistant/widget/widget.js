@@ -109,7 +109,11 @@
       --edge: var(--blue); --perm: var(--blue); --mark: var(--blue); --mark-ink: #fff; /* AS and ADS set their own (BRANDS above) */
       font-family: "DM Sans Variable", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); font-size: 14.5px; line-height: 1.5; }
     button { font-family: inherit; }
-    .choices .lang { border-style: dashed; color: var(--muted); }
+    /* Start over, Undo, Français: quiet text buttons along the bottom left */
+    .util { display: flex; gap: 14px; padding: 0 14px 9px; background: var(--white); }
+    .util button { border: 0; background: none; padding: 2px 0; font-size: 12px; color: var(--muted); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .2em; }
+    .util button:hover, .util button:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+    .util[hidden] { display: none; }
 
     /* Launcher */
     .launcher { position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(20px + var(--isl-chat-lift, 0px) + env(safe-area-inset-bottom, 0px)); transition: bottom 0.25s ease; z-index: 2147483000;
@@ -538,22 +542,25 @@
       return msg;
     }
     // Quick replies only ever sit under the newest reply
+    // The bottom row, redrawn with the quick replies: Start over once there's a conversation, Undo after one,
+    // the other language before it starts
+    function drawUtil() {
+      const util = view?.util;
+      if (!util) return;
+      util.replaceChildren();
+      const add = (label, onclick, aria) => { const b = el("button", null, label); b.type = "button"; b.onclick = onclick; if (aria) b.setAttribute("aria-label", aria); util.append(b); return b; };
+      if (state.turns.length) add(ui().reset, view.startOver, ui().resetLabel);
+      if (undo) add(ui().undo, () => { Object.assign(state, undo); undo = null; save(); render(); });
+      if (!state.turns.length) { const sw = add(ui().other, () => { state.lang = fr() ? "en" : "fr"; save(); render(); }, ui().otherLabel); sw.lang = fr() ? "en" : "fr"; }
+      util.hidden = !util.childElementCount;
+    }
     function showChoices() {
+      drawUtil();
       view.log.querySelector(".choices.live")?.remove();
       const last = state.turns[state.turns.length - 1];
       let row = null;
       if (!state.turns.length) {
         row = choiceRow(greetings()[state.greet || state.mode]?.choices || greetings().ask.choices);
-        // Switch language before the conversation starts (it isn't sent as a message)
-        const sw = el("button", "lang", ui().other); sw.type = "button"; sw.lang = fr() ? "en" : "fr";
-        sw.setAttribute("aria-label", ui().otherLabel);
-        sw.onclick = () => { state.lang = fr() ? "en" : "fr"; save(); render(); };
-        if (undo) {
-          const back = el("button", "lang", ui().undo); back.type = "button";
-          back.onclick = () => { Object.assign(state, undo); undo = null; save(); render(); };
-          row.prepend(back);
-        }
-        row.append(sw);
       } else if (last.role === "assistant" && last.choices?.length && !busy) row = choiceRow(last.choices);
       if (row) { row.classList.add("live"); view.log.append(row); }
     }
@@ -672,8 +679,7 @@
       head.append(el("div", "mark", brand.mark));
       const t = el("div", "t");
       t.append(el("strong", null, brand.name));
-      const reset = el("button", "icon-btn"); reset.type = "button"; reset.innerHTML = ICON.reset; reset.title = ui().reset; reset.setAttribute("aria-label", ui().resetLabel);
-      reset.onclick = () => {
+      const startOver = () => {
         if (busy) return;
         // Kept until they type again, so a mis-tap on Start over can be undone
         if (state.turns.length) undo = { turns: state.turns, mode: state.mode, greet: state.greet };
@@ -681,7 +687,7 @@
       };
       const closeBtn = el("button", "icon-btn"); closeBtn.type = "button"; closeBtn.innerHTML = ICON.close; closeBtn.setAttribute("aria-label", ui().close);
       closeBtn.onclick = () => close(true);
-      head.append(t, reset, closeBtn);
+      head.append(t, closeBtn);
 
       const log = el("div", "log");
       // Replies are read out from this separate quiet region: just the reply's words, once,
@@ -706,7 +712,13 @@
       // Small print under the chat box only for a demo or pilot note (opts.note); opts.fine === false hides even that
       const note = fr() ? opts.noteFr || opts.note : opts.note;
       const fine = opts.fine === false || !note ? null : el("p", "fine demo", note);
-      panel.append(head, log, live, form);
+      // Start over, Undo and the other language: small text buttons at the bottom left, under the message box
+      // (Josiah, Dec 17, 2026: out of the header and the quick replies). The language switch shows before the
+      // conversation starts (after that the reply's language follows the visitor's); Start over once it has.
+      const util = el("div", "util");
+      view.util = util; view.startOver = startOver;
+      drawUtil();
+      panel.append(head, log, live, form, util);
       if (fine) panel.append(fine);
       root.append(panel);
       requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
