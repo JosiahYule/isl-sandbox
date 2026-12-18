@@ -188,8 +188,10 @@ export const EMPLOYER_CASES = [
   { id: 'link-contract', lang: 'en', area: 'links', aiOnly: true, mode: 'employer', source: 'Josiah, after Altis',
     turns: ['How does contract staffing work with you?'],
     expect: [check.replyHas(/\]\(https:\/\/www\.integratedstaffing\.ca\/(contract|hire)\/\)/, 'links the Contract staffing page or the request form')] },
+  // A question that asks for an explanation (Dec 18: "Do you staff warehouses?" starts a request, and the reply
+  // rightly asks the next question with no link, as the prompt says)
   { id: 'link-industry', lang: 'en', area: 'links', aiOnly: true, mode: 'employer', source: 'Josiah, after Altis',
-    turns: ['Do you staff warehouses?'],
+    turns: ['Tell me about your warehouse staffing'],
     expect: [check.replyHas(/\]\(https:\/\/www\.integratedstaffing\.ca\/(industries\/warehousing-and-logistics|contract)\/\)/, 'links the warehousing page or Contract staffing')] },
   { id: 'link-what-isl-does', lang: 'en', area: 'links', aiOnly: true, source: 'Josiah, after Altis',
     turns: ['What does ISL do?'],
