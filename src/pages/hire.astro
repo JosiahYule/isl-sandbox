@@ -81,12 +81,9 @@ const afterSteps = [
             <textarea id="f-role" name="role" rows="3" required placeholder={example} aria-describedby="e-role"></textarea>
             <span class="err" id="e-role" hidden>Tell us the role, even roughly.</span>
           </div>
-          <!-- Ross's renderings: how many and when, optional, so a recruiter can plan before the first call -->
-          <fieldset class="field">
-            <legend>How many people? <span class="opt-tag">(optional)</span></legend>
-            <div class="chips">{['1', '2 to 5', '6 to 10', '11 to 25', '26 or more'].map((n) => <label class="chip"><input type="radio" name="people" value={n} /><span>{n}</span></label>)}</div>
-          </fieldset>
-          <fieldset class="field">
+          {/* When, optional, so a recruiter can plan before the first call (Ross's renderings; "How many people?"
+               came off on all three sites, Dec 17, 2026) */}
+          <fieldset class="field field--wide">
             <legend>When do they start? <span class="opt-tag">(optional)</span></legend>
             <div class="chips">{['As soon as possible', 'Within a month', 'Planning ahead'].map((n) => <label class="chip"><input type="radio" name="start" value={n} /><span>{n}</span></label>)}</div>
           </fieldset>

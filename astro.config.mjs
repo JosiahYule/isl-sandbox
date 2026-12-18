@@ -50,7 +50,10 @@ const brandPages = {
     'astro:config:setup': ({ injectRoute }) => {
       const root = fileURLToPath(new URL(`./src/sites/${pageFolder}/`, import.meta.url));
       const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
-      for (const file of walk(root).filter((f) => /\.(astro|js)$/.test(f))) {
+      // Pages a brand leaves out: ADS has no Learn page (Josiah, Dec 17, 2026: one tool and no articles);
+      // its resume check stays at /learn/tools/resume-check/, linked from the Register with us page and the footer
+      const skip = { ads: ['learn/index.astro'] }[BRAND] ?? [];
+      for (const file of walk(root).filter((f) => /\.(astro|js)$/.test(f) && !skip.includes(relative(root, f).replace(/\\/g, '/')))) {
         // about.astro -> /about, learn/tools/index.astro -> /learn/tools, redirects.txt.js -> /redirects.txt
         const rel = relative(root, file).replace(/\\/g, '/').replace(/\.(astro|js)$/, '');
         const pattern = '/' + rel.replace(/(^|\/)index$/, '');

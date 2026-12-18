@@ -69,7 +69,9 @@ export const links = {
 export const social = []; // TODO: ADS's social profiles
 
 export { copy };
-export const { offices, provinceOffice, nav, services, terms, sourcing, analytics, forms, stats, testimonials } = shared;
+export const { offices, provinceOffice, services, terms, sourcing, analytics, forms, stats, testimonials } = shared;
+// The shared menu without Learn (Dec 17, 2026: ADS has no Learn page; see brandPages in astro.config.mjs)
+export const nav = shared.nav.filter((n) => n.href !== '/learn/');
 export const hire = { ...shared.hire, lead: 'Office and administrative roles, temporary or permanent, junior to senior. No fee unless you hire.' };
 export const cta = shared.cta;
 export const tools = {
