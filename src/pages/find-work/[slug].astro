@@ -66,6 +66,14 @@ const more = near.slice(0, 4);
 const moreLabel = area ? `More jobs near ${area.label}` : `More jobs in ${provinces[job.province] || job.province}`;
 const moreHref = area ? url(`/find-work/?area=${area.key}`) : url(`/find-work/?province=${job.province}`);
 
+// The search-result description (Dec 18, 2026): the job's own summary when it says enough; otherwise the type,
+// title, place and pay, then the summary unless it only repeats them ("Permanent role in Halifax, NS.")
+const generic = /^(permanent|temporary|temp to perm)[^.]* role in /i.test(job.snippet);
+const metaCore = `${job.typeLabel} job: ${job.title}, ${where}${payText ? `, ${payText}` : ''}.${generic ? '' : ` ${job.snippet}`}`;
+const metaFull = metaCore.length >= 70 ? metaCore : `${metaCore} Apply through ${brand.name}${brand.since ? `, recruiting in Atlantic Canada since ${brand.since}` : ''}.`;
+const metaDescription = job.snippet.length >= 90 && !generic ? job.snippet
+  : metaFull.length <= 160 ? metaFull : metaFull.slice(0, 159).replace(/\s+\S*$/, '') + '…';
+
 // Structured data (schema.org JobPosting). Pay is only included when it's a clear hourly or yearly figure.
 function salary(pay) {
   const m = String(pay).match(/^\$([\d,.]+)(?: to \$([\d,.]+))?\/(hour|year)$/);
@@ -102,7 +110,7 @@ const schema = {
   directApply: false,
 };
 ---
-<Base title={`${job.title}, ${where}`} description={job.snippet} assistantMode="seeker" assistantJob={job.id} schema={blocks.length ? schema : undefined}>
+<Base title={`${job.title}, ${where}`} description={metaDescription} assistantMode="seeker" assistantJob={job.id} schema={blocks.length ? schema : undefined}>
   <article class="jp" data-job-id={job.id}>
     <header class="wrap jp-head">
       <a class="back" href={url('/find-work/')}>All jobs</a>

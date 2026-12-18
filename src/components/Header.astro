@@ -22,7 +22,8 @@ const menus = {
   ] }),
   '/find-work/': [
     { label: 'All open jobs', href: url('/find-work/'), meta: String(jobs.length), count: 'all' },
-    ...areas.map((a) => ({ label: `Near ${a.label}`, href: url(`/find-work/?area=${a.key}`), meta: String(jobs.filter((j) => j.area === a.key).length), count: `area:${a.key}` })),
+    // Areas with no jobs right now are hidden (and come back when the live counts say so: squarespace/core.js)
+    ...areas.map((a) => { const n = jobs.filter((j) => j.area === a.key).length; return { label: `Near ${a.label}`, href: url(`/find-work/?area=${a.key}`), meta: String(n), count: `area:${a.key}`, area: true, empty: n === 0 }; }),
     // AS and ADS: the Job seekers page (registering) sits here, as the menu has no Job seekers item
     ...(!isl ? [{ label: 'Register with us', href: url('/job-seekers/'), rule: true }] : []),
     { label: 'Send your resume', href: links.resume, rule: isl },
@@ -30,8 +31,8 @@ const menus = {
   '/learn/': [
     ...tools.map((t) => ({ label: t.title, href: t.url, meta: 'Tool' })),
     ...guides.map((g) => ({ label: g.title, href: g.url, meta: 'Guide' })),
-    isl ? { label: 'All tools and articles', href: url('/learn/'), meta: String(posts.length + tools.length), rule: true }
-      : { label: 'All tools', href: url('/learn/'), meta: String(tools.length), rule: true },
+    // One label on every brand (Dec 18, 2026): articles count too where the brand has them
+    { label: posts.length ? 'All tools and articles' : 'All tools', href: url('/learn/'), meta: String(posts.length + tools.length), rule: true },
   ],
   // AS and ADS: Employers opens the two service pages and the comparison (Dec 2026)
   ...(!isl && { '/employers/': [
@@ -66,7 +67,7 @@ const onHire = isCurrent('/hire/'); // on the request form itself, the phone hea
           </button>
           <ul class="drop" id={`drop-${i}`}>
             {menus[item.href].map((m) => (
-              <li class:list={[m.rule && 'rule']}><a href={m.href}><span>{m.label}</span>{m.meta && <span class="m" data-isl-count={m.count}>{m.meta}</span>}</a></li>
+              <li class:list={[m.rule && 'rule']} data-area-item={m.area ? '' : undefined} hidden={m.empty}><a href={m.href}><span>{m.label}</span>{m.meta && <span class="m" data-isl-count={m.count}>{m.meta}</span>}</a></li>
             ))}
           </ul>
         </div>
@@ -103,7 +104,7 @@ const onHire = isCurrent('/hire/'); // on the request form itself, the phone hea
                   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
                 </button>}
               </div>
-              {menus[item.href] && <div class="sub" id={`mobile-drop-${i}`} hidden>{menus[item.href].map((m) => <a href={m.href}>{m.label}{m.meta && <span data-isl-count={m.count}>{m.meta}</span>}</a>)}</div>}
+              {menus[item.href] && <div class="sub" id={`mobile-drop-${i}`} hidden>{menus[item.href].map((m) => <a href={m.href} data-area-item={m.area ? '' : undefined} hidden={m.empty}>{m.label}{m.meta && <span data-isl-count={m.count}>{m.meta}</span>}</a>)}</div>}
             </div>
           ))}
         </nav>
@@ -229,6 +230,7 @@ const onHire = isCurrent('/hire/'); // on the request form itself, the phone hea
   .sub-toggle svg { width: 18px; height: 18px; }
   .sub-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
   .sheet .sub[hidden] { display: none; }
+  [data-area-item][hidden] { display: none !important; }
   .menu-login { margin-top: var(--s3); padding-block: var(--s3); }
   .sheet nav a { font-weight: var(--fw-bold);
     font-size: var(--fs-h2); letter-spacing: -0.02em; color: var(--ink); text-decoration: none;

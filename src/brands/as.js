@@ -13,7 +13,7 @@ export const brand = {
   since: 2002,
   // Atlantic Canada first (Gill, Dec 17, 2026: "we work here, we live here, we contribute here")
   scope: 'Accounting and finance recruitment in Atlantic Canada.',
-  titleTail: 'Accounting and finance recruitment in Atlantic Canada',
+  titleTail: 'Accounting recruitment, Atlantic Canada', // the homepage's tab title, within 65 characters
   // Made from the logo Josiah sent (a 384px jpg, white made transparent). TODO: replace with an SVG export.
   logo: url('/brands/as-logo.png'),
   logoWhite: url('/brands/as-logo-white.png'), // for the dark footer

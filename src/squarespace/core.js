@@ -89,7 +89,11 @@ function refreshCounts() {
     try { counts = JSON.parse(t); } catch { return; }
     document.querySelectorAll('[data-isl-count]').forEach((el) => {
       const n = counts[el.dataset.islCount];
-      if (n != null) el.textContent = String(n);
+      if (n == null) return;
+      el.textContent = String(n);
+      // A menu area with no jobs stays out of the menu until it has some (Dec 18, 2026)
+      const area = el.closest('[data-area-item]');
+      if (area) area.hidden = Number(n) === 0;
     });
   });
 }

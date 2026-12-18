@@ -34,8 +34,13 @@ const tel = (n) => `tel:+1${String(n).replace(/\D/g, '')}`;
 const hireHref = isDirect || slug === 'zowie-tucker'
   ? '/hire/?service=direct'
   : `/hire/?service=contract&where=${encodeURIComponent(provinceName(p.province))}`;
+// The search-result description: who they are, plus the start of their bio when that alone is short (Dec 18, 2026)
+const who = `${p.name}, ${p.role} at ${brand.name}${p.province ? `, ${provinceName(p.province)}` : ''}.`;
+const bioStart = String(p.bio || '').replace(/\s+/g, ' ').trim();
+const metaDescription = who.length >= 90 || !bioStart ? who
+  : (who + ' ' + bioStart).length <= 160 ? `${who} ${bioStart}` : `${who} ${bioStart}`.slice(0, 159).replace(/\s+\S*$/, '') + '…';
 ---
-<Base title={p.name} description={`${p.name}, ${p.role} at ${brand.name}${p.province ? `, ${provinceName(p.province)}` : ''}.`}>
+<Base title={p.name} description={metaDescription}>
   <section class="person">
     <div class="wrap grid">
       <div class:list={['shot', !p.photo && 'none']} data-reveal>

@@ -42,7 +42,7 @@ const afterSteps = [
   ['Your position is filled', 'We handle the paperwork and follow up after placement.'],
 ];
 ---
-<Base assistantMode="employer" title="Request talent" description={`Request ${services.contract.ask.toLowerCase()} or start a permanent search.${brand.key === 'isl' ? ' A recruiter replies within one business day.' : ''}`}>
+<Base assistantMode="employer" title="Request talent" description={`Request ${services.contract.ask.toLowerCase()} or start a permanent search with ${brand.name}. Tell us the role, the place and the start date${brand.key === 'isl' ? ', and a recruiter replies within one business day' : ''}.`}>
   <PageHero compact title="Tell us who you need." lead={hire.lead}>
     <a class="textlink" href={tel}>Prefer to talk? Call {brand.mainPhone}</a>
   </PageHero>

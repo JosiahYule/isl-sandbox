@@ -1,5 +1,5 @@
 // Carry results context between the board and a posting without accepting a return URL.
-export const RESULT_KEYS = ['q', 'province', 'industry', 'type', 'area', 'view'];
+export const RESULT_KEYS = ['q', 'province', 'industry', 'pay', 'type', 'area', 'view'];
 export function resultsContext(search) {
   const input = new URLSearchParams(search);
   const context = new URLSearchParams();

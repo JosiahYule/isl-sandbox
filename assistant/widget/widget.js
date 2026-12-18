@@ -57,7 +57,7 @@
 
   // What the window says first, for each kind of visitor.
   const GREETINGS = {
-    ask: { text: "Hi there! I can help you find a job, or find the right people to hire. Which brings you here today?", choices: ["I'm looking for work", "I'm hiring"], placeholder: "Type a message" },
+    ask: { text: "Hi there! I can help you find a job, or find the right people to hire. Which brings you here today?", choices: ["I'm looking for work", "I'm hiring", "I already work through ISL"], placeholder: "Type a message" },
     seeker: { text: "Hi there! Tell me what kind of work you're looking for and where, and I'll show you what's open.", choices: ["Warehouse work", "Office and admin", "Driving", "Trades"], placeholder: "e.g. Forklift work in Moncton" },
     employer: { text: "Hi there! Tell me who you need and where, and I'll connect you with the right person on our team.", choices: ["3 labourers in rural Nova Scotia", "A permanent controller in Moncton", "Warehouse staff in Halifax next week"], placeholder: "e.g. 3 labourers in rural Nova Scotia" },
     job: { text: "Hi there! Questions about this job? Ask me about the pay, the hours or what you need to apply.", choices: ["What are the hours?", "What do I need?", "Similar jobs"], placeholder: "Ask about this job" },
@@ -67,7 +67,7 @@
   // The same window in French. The conversation's language comes back from the assistant on every
   // reply (meta.lang), so the labels follow whatever language the visitor is writing in.
   const GREETINGS_FR = {
-    ask: { text: "Bonjour! Je peux vous aider à trouver un emploi, ou à trouver les bonnes personnes à embaucher. Qu’est-ce qui vous amène aujourd’hui?", choices: ["Je cherche du travail", "J'embauche"], placeholder: "Écrivez un message" },
+    ask: { text: "Bonjour! Je peux vous aider à trouver un emploi, ou à trouver les bonnes personnes à embaucher. Qu’est-ce qui vous amène aujourd’hui?", choices: ["Je cherche du travail", "J'embauche", "Je travaille déjà avec ISL"], placeholder: "Écrivez un message" },
     seeker: { text: "Bonjour! Dites-moi quel type de travail vous cherchez et où, et je vous montrerai ce qui est ouvert.", choices: ["Travail en entrepôt", "Bureau et administration", "Conduite", "Métiers"], placeholder: "p. ex. Cariste à Moncton" },
     employer: { text: "Bonjour! Dites-moi de qui vous avez besoin et où, et je vous mettrai en contact avec la bonne personne de notre équipe.", choices: ["3 journaliers en Nouvelle-Écosse rurale", "Un contrôleur permanent à Moncton", "Personnel d'entrepôt à Halifax la semaine prochaine"], placeholder: "p. ex. 3 journaliers en Nouvelle-Écosse rurale" },
     job: { text: "Bonjour! Des questions sur cet emploi? Demandez-moi le salaire, les heures ou ce qu’il faut pour postuler.", choices: ["Quelles sont les heures?", "De quoi ai-je besoin?", "Emplois semblables"], placeholder: "Une question sur cet emploi" },

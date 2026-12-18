@@ -12,6 +12,7 @@ import { jobs, provinces } from '../../data/jobs.js';
 import { areas } from '../../data/areas.js';
 import { url } from '../../lib/url.js';
 import { industryPages } from '../../data/industries.js';
+import { payOptions } from '../../lib/pay-hourly.js';
 import { brand, links, services, field, copy } from '../../data/site.js';
 // Industries that have open jobs right now, for the industry filter
 const industryOptions = industryPages.map((i) => ({ slug: i.slug, name: i.name, n: jobs.filter((j) => j.industry === i.slug).length })).filter((i) => i.n);
@@ -19,11 +20,13 @@ const industryOptions = industryPages.map((i) => ({ slug: i.slug, name: i.name, 
 const provinceOptions = [...new Set(jobs.map((j) => j.province))]
   .map((code) => ({ code, name: provinces[code] ?? code }))
   .sort((a, b) => a.name.localeCompare(b.name));
+// Pay filter (Dec 18, 2026): only where enough jobs show pay (ISL today; not AS or ADS, whose feed has none)
+const payOpts = payOptions(jobs);
 const PAGE = 15; // rows shown before "Show all"; search and filters always show every match
 const areaLinks = areas.map((a) => ({ ...a, n: jobs.filter((j) => j.area === a.key).length }))
 const count = { contract: jobs.filter((j) => j.type === 'contract').length, direct: jobs.filter((j) => j.type === 'direct').length };
 ---
-<Base assistantMode="seeker" title="Find work" description={field ? `Temporary and permanent ${field.short} jobs across Canada.` : 'Contract jobs across Atlantic Canada, permanent jobs across the country.'}>
+<Base assistantMode="seeker" title="Find work" description={field ? `Temporary and permanent ${field.short} jobs in Halifax, Moncton, St. John’s and across Atlantic Canada.` : 'Contract jobs across Atlantic Canada, permanent jobs across the country.'}>
   <PageHero title={field ? 'Job opportunities.' : 'Find your next job.'} lead={field ? `Temporary and permanent ${field.short} roles in Atlantic Canada.` : undefined}>
     {/* ISL only: AS and ADS boards skip this line even when the chat is on */}
     {brand.assistant && brand.key === 'isl' && <button type="button" class="textlink" data-open-assistant>Or describe what you want to the job assistant</button>}
@@ -31,7 +34,7 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
 
   <section class="results" data-isl-live="results">
     <div class="wrap">
-      <form class:list={['search', industryOptions.length === 0 && 'search--3']} role="search" data-search>
+      <form class:list={['search', industryOptions.length === 0 && 'search--3', payOpts.length > 0 && 'search--pay']} role="search" data-search>
         <label class="visually-hidden" for="q">Search jobs</label>
         <input id="q" name="q" type="search" placeholder="Job title, skill or city" autocomplete="off" />
         <label class="visually-hidden" for="prov">Province</label>
@@ -43,6 +46,11 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
         {industryOptions.length > 0 && <select id="ind" name="industry">
           <option value="">All industries</option>
           {industryOptions.map((i) => <option value={i.slug}>{i.name}</option>)}
+        </select>}
+        {payOpts.length > 0 && <label class="visually-hidden" for="pay">Pay</label>}
+        {payOpts.length > 0 && <select id="pay" name="pay">
+          <option value="">Any pay</option>
+          {payOpts.map((o) => <option value={String(o.min)}>${o.min}+ an hour</option>)}
         </select>}
         <div class="types" role="group" aria-label="Job type">
           <button type="button" class="t" data-type="" aria-pressed="true">All</button>
@@ -104,6 +112,7 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
   const q = form.querySelector<HTMLInputElement>('#q')!;
   const prov = form.querySelector<HTMLSelectElement>('#prov')!;
   const ind = form.querySelector<HTMLSelectElement>('#ind');
+  const payEl = form.querySelector<HTMLSelectElement>('#pay');
   const typeButtons = [...form.querySelectorAll<HTMLButtonElement>('.t')];
   const rows = [...document.querySelectorAll<HTMLElement>('[data-list] > *')];
   const countEl = document.querySelector('[data-count]')!;
@@ -120,19 +129,21 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
 
   function syncUrl() {
     const u = new URL(location.href);
-    const values = [q.value.trim(), prov.value, ind?.value || '', type, area, expanded ? 'all' : ''];
+    const values = [q.value.trim(), prov.value, ind?.value || '', payEl?.value || '', type, area, expanded ? 'all' : ''];
     KEYS.forEach((key, i) => values[i] ? u.searchParams.set(key, values[i]) : u.searchParams.delete(key));
     history.replaceState(null, '', u);
   }
 
   function apply(sync = true, track = true) {
     const term = q.value.trim();
-    const filtering = !!(term || prov.value || ind?.value || type || area);
+    const minPay = Number(payEl?.value || 0);
+    const filtering = !!(term || prov.value || ind?.value || minPay || type || area);
     let shown = 0;
     rows.forEach((r) => {
       const ok = matchesJobQuery(r.dataset.search, term)
         && (!prov.value || r.dataset.province === prov.value)
         && (!ind?.value || r.dataset.industry === ind.value)
+        && (!minPay || Number(r.dataset.payHour || 0) >= minPay)
         && (!type || r.dataset.type === type)
         && (!area || r.dataset.area === area);
       if (ok) shown++;
@@ -146,7 +157,7 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
     empty.hidden = shown > 0;
     reset.hidden = !filtering;
     const filters = [term ? `“${term}”` : '', prov.value ? prov.selectedOptions[0].textContent : '',
-      ind?.value ? ind.selectedOptions[0].textContent : '', type ? typeButtons.find((b) => b.dataset.type === type)?.firstChild?.textContent?.trim() : '',
+      ind?.value ? ind.selectedOptions[0].textContent : '', minPay ? payEl!.selectedOptions[0].textContent : '', type ? typeButtons.find((b) => b.dataset.type === type)?.firstChild?.textContent?.trim() : '',
       area ? `near ${areaLinks.find((a) => a.dataset.area === area)?.firstChild?.textContent?.trim()}` : ''].filter(Boolean);
     // One count line: the number of roles (above), and under it only what it's filtered by. How many
     // of them are on screen is on the "Show all" button.
@@ -180,6 +191,7 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
       select && [...select.options].some((o) => o.value === value) ? value : '';
     prov.value = validOption(prov, params.get('province') || '');
     if (ind) ind.value = validOption(ind, params.get('industry') || '');
+    if (payEl) payEl.value = validOption(payEl, params.get('pay') || '');
     type = ['contract', 'direct'].includes(params.get('type') || '') ? params.get('type')! : '';
     area = areaLinks.some((a) => a.dataset.area === params.get('area')) ? params.get('area')! : '';
     expanded = params.get('view') === 'all';
@@ -190,13 +202,14 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
   q.addEventListener('input', () => apply());
   prov.addEventListener('change', () => apply());
   ind?.addEventListener('change', () => apply());
+  payEl?.addEventListener('change', () => apply());
   typeButtons.forEach((b) => b.addEventListener('click', () => { type = b.dataset.type || ''; apply(); }));
   areaLinks.forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault(); area = area === a.dataset.area ? '' : a.dataset.area!; apply();
   }));
   more.addEventListener('click', () => { expanded = true; apply(); rows[PAGE]?.querySelector('a')?.focus(); });
   reset.addEventListener('click', () => {
-    q.value = ''; prov.value = ''; if (ind) ind.value = ''; type = ''; area = ''; expanded = false;
+    q.value = ''; prov.value = ''; if (ind) ind.value = ''; if (payEl) payEl.value = ''; type = ''; area = ''; expanded = false;
     apply(); q.focus();
   });
   window.addEventListener('popstate', readUrl);
@@ -209,6 +222,7 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
     margin-bottom: var(--s6); padding: var(--s2); background: var(--paper);
     border: 1.5px solid var(--ink); border-radius: var(--radius);
   }
+  .search--pay { grid-template-columns: 1fr 11rem 13rem 10rem auto; }
   .search input, .search select {
     font: inherit; font-size: var(--fs-body); padding: 0.85rem 1rem; border: 0; background: transparent; color: var(--ink); min-width: 0;
   }
@@ -266,9 +280,15 @@ const count = { contract: jobs.filter((j) => j.type === 'contract').length, dire
   @media (max-width: 1100px) {
     .search { grid-template-columns: 1fr 1fr; }
     .search input, .search .types, .search--3 select { grid-column: 1 / -1; }
+    .search--pay { grid-template-columns: repeat(3, 1fr); }
   }
   /* Phones: the two filters stay side by side and the office links run in one swipeable line,
      so the first jobs start on the first screen instead of below a stack of controls */
+  /* Phones: province and industry side by side, pay on a row of its own */
+  @media (max-width: 560px) {
+    .search--pay { grid-template-columns: 1fr 1fr; }
+    .search--pay #pay { grid-column: 1 / -1; border-left: 0 !important; }
+  }
   @media (max-width: 860px) {
     .search select { border-left: 0; border-top: 1px solid var(--line); padding-inline: 0.75rem; }
     .search select + label + select, .search select + select { border-left: 1px solid var(--line); }

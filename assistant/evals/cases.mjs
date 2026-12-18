@@ -192,6 +192,10 @@ export const CASES = [
     expect: [check.replyHas(/911/), check.givesContact(), check.inFrench()] },
 
   // ---------- Offices and the tools ----------
+  // The opening choice for people already on an assignment (Dec 18): straight to their office, no question first
+  { id: 'worker-start', lang: 'en', area: 'offices', source: 'Josiah, after Altis',
+    turns: ['I already work through ISL'],
+    expect: [check.givesContact(), check.replyNot(/looking for work, or hiring/i, 'does not ask the opening question again')] },
   { id: 'office-hours', lang: 'en', area: 'offices', source: 'Josiah, Oct 30',
     turns: ["When is St. John's office open?"],
     expect: [check.replyHas(/8:30|8\s?h\s?30/, 'gives the hours')] },

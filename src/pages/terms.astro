@@ -3,7 +3,7 @@
 import LegalPage from '../components/LegalPage.astro';
 import { brand } from '../data/site.js';
 ---
-<LegalPage title="Terms of use" lead="The ground rules for using this website." updated="2026-10-20">
+<LegalPage title="Terms of use" lead="The ground rules for using this website." description={`The terms of use for the ${brand.name} website: using the site, job postings, applications and the tools.`} updated="2026-10-20">
   <h2>Using the site</h2>
   <p>You’re welcome to use this site to look for work, learn about our services and use our tools. Please don’t misuse it: no attempts to break it, scrape it in bulk, or pass yourself off as someone else.</p>
 

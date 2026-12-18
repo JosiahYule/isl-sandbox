@@ -25,7 +25,7 @@ const guides = [
 ].map(([slug, d]) => ({ ...posts.find((p) => p.slug === slug), d })).filter((g) => g.url);
 const [featured, ...rest] = posts.filter((p) => p.slug !== 'resume-audit' && !guideSlugs.includes(p.slug));
 ---
-<Base title="Learn" description="Hiring advice, career guides and job market insights.">
+<Base title="Learn" description="Hiring advice, career guides, Atlantic Canada job market reports and free tools for employers and job seekers.">
   <PageHero title="Tools, guides and hiring advice." />
 
   <section class="section section--rule">

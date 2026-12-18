@@ -13,7 +13,7 @@ export const brand = {
   since: 2006,
   // Atlantic Canada first (Gill, Dec 17, 2026)
   scope: 'Office and administrative recruitment in Atlantic Canada.',
-  titleTail: 'Office and administrative recruitment in Atlantic Canada',
+  titleTail: 'Office recruitment, Atlantic Canada', // the homepage's tab title, within 65 characters
   // Stand-in: the small preview inside the .ai file (the file itself arrived damaged).
   // TODO: replace with an SVG or large PNG export of the logo.
   logo: url('/brands/ads-logo.png'),

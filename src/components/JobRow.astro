@@ -3,6 +3,7 @@
 // The title opens the job's page here (/find-work/<slug>/); Apply goes straight to the application.
 import { areas } from '../data/areas.js';
 import { provinces } from '../data/jobs.js';
+import { payHourly } from '../lib/pay-hourly.js';
 const { job } = Astro.props;
 // Pay only when the posting has it; otherwise the cell stays empty (it keeps the columns lined up).
 const payText = job.pay || '';
@@ -18,7 +19,7 @@ const areaLabel = areas.find((a) => a.key === job.area)?.label ?? '';
 const searchable = [job.title, field, job.city, areaLabel, job.province, provinces[job.province], job.province === 'PE' && 'PEI', job.description || job.snippet].filter(Boolean).join(' ');
 ---
 <article class:list={['job', `job--${job.type}`]} data-job-id={job.id}
-  data-type={job.type} data-province={job.province} data-area={job.area} data-industry={job.industry}
+  data-type={job.type} data-province={job.province} data-area={job.area} data-industry={job.industry} data-pay-hour={payHourly(job.pay) ?? undefined}
   data-search={searchable}>
   <div class="main">
     <h3><a href={job.url}>{job.title}</a></h3>

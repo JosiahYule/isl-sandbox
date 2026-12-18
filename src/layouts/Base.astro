@@ -45,7 +45,10 @@ const assistantRoot = url(`/assistant/${assistantVersion}/`);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const heroSrc = typeof images.hero === 'string' ? images.hero : images.hero.src;
 const shareImage = new URL(sized(heroSrc, 1500), Astro.site).href; // the saved copy once there is one (src/lib/img.js)
-const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.titleTail}`;
+// The brand goes after the page title when the two fit in 65 characters, about what Google shows before it
+// cuts a title short; a longer page title (a long job title, an industry page) stands alone (Dec 18, 2026)
+const withBrand = title && `${title} | ${brand.name}`;
+const fullTitle = title ? (withBrand.length <= 65 ? withBrand : title) : `${brand.name} | ${brand.titleTail}`;
 // The brand's colours (src/brands/): any design token from tokens.css, by name.
 // ISL's are the defaults in tokens.css, so it sets none.
 const colorVars = brand.colors ? Object.entries(brand.colors).map(([k, v]) => `--${k}:${v}`).join(';') : undefined;
