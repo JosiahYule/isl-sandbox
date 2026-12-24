@@ -89,6 +89,12 @@ const tel = `tel:+1${brand.mainPhone.replaceAll('-', '')}`;
   .names { font-size: var(--fs-small); color: var(--on-dark-soft); line-height: 1.4; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s5); margin-top: var(--s5); }
   .phone { font-weight: var(--fw-bold); }
+  /* Phones: the buttons share one width when they stack, so the pair reads as one block (Dec 24, 2026) */
+  @media (max-width: 480px) {
+    .actions { gap: var(--s3); }
+    .actions > :global(.btn) { flex: 1 1 100%; justify-content: center; text-align: center; }
+    .phone { margin-top: var(--s2); }
+  }
   .candidate { font-weight: var(--fw-bold); text-underline-offset: 0.2em; }
   /* A brand with ctaTone 'bright' (none today): the band in its bright colour, with dark text.
      Without a bright colour it falls back to the dark band, so a Squarespace code block pasted while
@@ -109,5 +115,16 @@ const tel = `tel:+1${brand.mainPhone.replaceAll('-', '')}`;
   .c-tel:hover, .c-mail:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .c-mail { font-size: var(--fs-small); color: var(--on-dark-soft) !important; }
   @media (max-width: 860px) { .inner { grid-template-columns: 1fr; } .c-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } .c-list li { margin-bottom: var(--s6); } }
-  @media (max-width: 560px) { .c-list { grid-template-columns: 1fr 1fr; } }
+  /* Phones (Dec 24, 2026): one ruled row per person, face, place and name on the left, phone and email on the
+     right, in place of a two-column grid of tall cards */
+  @media (max-width: 560px) {
+    .c-list { grid-template-columns: 1fr; }
+    .c-list li { grid-row: auto; grid-template-rows: none; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: var(--s3); row-gap: 0; align-items: center; margin-bottom: 0; padding-block: var(--s3); }
+    .c-list li:last-child { border-bottom: 1px solid var(--line-dark); }
+    .c-list .face { grid-row: 1 / span 2; margin: 0; }
+    .c-prov { grid-column: 2; grid-row: 1; font-size: var(--fs-tiny); }
+    .c-name { grid-column: 2; grid-row: 2; }
+    .c-tel { grid-column: 3; grid-row: 1; margin: 0; justify-self: end; }
+    .c-mail { grid-column: 3; grid-row: 2; justify-self: end; }
+  }
 </style>

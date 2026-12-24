@@ -124,8 +124,12 @@ const sisters = [
     .sisters .col-title { grid-column: 1 / -1; }
     .sisters { align-items: start; }
   }
-  @media (max-width: 520px) {
-    .sisters { grid-template-columns: 1fr; }
+  /* Phones (Dec 24, 2026): the groups sit closer, and the two sister logos share a row */
+  @media (max-width: 600px) {
+    .footer { padding-top: var(--s6); }
+    .cols { gap: var(--s5) var(--s4); }
+    .sisters { margin-top: var(--s6); padding-top: var(--s5); }
+    .scam { margin-top: var(--s6); }
   }
   /* Room under the last line for the chat button, which stays in the bottom corner */
   @media (max-width: 600px) { .footer { padding-bottom: calc(var(--s6) + 64px); } }

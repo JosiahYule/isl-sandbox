@@ -45,4 +45,9 @@ const { head, sub = '', items = [] } = Astro.props;
   :global(.motion) .stack.is-in .stack-head > span { opacity: 1; }
   :global(.motion) .stack.is-in li { transform: none; opacity: 1; }
   :global(.motion) .stack.is-in .check path { stroke-dashoffset: 0; }
+  /* Phones: tighter rows, so nine lines of cover read as one list (Dec 24, 2026) */
+  @media (max-width: 600px) {
+    .stack ul { padding-inline: var(--s4); }
+    .stack li { padding-block: var(--s3); }
+  }
 </style>

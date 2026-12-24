@@ -72,5 +72,9 @@ const searchable = [job.title, field, job.city, areaLabel, job.province, provinc
     /* its own width, at the right edge: a grid column stretches its items to the widest one, and "Permanent"
        is wider than "Contract", so Apply was wider on permanent jobs (Dec 18, 2026) */
     .apply { grid-area: apply; align-self: center; justify-self: end; padding: 0.6rem 1rem; }
+    /* Phones: a bold link with a rule under it, in place of an outlined box on every row (Dec 24, 2026);
+       the padding keeps a full-size tap target */
+    .apply { border: 0; padding: 0.7rem 0 0.7rem 1rem; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.3em; }
+    .apply:hover { background: none; color: var(--accent-deep); }
   }
 </style>

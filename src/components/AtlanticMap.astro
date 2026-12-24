@@ -153,6 +153,7 @@ const tel = (n) => `tel:+1${n.replaceAll('-', '')}`;
     .dot { width: 14px; height: 14px; border-width: 3px; }
     /* Label above the pin (aboveOnPhones). The dot stays exactly on the town: 13px = 6px padding + half the 14px dot. */
     .pin--above-phone { flex-direction: column-reverse; gap: 4px; transform: translate(-50%, calc(-100% + 13px)); }
-    .card { position: static; width: auto; margin-top: var(--s4); }
+    /* Under the map on phones: an open block under a rule, as the rest of the page, not a boxed card (Dec 24, 2026) */
+    .card { position: static; width: auto; margin-top: var(--s4); border: 0; border-top: 2px solid var(--ink); border-radius: 0; padding: var(--s4) 0 0; }
   }
 </style>

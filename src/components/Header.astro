@@ -209,12 +209,16 @@ const onHire = isCurrent('/hire/'); // on the request form itself, the phone hea
   .hire-m:hover { background: var(--accent-deep); color: #fff; }
   .call-m { display: none; flex-shrink: 0; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); font-weight: var(--fw-bold); color: var(--ink); text-decoration: none; }
   .call-m svg { width: 18px; height: 18px; color: var(--accent); }
+  /* Menu is a word, not a second box beside Hire staff (Dec 24, 2026): one button at the top, quieter bar */
   .mobile summary {
     list-style: none; cursor: pointer; font-weight: var(--fw-bold);
-    padding: var(--s2) var(--s4); border: 2px solid var(--ink); border-radius: var(--radius);
+    display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px;
+    padding: var(--s2) 0 var(--s2) var(--s3); border: 0; border-radius: 0;
   }
+  .mobile summary::after { content: ''; width: 16px; height: 8px; border-block: 2px solid currentColor; transition: height 0.2s var(--ease); }
+  .mobile[open] summary::after { height: 0; border-bottom: 0; }
   .mobile summary::-webkit-details-marker { display: none; }
-  .mobile[open] summary { background: var(--ink); color: #fff; }
+  .mobile[open] summary { color: var(--accent); }
   .sheet {
     position: absolute; left: 0; right: 0; top: 100%;
     height: calc(100dvh - 72px); overflow-y: auto;
@@ -250,7 +254,7 @@ const onHire = isCurrent('/hire/'); // on the request form itself, the phone hea
   @media (max-width: 600px) {
     .call-m { display: none; }
     .bar--hire .call-m { display: inline-flex; margin-left: auto; } /* on the request form, Call takes Hire staff's place */
-    .mobile summary { padding-inline: var(--s3); min-height: 44px; }
+    .mobile summary { padding-right: 0; }
     .sheet nav .mobile-row > a { font-size: 1.5rem; }
     .sheet { padding-top: var(--s5); }
   }
@@ -259,6 +263,6 @@ const onHire = isCurrent('/hire/'); // on the request form itself, the phone hea
     .bar { gap: var(--s2); }
     .logo img { height: calc(var(--logo-h, 46px) * 0.62); }
     .hire-m { padding-inline: 0.6rem; }
-    .mobile summary { padding-inline: var(--s2); }
+    .mobile summary { padding-left: var(--s2); }
   }
 </style>

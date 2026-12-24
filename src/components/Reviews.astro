@@ -156,4 +156,6 @@ const many = items.length > 3 && !dark;
     .reviews-grid { grid-template-columns: 1fr; }
     .featured { padding-top: 0; }
   }
+  /* Phones (Dec 24, 2026): the featured review and one more, so the band reads as a quote, not a wall of them */
+  @media (max-width: 600px) { .mini[data-slot='2'] { display: none; } }
 </style>

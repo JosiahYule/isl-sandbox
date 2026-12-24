@@ -94,6 +94,13 @@ const filters = [
   .filters button span { color: var(--ink-soft); }
   .filters button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .filters button[aria-pressed='true'] span { color: rgb(255 255 255 / 0.7); }
+  /* Phones: one row that scrolls sideways, as the "Jobs near" chips on Find work, in place of three or four
+     wrapped rows (Dec 24, 2026) */
+  @media (max-width: 700px) {
+    .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
+    .filters::-webkit-scrollbar { display: none; }
+    .filters button { flex: none; white-space: nowrap; }
+  }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--s6) var(--s4); }
   .grid li[hidden] { display: none; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }

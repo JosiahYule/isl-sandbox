@@ -60,8 +60,10 @@ const { steps = [], tone = 'ink', dashedLast = false } = Astro.props;
     li::before, li::after { left: 6px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
     li::after { transform-origin: top; }
     .steps--dashed li:last-child::after { background: repeating-linear-gradient(180deg, var(--c) 0 6px, transparent 6px 11px); }
-    .dot { top: 0.35rem; transform: none; }
+    .dot { top: 0.2rem; transform: none; }
     :global(.motion) .steps li::after { transform: scaleY(0); }
-    .num { font-size: var(--fs-figure); margin-bottom: var(--s1); }
+    /* Phones (Dec 24, 2026): the number is a small label over the title, not a third large line in each step */
+    li { padding-bottom: var(--s5); }
+    .num { font-size: var(--fs-small); font-weight: var(--fw-bold); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; line-height: 1.2; margin-bottom: var(--s1); }
   }
 </style>
