@@ -62,9 +62,9 @@ const previews = {
   {tools.map((t, i) => {
     const v = previews[t.preview];
     return (
-      <li style={`--i:${i}`}>
+      <li style={`--i:${i}`} data-animate>
         <a class="card" href={t.url}>
-          <div class="vis" data-animate aria-hidden="true">
+          <div class="vis" aria-hidden="true">
             <p class="v-fig">{v.figure}{v.unit && <span class="v-unit">{v.unit}</span>}</p>
             <p class="v-cap">{v.cap}</p>
             <div class="v-chart">
@@ -134,7 +134,7 @@ const previews = {
 
   /* Motion: cards rise in; bars draw in from the left, columns grow up, once */
   :global(.motion) .tools > li { opacity: 0; transform: translateY(12px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); transition-delay: calc(var(--i) * 40ms); }
-  :global(.motion) .tools > li:has(.is-in) { opacity: 1; transform: none; }
+  :global(.motion) .tools > li.is-in { opacity: 1; transform: none; }
   :global(.motion) .v-bar { clip-path: inset(-6px 100% -6px 0); transition: clip-path 0.6s var(--ease) 0.15s; }
   :global(.motion) .is-in .v-bar { clip-path: inset(-6px 0 -6px 0); }
   :global(.motion) .col-bar { transform: scaleY(0); transform-origin: bottom; transition: transform 0.6s var(--ease); transition-delay: calc(0.15s + var(--j) * 60ms); }
@@ -154,6 +154,8 @@ const previews = {
   .tools--bars .vis { height: 132px; }
   /* Phones (Dec 24, 2026): one column of short rows, the figure and its name side by side over a rule; the small
      charts are left to the tools themselves, where they have room */
+  /* The reveal watches the li, not .vis: on phones .vis is display: contents and has no box,
+     so a watcher on it never fired and the rows stayed invisible (Dec 24, 2026) */
   @media (max-width: 560px) {
     .tools, .tools--3 { grid-template-columns: 1fr; gap: 0; }
     .card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s1) var(--s4); padding-block: var(--s4); border-top: 1px solid var(--line); }
