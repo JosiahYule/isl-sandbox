@@ -130,4 +130,9 @@ const metaDescription = who.length >= 90 || !bioStart ? who
     .grid { grid-template-columns: 1fr; }
     .shot { max-width: 360px; }
   }
+  /* Phones: the headshot runs edge to edge, flush under the header (Dec 24, 2026) */
+  @media (max-width: 600px) {
+    .person { padding-top: 0; }
+    .shot { max-width: none; margin-inline: calc(-1 * var(--gutter)); }
+  }
 </style>
