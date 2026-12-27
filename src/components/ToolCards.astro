@@ -157,13 +157,16 @@ const previews = {
   /* The reveal watches the li, not .vis: on phones .vis is display: contents and has no box,
      so a watcher on it never fired and the rows stayed invisible (Dec 24, 2026) */
   @media (max-width: 560px) {
-    .tools, .tools--3 { grid-template-columns: 1fr; gap: 0; }
-    .card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s1) var(--s4); padding-block: var(--s4); border-top: 1px solid var(--line); }
+    /* Phones (Dec 27, 2026): the tool's name leads each row, then the figure with its caption beside it.
+       The rows share one column grid (subgrid), so every caption starts at the same line */
+    .tools, .tools--3 { grid-template-columns: auto minmax(0, 1fr); gap: 0; }
+    .tools > li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+    .card { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-areas: 'name name' 'fig cap'; align-items: center; row-gap: var(--s2); column-gap: var(--s4); padding-block: var(--s4); border-top: 1px solid var(--line); }
     .vis, .tools--bars .vis { display: contents; }
     .v-chart { display: none; }
-    .v-fig { grid-column: 1; }
-    .v-cap { grid-column: 1; margin: 0; }
-    .card h3 { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: right; max-width: 11ch; margin: 0; }
+    .card h3 { grid-area: name; margin: 0; text-align: left; max-width: none; }
+    .v-fig { grid-area: fig; font-size: clamp(2rem, 9vw, 2.5rem); }
+    .v-cap { grid-area: cap; margin: 0; }
     .tools > :last-child .card { border-bottom: 1px solid var(--line); }
   }
 </style>
