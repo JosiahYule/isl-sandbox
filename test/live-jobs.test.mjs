@@ -1,4 +1,4 @@
-// The live AS and ADS sites read Tracker on every visit (src/squarespace/live-jobs.js). These use a small
+// The live sites read their job feed on every visit (src/squarespace/live-jobs.js). These use a small
 // job page in the shape [slug].astro builds, and a made-up feed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,9 +7,11 @@ import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://www.administrativestaffing.ca/' });
 globalThis.document = dom.window.document;
-const { board, load } = await import('../src/squarespace/live-jobs.js');
+const { board: build, jobsIn, load } = await import('../src/squarespace/live-jobs.js');
 
-const config = { areas: [{ key: 'halifax', label: 'Halifax', towns: ['halifax', 'dartmouth'] }, { key: 'moncton', label: 'Moncton', towns: ['moncton'] }],
+const board = (rows, html, brand) => build(jobsIn({ Jobs: { Job: rows } }, brand), html, brand);
+
+const config = { industries: [], areas: [{ key: 'halifax', label: 'Halifax', towns: ['halifax', 'dartmouth'] }, { key: 'moncton', label: 'Moncton', towns: ['moncton'] }],
   offices: [{ city: 'Halifax', phone: '902-491-1301' }, { city: 'Moncton', phone: '506-800-0074' }], provinceOffice: { NS: 'Halifax', NB: 'Moncton' },
   labels: { direct: 'Permanent', contract: 'Temporary' }, field: 'administrative', brand: { name: 'Administrative Staffing', siteUrl: 'https://www.administrativestaffing.ca', logoUrl: 'https://x/l.png' } };
 const rowHtml = '<article class="job job--direct" data-astro-cid-row data-job-id="M" data-pay-hour="1"><h3><a href="#">Job</a></h3><p class="where"></p><p class="svc svc--direct"></p><p class="pay">$1<span class="pay-note">N</span></p><div class="end"><p class="posted"></p><a class="apply" href="#">Apply<span class="visually-hidden"></span></a></div></article>';
@@ -73,8 +75,18 @@ test('no answer, an error or an empty feed keeps the saved copy', async () => {
   } finally { globalThis.fetch = real; console.warn = warn; }
 });
 
-test('the site script asks Tracker for AS and ADS only, and falls back to the saved copy', () => {
-  const core = readFileSync('src/squarespace/core.js', 'utf8');
-  assert.match(core, /BRAND === 'isl' \? Promise\.resolve\(null\)/);
-  assert.match(core, /if \(!live\) \{\s+const fresh/);
+test('ISL reads Avionte: its own job address, industry and recruiter, and each posting once', async () => {
+  const raw = { ReqID: 'KJ1', Name: 'Warehouse Worker', JobType: 'Contract', JobCity: 'DARTMOUTH', JobState: 'NS', PostDate: '12/17/2026 11:44:45 PM', PostId: '5', PostId20: 'x', PayMin: '18', PayMax: '20', JobDesc_HTML: '<p>Pick and pack orders in our warehouse.</p>' };
+  const isl = mould.replace(JSON.stringify(config), JSON.stringify({ ...config, provinceOffice: null, industries: [{ slug: 'warehousing-and-logistics', name: 'Warehousing', match: 'warehouse' }] }));
+  const b = build(jobsIn([raw, raw], 'isl'), isl, 'isl');
+  assert.equal(b.jobs.length, 1);
+  assert.equal(b.jobs[0].url, '/find-work/job?id=KJ1');
+  assert.equal(b.jobs[0].posted, '2026-12-17'); // the day as written, in any time zone
+  assert.equal(b.jobs[0].industry, 'warehousing-and-logistics');
+  assert.match(b.jobTemplate('KJ1').content.querySelector('.ask-who a').getAttribute('href'), /^\/team\/member\?name=[\w-]+$/);
+  assert.equal(jobsIn([], 'isl'), null);
+});
+
+test('without the live feed, the site script uses the saved copy', () => {
+  assert.match(readFileSync('src/squarespace/core.js', 'utf8'), /if \(!live\) \{\s+const fresh/);
 });

@@ -1,23 +1,36 @@
-// LIVE JOBS for Accountant Staffing and Administrative Staffing's Squarespace sites.
+// LIVE JOBS for the three Squarespace sites.
 //
-// On every visit the page asks Tracker RMS for the open jobs (the same public JSON feed the old job boards
-// read) and puts them on the page: the job board, the homepage's latest openings and search, "Open now",
-// a job's own page, the resume check and every job count. So a job shows as soon as it's published in
-// Tracker, and goes as soon as it's closed.
+// On every visit the page asks the job system for the open jobs (the same public JSON feeds the old job
+// boards read: Tracker RMS for AS and ADS, Avionte for ISL) and puts them on the page: the job board, the
+// homepage's latest openings and search, "Open now", jobs near an office, a job's own page, the resume check
+// and the job counts. So a job shows as soon as it's published, and goes as soon as it's closed.
+// Two ISL tools that sum up all the jobs (pay on open jobs, and its card) keep the hourly copy.
 //
-// If Tracker can't be reached within a few seconds, load() gives null and the page keeps the copy saved
+// If the feed can't be reached within a few seconds, load() gives null and the page keeps the copy saved
 // by the last build on GitHub (src/squarespace/core.js, live/).
 //
-// The rules for reading a job are the build's own (src/lib/tracker.js, job-listing.js, job-page.js), and
+// The rules for reading a job are the build's own (src/lib/tracker.js, avionte.js, job-listing.js,
+// job-page.js), and
 // the layout comes from the build too: live/job/MOULD.html is the job page with a made-up job in it.
 // scripts/export-squarespace.mjs bundles this file into live-jobs.js.
 import { TRACKER_URL, rowsIn, toJob } from '../lib/tracker.js';
+import { AVIONTE_URL, avionteJobs } from '../lib/avionte.js';
+import { payOptions } from '../lib/pay-hourly.js';
+import { route, placeFrom } from '../../assistant/supabase/functions/_shared/routing.js';
 import { toListings, rowParts, provinces, placesIn, shortTitle } from '../lib/job-listing.js';
 import { jobPage, officeFor, tel } from '../lib/job-page.js';
 import { fit, pageTitle } from '../lib/page-head.js';
 import { keywordsFor } from '../lib/resume.js';
 
-const JOB_PAGE = '/job-details?jobcode=';
+// Each brand's job page keeps the address it always had (scripts/export-squarespace.mjs, TEMPLATES)
+const JOB_PAGE = { isl: '/find-work/job?id=', as: '/job-details?jobcode=', ads: '/job-details?jobcode=' };
+
+// The feed -> one brand's jobs, or null when it holds nothing at all (a fault, not a quiet week)
+export function jobsIn(feed, brandKey) {
+  if (brandKey === 'isl') { const jobs = avionteJobs(feed); return jobs.length ? jobs : null; }
+  const rows = rowsIn(feed); // AS and ADS share one feed
+  return rows.length ? rows.map(toJob).filter(({ brand, job }) => brand === brandKey && job.id && job.title).map(({ job }) => job) : null;
+}
 const curly = (t) => String(t ?? '').replace(/(\w)'(\w)/g, '$1’$2'); // as the build does (astro.config.mjs, typography)
 
 // A new element that this part of the page's styles apply to (Astro marks elements with data-astro-cid-*)
@@ -30,18 +43,19 @@ function make(like, tag, text, attrs = {}) {
 }
 const say = (el, text) => { if (el) el.textContent = curly(text); };
 
-// The feed's rows and the mould's HTML -> everything the page needs. (Separate from load() for the tests.)
-export function board(rows, mouldHtml, brandKey) {
+// The brand's jobs and the mould's HTML -> everything the page needs. (Separate from load() for the tests.)
+export function board(raw, mouldHtml, brandKey) {
   const holder = document.createElement('div');
   holder.innerHTML = mouldHtml;
   const mould = holder.querySelector('template').content;
   const cfg = JSON.parse(mould.querySelector('[data-live-config]').textContent);
   const { areas, labels } = cfg;
-  const raw = rows.map(toJob).filter(({ brand, job }) => brand === brandKey && job.id && job.title).map(({ job }) => job);
+  const industries = cfg.industries.map((i) => ({ ...i, match: new RegExp(i.match, 'i') }));
   const jobs = toListings(raw, {
     labels,
     areaFor: (city = '') => areas.find((a) => a.towns.includes(city.trim().toLowerCase()))?.key ?? '',
-    link: (j) => JOB_PAGE + encodeURIComponent(j.id),
+    industryOf: (title = '') => industries.find((i) => i.match.test(title))?.slug ?? '',
+    link: (j) => JOB_PAGE[brandKey] + encodeURIComponent(j.id),
   });
   const inArea = (key) => jobs.filter((j) => j.area === key).length;
   const rowMould = mould.querySelector('article.job');
@@ -52,7 +66,7 @@ export function board(rows, mouldHtml, brandKey) {
     const p = rowParts(job, areas);
     el.classList.remove('job--direct', 'job--contract');
     el.classList.add(`job--${job.type}`);
-    Object.assign(el.dataset, { jobId: job.id, type: job.type, province: job.province, area: job.area, search: p.search });
+    Object.assign(el.dataset, { jobId: job.id, type: job.type, province: job.province, area: job.area, industry: job.industry, search: p.search });
     if (p.payHour == null) delete el.dataset.payHour; else el.dataset.payHour = p.payHour;
     const a = el.querySelector('h3 a');
     a.href = job.url; say(a, job.title);
@@ -86,6 +100,9 @@ export function board(rows, mouldHtml, brandKey) {
     if (results) {
       results.querySelector('[data-list]').replaceChildren(...jobs.map(row));
       options(results.querySelector('#prov'), [...new Set(jobs.map((j) => j.province))].map((c) => [c, provinces[c] ?? c]).sort((a, b) => a[1].localeCompare(b[1])));
+      const ind = results.querySelector('#ind'), payMenu = results.querySelector('#pay');
+      if (ind) options(ind, industries.filter((i) => jobs.some((j) => j.industry === i.slug)).map((i) => [i.slug, i.name]));
+      if (payMenu) options(payMenu, payOptions(jobs).map((o) => [String(o.min), `$${o.min}+ an hour`]));
       for (const type of ['contract', 'direct']) say(results.querySelector(`.t[data-type="${type}"] span`), jobs.filter((j) => j.type === type).length);
       results.querySelectorAll('.near a[data-area]').forEach((a) => {
         const n = inArea(a.dataset.area);
@@ -99,9 +116,9 @@ export function board(rows, mouldHtml, brandKey) {
     const search = part('search'); // the homepage's search
     if (search) options(search.querySelector('select'), placesIn(jobs).map((p) => [p.code, p.label]));
 
-    const latest = part('latest'); // the homepage's newest openings: three, or the section stays away
+    const latest = part('latest'); // the homepage's newest openings: three, or on AS and ADS the section stays away
     if (latest) {
-      latest.hidden = jobs.length < 3;
+      latest.hidden = jobs.length < (brandKey === 'isl' ? 1 : 3);
       say(latest.querySelector('.latest-head a'), jobs.length >= 10 ? `All ${jobs.length} jobs` : 'All jobs');
       const list = latest.querySelector('.latest-list');
       list.replaceChildren(...jobs.slice(0, 3).map((j) => {
@@ -113,10 +130,30 @@ export function board(rows, mouldHtml, brandKey) {
       }));
     }
 
-    const open = part('open'); // Register with us: "Open now"
+    const open = part('open'); // "Open now": Register with us (AS and ADS), an industry's page (ISL)
     if (open) {
-      open.hidden = !jobs.length;
-      open.querySelector('.list').replaceChildren(...jobs.slice(0, 4).map(row));
+      const slug = page.dataset.islPage?.match(/^industries--(.+)$/)?.[1];
+      const fits = slug ? jobs.filter((j) => j.industry === slug) : jobs;
+      open.hidden = !fits.length;
+      open.querySelector('.list').replaceChildren(...fits.slice(0, slug ? 6 : 4).map(row));
+      if (slug) say(open.querySelector('.lead a'), `See all ${fits.length}`);
+    }
+
+    const office = part('jobs'); // an office's page (ISL): jobs nearby, or a line saying there are none
+    const key = page.dataset.islPage?.match(/^offices--(.+)$/)?.[1];
+    const area = areas.find((a) => a.key === key);
+    if (office && area) {
+      const near = jobs.filter((j) => j.area === key), like = office.querySelector('.section-head');
+      office.querySelectorAll('.list, .none, .wrap > .more').forEach((el) => el.remove());
+      if (near.length) {
+        const list = make(like, 'div', null, { class: 'list', 'data-stagger': '' });
+        list.append(...near.slice(0, 5).map(row));
+        like.after(list, make(like, 'a', near.length > 5 ? `See all ${near.length} jobs near ${area.label}` : 'Search all open jobs', { class: 'more', href: `/find-work?area=${key}` }));
+      } else {
+        const none = make(like, 'p', 'Nothing open nearby right now. ', { class: 'none' });
+        none.append(make(like, 'a', 'Send your resume', { href: 'https://www.integratedstaffing.ca/careers/general-apply' }), ' and we’ll contact you when something fits.');
+        like.after(none);
+      }
     }
 
     const terms = page.querySelector('#job-terms'); // the resume check
@@ -129,7 +166,16 @@ export function board(rows, mouldHtml, brandKey) {
     }
   }
 
-  // A job's own page ([slug].astro): what showTemplate in core.js needs, or null when Tracker no longer lists it
+  // Who a job seeker can ask, as [slug].astro does: ISL, a named recruiter or the town's office; AS and ADS, the
+  // province's office
+  function askFor(job) {
+    if (cfg.provinceOffice) return [{ ...officeFor(job, cfg), href: '/contact' }];
+    const { person, also, office } = route({ audience: 'seeker', service: job.type, place: placeFrom(`${job.city} ${provinces[job.province] || job.province}`) });
+    return person ? [person, also].filter(Boolean).map((p) => ({ name: p.name, phone: p.phone, href: `/team/member?name=${p.slug}` }))
+      : [{ name: `Our ${office.city} office`, phone: office.phone, href: `/offices/${office.key}` }];
+  }
+
+  // A job's own page ([slug].astro): what showTemplate in core.js needs, or null when the feed no longer lists it
   function jobTemplate(id) {
     const job = jobs.find((j) => j.id.toLowerCase() === String(id).toLowerCase());
     if (!job) return null;
@@ -155,10 +201,15 @@ export function board(rows, mouldHtml, brandKey) {
     root.querySelectorAll('.card a.btn, .body > .end a.btn, .applybar .ab-go').forEach((a) => { a.href = job.applyUrl; });
     const resume = card.querySelector('.more a');
     if (job.description) resume.href = `/learn/tools/resume-check?job=${encodeURIComponent(job.id)}`; else resume.remove();
-    const ask = officeFor(job, cfg);
-    say(card.querySelector('.ask-who a'), ask.name);
-    const phone = card.querySelector('.ask-who .tel');
-    phone.href = tel(ask.phone); phone.textContent = ask.phone;
+    const who = card.querySelector('.ask-who');
+    const lines = askFor(job).map((ask) => {
+      const line = who.cloneNode(true), name = line.querySelector('a'), phone = line.querySelector('.tel');
+      name.href = ask.href; say(name, ask.name);
+      phone.href = tel(ask.phone); phone.textContent = ask.phone;
+      return line;
+    });
+    card.querySelectorAll('.ask-who').forEach((el) => { if (el !== who) el.remove(); });
+    who.replaceWith(...lines);
     // The posting
     const body = $('.body'), end = body.querySelector(':scope > .end');
     const el = (tag, text, attrs) => make(body, tag, text, attrs);
@@ -186,7 +237,7 @@ export function board(rows, mouldHtml, brandKey) {
   return { jobs, counts, fillLists, jobTemplate };
 }
 
-// Tracker and the mould together, or null when either doesn't come in time
+// The feed and the mould together, or null when either doesn't come in time
 export async function load(root, brandKey, ms = 5000) {
   const get = async (url, options) => {
     const res = await fetch(url, { signal: AbortSignal.timeout(ms), ...options });
@@ -195,14 +246,14 @@ export async function load(root, brandKey, ms = 5000) {
   };
   try {
     const [feed, mould] = await Promise.all([
-      get(TRACKER_URL, { cache: 'no-store' }).then((r) => r.json()),
+      get(brandKey === 'isl' ? AVIONTE_URL : TRACKER_URL, { cache: 'no-store' }).then((r) => r.json()),
       get(`${root}live/job/MOULD.html`, { cache: 'no-cache' }).then((r) => r.text()),
     ]);
-    const rows = rowsIn(feed);
-    if (!rows.length) throw new Error('the feed was empty'); // both companies with nothing open means a fault, not a quiet week
-    return board(rows, mould, brandKey);
+    const jobs = jobsIn(feed, brandKey);
+    if (!jobs) throw new Error('the feed was empty');
+    return board(jobs, mould, brandKey);
   } catch (e) {
-    console.warn(`[jobs] Couldn't read Tracker (${e.message}); showing the saved copy.`);
+    console.warn(`[jobs] Couldn't read the job feed (${e.message}); showing the saved copy.`);
     return null;
   }
 }

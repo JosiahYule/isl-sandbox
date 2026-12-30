@@ -16,18 +16,19 @@ import Button from '../../components/Button.astro';
 import JobRow from '../../components/JobRow.astro';
 import { jobs, provinces } from '../../data/jobs.js';
 import { areas } from '../../data/areas.js';
-import { brand, offices, provinceOffice, field, links, services } from '../../data/site.js';
+import { BRAND, brand, offices, provinceOffice, links, services } from '../../data/site.js';
 import { jobPage, officeFor, tel } from '../../lib/job-page.js';
 import { htmlJson } from '../../lib/html-json.js';
+import { industryPages } from '../../data/industries.js';
 import { url } from '../../lib/url.js';
 import { asset } from '../../lib/img.js';
 import { route, placeFrom } from '../../../assistant/supabase/functions/_shared/routing.js';
 
-// THE MOULD (AS and ADS on Squarespace only): one made-up job, never listed anywhere. The live sites read
-// Tracker on every visit, and src/squarespace/live-jobs.js fills this page's layout with the real job, so
+// THE MOULD (Squarespace builds only): one made-up job, never listed anywhere. The live sites read
+// the job feed on every visit, and src/squarespace/live-jobs.js fills this page's layout with the real job, so
 // a job posted a minute ago has a page. It also means the job page is always built, even with nothing open.
 export function getStaticPaths() {
-  const mould = typeof __SQ__ !== 'undefined' && __SQ__ && provinceOffice ? [{
+  const mould = typeof __SQ__ !== 'undefined' && __SQ__ ? [{
     mould: true, id: 'MOULD', slug: 'mould', title: 'Job', employment: 'Permanent', type: 'direct', typeLabel: services.direct.jobLabel,
     city: 'Halifax', province: 'NS', area: 'halifax', industry: '', pay: '$1 to $2/year', payNote: 'Note', posted: '2026-01-01', category: '', snippet: 'Job.',
     description: 'Text.', viewUrl: '/', applyUrl: 'https://example.com/', url: url('/find-work/mould/'),
@@ -85,13 +86,8 @@ const ask = askFor();
       </aside>
 
       <div class="body">
-        {/* No description in the feed. On AS and ADS the posting is this very page, so the office fills in the rest */}
-        {blocks.length === 0 && (provinceOffice ? <p>Call us for the full description of this role.</p> : (
-          <div class="nodesc">
-            <p>The full description of this {job.typeLabel.toLowerCase()} role is on the posting.</p>
-            <p><a href={job.viewUrl}>Read the full posting</a></p>
-          </div>
-        ))}
+        {/* No description in the feed. The posting is this very page, so the office fills in the rest */}
+        {blocks.length === 0 && <p>Call us for the full description of this role.</p>}
         {blocks.map((b) => (
           b.type === 'heading' ? <h2>{b.text}</h2>
           : b.type === 'list' ? <ul>{b.items.map((i) => <li>{i}</li>)}</ul>
@@ -125,7 +121,8 @@ const ask = askFor();
   {/* What live-jobs.js needs to know about the brand */}
   {job.mould && <script type="application/json" data-live-config set:html={htmlJson({
     areas: areas.map(({ key, label, towns }) => ({ key, label, towns })), offices: offices.map(({ city, phone }) => ({ city, phone })), provinceOffice,
-    labels: { direct: services.direct.jobLabel, contract: services.contract.jobLabel }, field: field.short,
+    labels: { direct: services.direct.jobLabel, contract: services.contract.jobLabel },
+    industries: BRAND === 'isl' ? industryPages.map((i) => ({ slug: i.slug, name: i.name, match: i.match.source })) : [],
     brand: { name: brand.name, since: brand.since, siteUrl: brand.siteUrl, logoUrl: new URL(asset(brand.logo), Astro.site).href } })} />}
   <CtaBand title="Don’t see the right role?" text="Send your resume and we’ll contact you when something fits." href={links.resume} label="Send your resume" people={false} secondary={{ href: '/hire/', label: 'Hiring? Request talent' }} />
 </Base>
@@ -219,8 +216,6 @@ const ask = askFor();
   .details dt { font-weight: var(--fw-bold); flex: 0 0 8.5rem; overflow-wrap: break-word; line-height: 1.7; } /* 8.5rem fits "Compensation" on one line */
   .details dd { margin: 0; }
   .end { margin-top: var(--s7); padding-top: var(--s5); border-top: 1.5px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); }
-  .nodesc p { font-size: var(--fs-lead); font-weight: var(--fw-light); }
-  .nodesc a { font-weight: var(--fw-bold); font-size: var(--fs-body); }
 
   .more-head .lead { justify-self: end; font-weight: var(--fw-bold); font-size: var(--fs-body); }
   .list { border-top: 1.5px solid var(--ink); background: var(--paper); }

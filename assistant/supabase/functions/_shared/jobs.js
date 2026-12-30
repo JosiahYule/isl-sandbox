@@ -104,8 +104,10 @@ export function employmentKind(jobType) {
 }
 
 function parseDate(s) {
-  // Avionte format: "10/5/2026 1:54:57 PM"
-  const d = new Date(s);
+  // Avionte format: "10/5/2026 1:54:57 PM". The day is read as written, whatever time zone this runs in
+  // (the build runs in UTC, a visitor's browser doesn't).
+  const m = String(s || "").match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  const d = m ? new Date(Date.UTC(+m[3], m[1] - 1, +m[2])) : new Date(s);
   return isNaN(d) ? null : d;
 }
 

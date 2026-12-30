@@ -15,7 +15,7 @@
 //   injection-header.html    paste into Settings > Developer tools > Code Injection > Header
 //   injection-footer.html    paste into Code Injection > Footer (our header and footer)
 //   blocks/<page>.html       one code block per page
-//   live-jobs.js             AS and ADS: reads the open jobs from Tracker RMS on every visit (src/squarespace/live-jobs.js)
+//   live-jobs.js             reads the open jobs from Tracker RMS or Avionte on every visit (src/squarespace/live-jobs.js)
 //   live/                    fresh job counts and job lists, which isl.js swaps into pasted pages
 //   kit.html                 the build kit: every page with its address, title, description and code block
 //
@@ -167,8 +167,8 @@ function exportBrand(brand) {
     .replace('__CHAT__', JSON.stringify({ requests: htmlEl.dataset.chatRequests || '', alerts: htmlEl.dataset.chatAlerts || '', misses: htmlEl.dataset.chatMisses || '' })) // where the chat sends requests, job alerts and misses, when switched on
     .replace('__HAS_LEARN__', JSON.stringify(BLOG_BRANDS.includes(brand)))); // the Learn page lists the blog posts
 
-  // AS and ADS: the open jobs, straight from Tracker RMS (loaded by isl.js)
-  if (brand !== 'isl') buildSync({ entryPoints: ['src/squarespace/live-jobs.js'], outfile: `${OUT}/live-jobs.js`, bundle: true, format: 'esm', minify: true, target: 'es2022', logLevel: 'warning' });
+  // The open jobs, straight from the job feed (loaded by isl.js)
+  buildSync({ entryPoints: ['src/squarespace/live-jobs.js'], outfile: `${OUT}/live-jobs.js`, bundle: true, format: 'esm', minify: true, target: 'es2022', logLevel: 'warning' });
 
   // ---------- Header and footer (Code Injection) ----------
   // Taken from the 404 page, where no menu item is current; isl.js marks the current page.

@@ -7,8 +7,8 @@
 //      keyboard and screen reader users meet it first. It already shows at the top: it's fixed there.
 //   2. Marks the current page in the menus, and applies the page's settings (data-* on #isl-page).
 //   3. Brings job counts and job lists up to date. Code blocks are a snapshot of the day they were
-//      pasted. AS and ADS read Tracker RMS on every visit (live-jobs.js). ISL, and any visit when
-//      Tracker doesn't answer, uses the copy the build on GitHub refreshes hourly (live/).
+//      pasted. The job feed is read on every visit (live-jobs.js); when it doesn't answer, the
+//      page uses the copy the build on GitHub refreshes hourly (live/).
 //   4. Runs the shared scripts (menus, entrance effects, analytics), then the page's own script.
 //   5. Starts the chat assistant.
 
@@ -82,9 +82,11 @@ const fetchText = (url, ms = 4000) => {
     .finally(() => clearTimeout(timer));
 };
 
-// AS and ADS: the open jobs, straight from Tracker (null when it can't be reached, and always for ISL).
-// Asked for only where the page shows jobs or counts, and started now so it runs alongside the rest.
-const liveJobs = BRAND === 'isl' ? Promise.resolve(null)
+// The open jobs, straight from Tracker (AS, ADS) or Avionte (ISL); null when the feed can't be reached.
+// Started now, so it runs alongside the rest. ISL's feed is big (over 1 MB), so it's only read on pages that
+// show jobs; elsewhere its menu counts are the hourly ones.
+const showsJobs = !!page && (page.dataset.islTemplate === 'job' || !!page.querySelector('[data-isl-live], #job-terms, [data-isl-count]'));
+const liveJobs = BRAND === 'isl' && !showsJobs ? Promise.resolve(null)
   : import(`${ROOT}live-jobs.js`).then((m) => m.load(ROOT, BRAND)).catch(() => null);
 
 // Counts are plain text, so they update whenever they arrive. Job lists are swapped in before the
@@ -109,7 +111,6 @@ function refreshCounts() {
 
 async function refreshLists() {
   if (page?.dataset.islTemplate) return showTemplate();
-  const showsJobs = page?.querySelector('[data-isl-live], #job-terms');
   // A page built entirely from changing data (a tool): replaced whole with the latest version
   if (page?.dataset.islLivePage) {
     const fresh = await fetchText(`${ROOT}live/${page.dataset.islPage}.html`);
@@ -141,7 +142,7 @@ async function showTemplate() {
   let live = page.dataset.islTemplate === 'job' ? await liveJobs : null;
   let shown = null; // { content, title, description, assistantJob, data }
   if (live) {
-    // Tracker answered, so it has the last word: a job it no longer lists has been filled
+    // The feed answered, so it has the last word: a job it no longer lists has been filled
     try { shown = live.jobTemplate(value); } catch (e) { console.error('[ISL] live job', e); live = null; } // the saved copy, then
   }
   if (!live) {
