@@ -9,12 +9,14 @@ import { url } from '../lib/url.js';
 // The cost calculator is ISL's only (AS and ADS took it down, Dec 17, 2026)
 const hasCost = tools.list.includes('true-cost-of-an-employee');
 ---
-<LegalPage title="Privacy" lead="What we collect on this site, why, and what you can ask us to do with it." updated="2026-10-30">
+<LegalPage title="Privacy" lead="What we collect on this site, why, and what you can ask us to do with it." updated="2026-12-30">
   {brand.key !== 'isl' && <p>This page covers what this website collects. Our <a href={url('/privacy-policy/')}>privacy policy</a> covers how JMS Accountant Staffing Ltd., including {brand.name}, protects the personal information of everyone who uses its services.</p>}
 
   <h2>What we collect</h2>
   <ul>
     <li><strong>When you request talent:</strong> your name, work email, company and phone if you give them, where the work is and what you need. We use it to reply to your request and to keep in touch about it. We also record a request reference, campaign tags, the landing page and referring website so we can understand how enquiries reach us. If you accept analytics, a Google Analytics identifier can accompany the enquiry to connect it to later hiring outcomes.</li>
+    <li><strong>When you send us a message:</strong> your name, email, what it’s about and your message, plus your phone, company and nearest office if you give them. We use it to reply.</li>
+    {brand.key === 'isl' && <li><strong>When you refer a company:</strong> your name and email, and the name, email and phone of the person to contact there. We use it only to follow up on the referral.</li>}
     <li><strong>When you apply for a job:</strong> applications are completed on our job board, which collects your resume and contact details so our recruiters can consider you for work.</li>
     {brand.assistant && <li><strong>When you use the job assistant:</strong> what you type goes to an AI service (Claude, made by Anthropic) that writes the answers, and may be processed outside Canada. It’s used to answer you and to pass your request to the right recruiter. We don’t store the conversation ourselves, and your browser clears it when you close the tab.</li>}
     {brand.assistant && forms.alertsEndpoint && <li><strong>When you sign up for job alerts:</strong> your email address, the search you asked about, and a record of your consent. We email you a link to confirm first, and send nothing else until you do. Each alert email has an unsubscribe link; unsubscribing deletes your email address and search from our list. Unconfirmed sign-ups are deleted after 14 days.</li>}

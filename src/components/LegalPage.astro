@@ -1,12 +1,11 @@
 ---
-// LEGAL PAGE: the frame for Privacy, Terms and Accessibility. A short intro, a draft notice
-// while ISL reviews the wording, then the page's sections as plain prose.
+// LEGAL PAGE: the frame for Privacy, Terms and Accessibility. A short intro, the date it was
+// last updated, then the page's sections as plain prose. (The "Draft for review" label came off December 30, 2026, Josiah.)
 // <LegalPage title="Privacy" lead="..." updated="2026-10-20">...sections...</LegalPage>
-// draft={false}: an approved document as it stands (AS and ADS's privacy policy), without the review notice
+// updated: leave it out to show no date (AS and ADS's privacy policy, a document with its own)
 import Base from '../layouts/Base.astro';
 import PageHero from './PageHero.astro';
-import { brand } from '../data/site.js';
-const { title, lead, description, updated, draft = true } = Astro.props;
+const { title, lead, description, updated } = Astro.props;
 const date = updated && new Date(updated + 'T12:00:00').toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' });
 ---
 <Base title={title} description={description || lead}>
@@ -14,8 +13,7 @@ const date = updated && new Date(updated + 'T12:00:00').toLocaleDateString('en-C
   <section class="legal">
     <div class="wrap">
       <div class="prose">
-        <!-- TODO: remove this notice once ISL (and its lawyer, if needed) has approved the wording -->
-        {draft && <p class="draft">Draft for {brand.short}’s review. Last updated {date}.</p>}
+        {date && <p class="updated">Last updated {date}.</p>}
         <slot />
       </div>
     </div>
@@ -25,7 +23,7 @@ const date = updated && new Date(updated + 'T12:00:00').toLocaleDateString('en-C
 <style>
   .legal { padding-block: var(--s5) clamp(4rem, 8vw, 6.5rem); }
   .prose { max-width: 60ch; border-top: 1.5px solid var(--ink); padding-top: var(--s5); }
-  .draft { display: inline-block; margin: 0 0 var(--s5); padding: 0.3rem 0.65rem; background: var(--mist); font-size: var(--fs-small); color: var(--ink-soft); }
+  .prose .updated { margin: 0 0 var(--s5); font-size: var(--fs-small); color: var(--ink-soft); }
   .prose :global(h2) { font-size: var(--fs-h3); margin: var(--s7) 0 var(--s3); }
   .prose :global(p), .prose :global(li) { line-height: 1.7; }
   .prose :global(p) { margin: 0 0 var(--s4); }
