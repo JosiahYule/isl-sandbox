@@ -362,6 +362,7 @@ const afterSteps = [
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .send-err { margin-top: var(--s3); color: #b42318; font-weight: var(--fw-bold); }
   .submit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s6); }
+  .submit[hidden] { display: none; } /* gone once the form has sent */
   .submit button { font: inherit; font-weight: var(--fw-bold); font-size: var(--fs-body); cursor: pointer; padding: 1rem 1.8rem; border: 0; background: var(--accent); color: #fff; }
   .submit button:hover { background: var(--accent-deep); }
   .submit p { font-size: var(--fs-small); color: var(--ink-soft); margin: 0; }

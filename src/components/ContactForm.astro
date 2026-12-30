@@ -173,6 +173,7 @@ const places = [...offices.map((o) => o.city), 'Outside Atlantic Canada'];
   .err { color: #b3261e; font-weight: var(--fw-bold); font-size: var(--fs-small); }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .submit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s6); }
+  .submit[hidden] { display: none; } /* gone once the form has sent */
   .submit button { font: inherit; font-weight: var(--fw-bold); font-size: var(--fs-body); cursor: pointer; padding: 1rem 1.8rem; border: 0; background: var(--accent); color: #fff; }
   .submit button:hover { background: var(--accent-deep); }
   .submit button:disabled { opacity: 0.7; cursor: progress; }

@@ -249,11 +249,12 @@ const onHire = isCurrent('/hire/'); // on the request form itself, the phone hea
     .mobile { display: block; }
     .hire-m { display: inline-flex; }
     .call-m { display: inline-flex; }
+    .bar--hire .call-m { margin-left: auto; } /* no Hire staff button on the request form, so Call holds the group to the right */
     .bar { gap: var(--s3); }
   }
   @media (max-width: 600px) {
     .call-m { display: none; }
-    .bar--hire .call-m { display: inline-flex; margin-left: auto; } /* on the request form, Call takes Hire staff's place */
+    .bar--hire .call-m { display: inline-flex; } /* on the request form, Call takes Hire staff's place */
     .mobile summary { padding-right: 0; }
     .sheet nav .mobile-row > a { font-size: 1.5rem; }
     .sheet { padding-top: var(--s5); }

@@ -265,7 +265,7 @@ const schema = {
   .body li::marker { color: var(--accent); }
   .details { margin: 0 0 var(--s4); display: grid; gap: var(--s1); }
   .details div { display: flex; gap: var(--s3); }
-  .details dt { font-weight: var(--fw-bold); min-width: 7.5rem; line-height: 1.7; }
+  .details dt { font-weight: var(--fw-bold); flex: 0 0 8.5rem; overflow-wrap: break-word; line-height: 1.7; } /* 8.5rem fits "Compensation" on one line */
   .details dd { margin: 0; }
   .end { margin-top: var(--s7); padding-top: var(--s5); border-top: 1.5px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); }
   .nodesc p { font-size: var(--fs-lead); font-weight: var(--fw-light); }
