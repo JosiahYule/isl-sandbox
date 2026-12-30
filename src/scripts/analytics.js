@@ -13,6 +13,9 @@ if (config) initialise();
 function initialise() {
   const id = config.dataset.ga4 || '';
   const enabled = /^G-[A-Z0-9]+$/i.test(id);
+  const clarity = /^[a-z0-9]+$/i.test(config.dataset.clarity || '') ? config.dataset.clarity : '';
+  const linkedin = /^\d+$/.test(config.dataset.linkedin || '') ? config.dataset.linkedin : '';
+  const asks = enabled || !!clarity || !!linkedin; // something on this site needs a yes first
   const brand = config.dataset.brand;
   const root = config.dataset.siteRoot;
   const key = 'isl-enquiry-source-' + brand;
@@ -21,7 +24,7 @@ function initialise() {
   if (!['granted', 'denied'].includes(choice)) choice = null;
   // No analytics ID: retain only anonymous enquiry-source metadata for this tab.
   // Explicit analytics refusal also stops persistence of campaign metadata.
-  let mayStore = choice !== 'denied' && (!enabled || choice === 'granted');
+  let mayStore = choice !== 'denied' && (!asks || choice === 'granted');
   let previous = null;
   if (mayStore) { try { previous = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch {} }
   attribution = mergeAttribution(previous, captureTouch(location.href, document.referrer));
@@ -37,7 +40,25 @@ function initialise() {
     const job = document.documentElement.dataset.assistantJob || document.querySelector('article[data-job-id]')?.dataset.jobId;
     if (job && !jobViewSent && choice === 'granted') { send('job_view', { audience: 'candidate', job_id: job }); jobViewSent = true; }
   }
+  // Microsoft Clarity and LinkedIn's ad tag: only after Accept, once per page
+  let trackersStarted = false;
+  function startTrackers() {
+    if (trackersStarted || choice !== 'granted') return;
+    trackersStarted = true;
+    const add = (src) => document.head.appendChild(Object.assign(document.createElement('script'), { async: true, src }));
+    if (clarity) {
+      window.clarity ||= function () { (window.clarity.q ||= []).push(arguments); };
+      add('https://www.clarity.ms/tag/' + clarity);
+    }
+    if (linkedin) {
+      window._linkedin_partner_id = linkedin;
+      (window._linkedin_data_partner_ids ||= []).push(linkedin);
+      window.lintrk ||= Object.assign((a, b) => window.lintrk.q.push([a, b]), { q: [] });
+      add('https://snap.licdn.com/li.lms-analytics/insight.min.js');
+    }
+  }
   function start() {
+    startTrackers();
     if (!enabled || started || choice !== 'granted') return;
     started = true;
     window.dataLayer = window.dataLayer || [];
@@ -65,7 +86,7 @@ function initialise() {
 
   const banner = document.querySelector('[data-consent]');
   if (banner) {
-    banner.hidden = !enabled || !!choice;
+    banner.hidden = !asks || !!choice;
     banner.addEventListener('click', (e) => {
       const button = e.target.closest('[data-consent-choice]');
       if (!button) return;

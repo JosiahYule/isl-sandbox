@@ -5,11 +5,13 @@ import { analytics, brand } from '../data/site.js';
 import { url } from '../lib/url.js';
 const { part = 'head' } = Astro.props;
 const id = analytics?.ga4 || '';
+const { clarity, linkedin } = analytics; // '' unless switched on (src/brands/isl.js, useTrackers)
+const asks = id || clarity || linkedin;
 ---
 {part === 'body' && <>
-  <div hidden data-analytics-config data-ga4={id} data-brand={brand.key} data-site-root={url('/')} />
-  {id && <div class="consent" data-consent hidden role="region" aria-label="Cookie choice">
-    <p>We’d like to count visits to improve this site. No advertising cookies. <a href={url('/privacy/')}>Privacy</a></p>
+  <div hidden data-analytics-config data-ga4={id} data-clarity={clarity || undefined} data-linkedin={linkedin || undefined} data-brand={brand.key} data-site-root={url('/')} />
+  {asks && <div class="consent" data-consent hidden role="region" aria-label="Cookie choice">
+    <p>{linkedin ? 'We’d like to use cookies to see how this site is used and measure our LinkedIn ads.' : clarity ? 'We’d like to see how this site is used so we can improve it. No advertising cookies.' : 'We’d like to count visits to improve this site. No advertising cookies.'} <a href={url('/privacy/')}>Privacy</a></p>
     <div class="c-btns">
       <button type="button" data-consent-choice="granted">Accept</button>
       <button type="button" data-consent-choice="denied" class="c-no">No thanks</button>

@@ -27,9 +27,9 @@ const hasCost = tools.list.includes('true-cost-of-an-employee');
   <p>The <a href={url('/learn/tools/resume-check/')}>resume check</a>{hasCost ? <> and the <a href={url('/learn/tools/true-cost-of-an-employee/')}>cost calculator</a> run</> : ' runs'} in your browser. What you paste or type into {hasCost ? 'them' : 'it'} is never sent to us or stored.</p>
 
   <h2>Cookies</h2>
-  <p>We do not use advertising cookies. When analytics is enabled, Google Analytics loads only after you accept. We count employer enquiries separately from job application clicks, and do not send your name, email, company, phone number or form answers to analytics. Anonymous campaign and landing-page information may be kept for the current browser tab to accompany an enquiry. Choosing “No thanks” stops that storage; campaign tags may instead stay in internal links.</p>
+  <p>{analytics.linkedin ? 'If you accept, LinkedIn’s tag sets cookies that measure our LinkedIn ads.' : 'We do not use advertising cookies.'} {analytics.clarity && 'If you accept, Microsoft Clarity records how pages are used, such as clicks and scrolling. '}When analytics is enabled, Google Analytics loads only after you accept. We count employer enquiries separately from job application clicks, and do not send your name, email, company, phone number or form answers to analytics. Anonymous campaign and landing-page information may be kept for the current browser tab to accompany an enquiry. Choosing “No thanks” stops that storage; campaign tags may instead stay in internal links.</p>
 
-  {analytics?.ga4 && <p><button type="button" class="textlink" data-open-consent>Change analytics choice</button></p>}
+  {(analytics.ga4 || analytics.clarity || analytics.linkedin) && <p><button type="button" class="textlink" data-open-consent>Change analytics choice</button></p>}
 
   <h2>Who sees it</h2>
   <p>Our recruiters and the staff who support them. We use service providers to run the job board, the website and email, and they handle your information only for us. We don’t sell personal information.</p>
