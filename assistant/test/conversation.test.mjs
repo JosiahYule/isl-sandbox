@@ -49,7 +49,7 @@ await talk('ISL: guarantee', ['We need a permanent controller in Halifax', 'is t
 await talk('Employer: asks price', ['Looking to hire a receptionist in Charlottetown', 'how much does it cost?'],
   (r) => expect(r.contact?.name === 'Chance Skauge', 'Charlottetown goes to Chance'));
 await talk("Employer: St. John's", ["We need 4 cleaners in Mount Pearl", 'For a set time', 'Planning ahead'],
-  (r) => expect(r.contact?.name === "St. John's office" && r.contact.phone === '709-800-2454', "St. John's goes to the St. John's office"));
+  (r) => expect(r.contact?.name === 'Chance Skauge' && r.contact.phone === '902-393-3217', 'Newfoundland and Labrador goes to Chance'));
 await talk('Employer mode page greeting', ['A permanent controller in Moncton'],
   (r) => expect(r.contact?.name === 'Zowie Tucker', 'employer page mode'), 'employer');
 

@@ -2,17 +2,23 @@
 // CONTACT FORM (Dec 2026, from Ross's renderings): a general message, for anyone not sure who to contact.
 // The heading sits on the left, the form on the right, as the other two-column sections do.
 //
-// Sending: when forms.contactEndpoint is set (PUBLIC_CONTACT_ENDPOINT, or the brand file), the form posts
-// its answers there as JSON. A Formspree form address works as it is (https://formspree.io/f/<id>), and
+// Sending: when forms.contactEndpoint is set (PUBLIC_ISL_CONTACT_ENDPOINT for ISL, PUBLIC_CONTACT_ENDPOINT
+// for any brand, or the brand file), the form posts its answers there as JSON. ISL's goes to the isl-contact
+// function (assistant/supabase/functions/isl-contact), which emails the right person. A Formspree form address works as it is (https://formspree.io/f/<id>), and
 // emails each message to whoever the form is set up for. With no endpoint it runs as a preview and says
 // nothing was sent, like the referral form.
 import { brand, forms, offices, services } from '../data/site.js';
 import { url } from '../lib/url.js';
+import { LOOKING_FOR_WORK } from '../../assistant/supabase/functions/_shared/routing.js';
 const tel = `tel:+1${brand.mainPhone.replaceAll('-', '')}`;
 const topics = [
   services.contract.name, services.direct.name,
+  // ISL's sending function (isl-contact) sends these to the person for the office picked
+  brand.key === 'isl' && LOOKING_FOR_WORK,
   'Existing client', 'Working with us now', 'Payroll and timesheets', 'HR and safety', 'Partnerships', 'Something else',
-];
+].filter(Boolean);
+// Which choices are about hiring, so the sending function can pass them to the right recruiter
+const hiring = { [services.contract.name]: 'contract', [services.direct.name]: 'direct' };
 const places = [...offices.map((o) => o.city), 'Outside Atlantic Canada'];
 ---
 <section class="section" id="message">
@@ -50,7 +56,7 @@ const places = [...offices.map((o) => o.city), 'Outside Atlantic Canada'];
           <label for="c-topic">What’s it about?</label>
           <select id="c-topic" name="topic" required aria-describedby="ce-topic">
             <option value="" selected>Choose one</option>
-            {topics.map((t) => <option>{t}</option>)}
+            {topics.map((t) => <option data-hiring={hiring[t]}>{t}</option>)}
           </select>
           <span class="err" id="ce-topic" hidden>Choose what it’s about.</span>
         </div>
@@ -91,7 +97,7 @@ const places = [...offices.map((o) => o.city), 'Outside Atlantic Canada'];
     const errFor = (f: Element) => f.closest('.field')?.querySelector<HTMLElement>('.err');
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const errBox = form.querySelector<HTMLElement>('.send-err')!;
-    let started = false, sending = false, done = false;
+    let started = false, sending = false, done = false, lastSaid = '', leadId = '';
     // Errors clear as soon as the field is fixed
     required.forEach((f) => ['input', 'change'].forEach((ev) => f.addEventListener(ev, () => {
       if (f.checkValidity()) { f.removeAttribute('aria-invalid'); const e = errFor(f); if (e) e.hidden = true; }
@@ -116,6 +122,12 @@ const places = [...offices.map((o) => o.city), 'Outside Atlantic Canada'];
         sending = true; errBox.hidden = true;
         button.disabled = true; button.textContent = 'Sending…';
         delete data.website;
+        const topicBox = form.querySelector<HTMLSelectElement>('#c-topic')!;
+        data.hiring = topicBox.selectedOptions[0]?.dataset.hiring || '';
+        // One reference per message: trying the same message again can't send it twice
+        const said = JSON.stringify(data);
+        if (said !== lastSaid) { lastSaid = said; leadId = 'lead_' + crypto.randomUUID(); }
+        data.lead_id = leadId;
         try {
           const res = await fetch(endpoint, {
             method: 'POST', signal: AbortSignal.timeout(15000),

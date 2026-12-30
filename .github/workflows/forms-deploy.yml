@@ -1,0 +1,90 @@
+# DEPLOY THE FORMS: puts the website forms' sending functions on Supabase, then checks each one answers
+# every site that uses it. It sends no email. Runs only when started by hand:
+# repo > Actions > "Deploy the forms" > Run workflow. Run it again after any change to who gets what.
+#
+#   isl-request          ISL's "Tell us who you need" form
+#   isl-contact          ISL's "Send us a message" form
+#   specialist-request   Accountant Staffing's and Administrative Staffing's request form
+#
+# Before the first run:
+#   1. GitHub secret SUPABASE_ACCESS_TOKEN (the same one "Deploy the chat" uses)
+#   2. In the "chatbot" Supabase project (Edge Functions > Secrets): RESEND_API_KEY, a sending key from resend.com
+# After it: add the addresses it prints as GitHub variables (Settings > Secrets and variables > Actions >
+# Variables), then run "Deploy to GitHub Pages". Until then the forms stay in preview and send nothing.
+name: Deploy the forms
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forms-deploy
+  cancel-in-progress: false
+
+env:
+  PROJECT_REF: hgwhpwgpulouzeqeqfei # the "chatbot" Supabase project
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the token and the Resend key are set
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::error::Add the SUPABASE_ACCESS_TOKEN secret first (Settings > Secrets and variables > Actions)."; exit 1; fi
+          code=$(curl -s -o secrets.json -w '%{http_code}' "https://api.supabase.com/v1/projects/$PROJECT_REF/secrets" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN")
+          if [ "$code" != "200" ]; then echo "::error::Couldn't read the Supabase project (HTTP $code). Check SUPABASE_ACCESS_TOKEN."; exit 1; fi
+          node -e '
+            const names = JSON.parse(require("fs").readFileSync("secrets.json", "utf8")).map((s) => s.name);
+            if (!names.includes("RESEND_API_KEY")) { console.log("::error::Add RESEND_API_KEY in Supabase first (Edge Functions > Secrets)."); process.exit(1); }
+          '
+          rm -f secrets.json
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      # The table that rate limits are counted in (the same one the chat uses). Safe to run every time.
+      - name: Set up the shared rate limits
+        run: |
+          node -e 'process.stdout.write(JSON.stringify({ query: require("fs").readFileSync("assistant/supabase/migrations/20261104120000_rate_limits.sql", "utf8") }))' > sql.json
+          code=$(curl -s -o sql-reply.json -w '%{http_code}' -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'content-type: application/json' --data @sql.json)
+          if [ "${code#2}" = "$code" ]; then echo "::error::Couldn't create the rate_limits table (HTTP $code)."; cat sql-reply.json; exit 1; fi
+      # Not secret: who the emails come from (domains verified in Resend) and which sites may use the functions.
+      # ALLOWED_ORIGINS is shared with the chat, so this also lets the live sites use the chat once it's switched on.
+      - name: Settings
+        run: |
+          supabase secrets set --remote="$PROJECT_REF" --yes \
+            "REQUEST_FROM=Integrated Staffing website <website@integratedstaffing.ca>" \
+            "REQUEST_FROM_AS=Accountant Staffing website <website@accountantstaffing.com>" \
+            "REQUEST_FROM_ADS=Administrative Staffing website <website@accountantstaffing.com>" \
+            "ALLOWED_ORIGINS=https://josiahyule.github.io,https://www.integratedstaffing.ca,https://integratedstaffing.ca,https://www.accountantstaffing.ca,https://accountantstaffing.ca,https://www.administrativestaffing.ca,https://administrativestaffing.ca"
+      - name: Deploy
+        run: |
+          for fn in isl-request isl-contact specialist-request; do
+            supabase functions deploy "$fn" --remote="$PROJECT_REF" --yes --no-verify-jwt --use-api --workdir assistant
+          done
+      # An empty form is refused with "invalid" before anything is sent, which proves the function is up
+      - name: Check each one answers
+        run: |
+          sleep 5
+          check() {
+            code=$(curl -s -o reply.json -w '%{http_code}' -X POST "https://$PROJECT_REF.supabase.co/functions/v1/$1" -H 'content-type: application/json' -H "origin: $2" -d '{}')
+            echo "$1 from $2: HTTP $code $(cat reply.json)"
+            if [ "$code" != "400" ] || ! grep -q '"invalid"' reply.json; then echo "::error::$1 did not answer $2 as expected."; exit 1; fi
+          }
+          check isl-request https://www.integratedstaffing.ca
+          check isl-contact https://www.integratedstaffing.ca
+          check specialist-request https://www.accountantstaffing.ca
+          check specialist-request https://www.administrativestaffing.ca
+          {
+            echo "### Add these GitHub variables, then run \"Deploy to GitHub Pages\""
+            echo "| Variable | Value |"; echo "|---|---|"
+            echo "| ISL_REQUEST_ENDPOINT | https://$PROJECT_REF.supabase.co/functions/v1/isl-request |"
+            echo "| ISL_CONTACT_ENDPOINT | https://$PROJECT_REF.supabase.co/functions/v1/isl-contact |"
+            echo "| AS_REQUEST_ENDPOINT | https://$PROJECT_REF.supabase.co/functions/v1/specialist-request |"
+            echo "| ADS_REQUEST_ENDPOINT | https://$PROJECT_REF.supabase.co/functions/v1/specialist-request |"
+          } >> "$GITHUB_STEP_SUMMARY"

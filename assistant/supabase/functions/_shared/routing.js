@@ -49,7 +49,7 @@ export const PEOPLE = {
   },
   chance: {
     name: "Chance Skauge", first: "Chance", office: "charlottetown", slug: "chance-skauge",
-    handles: "New client requests, all of PEI and the rest of Canada",
+    handles: "New client requests, all of PEI, Newfoundland and Labrador and the rest of Canada",
     phone: "902-393-3217", email: "chance@integratedstaffing.ca", photo: cdn("ed563cb9-3419-44a3-a7e5-59589393f3c7/Headshot+-+Chance+Skauge.jpg"),
   },
   // Job seekers (Josiah, December 16, 2026): contract jobs go to each province's contact, permanent
@@ -101,6 +101,7 @@ export const RULES = [
   { audience: "employer", office: "moncton", person: "kelli" },        // New Brunswick
   { audience: "employer", office: "saint-john", person: "kelli" },
   { audience: "employer", office: "charlottetown", person: "chance" }, // PEI
+  { audience: "employer", office: "st-johns", person: "chance" },      // Newfoundland and Labrador, for now (Josiah, December 30, 2026)
   // Job seekers: permanent jobs anywhere, then contract jobs by the office that covers the town,
   // and Nicole for anywhere else (outside Atlantic Canada, or no place given)
   { audience: "seeker", service: "direct", person: "kayla", also: "lisa" },
@@ -110,8 +111,31 @@ export const RULES = [
   { audience: "seeker", office: "charlottetown", person: "megan" },
   { audience: "seeker", office: "st-johns", person: "evan" },
   { audience: "seeker", person: "nicole" },
-  // Anything else (employers in Newfoundland and Labrador) falls through to the office's main line.
+  // Anything else (an employer who gives no place) falls through to the Halifax office's main line.
 ];
+
+// ---- The contact page's message form (ISL) ------------------------------
+// Who gets a message, from what it's about and the nearest office picked (Josiah, December 30, 2026):
+//   Looking for work    -> the person below for the office's province
+//   Hiring (contract or permanent) -> the same people as the request form (RULES above)
+//   Anything else       -> null: the sending function's general inbox
+// These are only for the contact form. Job pages and the chat keep the job seeker RULES above.
+export const LOOKING_FOR_WORK = "Looking for work"; // the form's choice, word for word
+export const CONTACT_SEEKER_PEOPLE = {
+  NS: { name: "Skylar Hardwick", email: "skylar@integratedstaffing.ca" },
+  NB: { name: "Julia Parker", email: "julia@integratedstaffing.ca" },
+  PE: { name: "Megan Ferguson", email: "megan@integratedstaffing.ca" },
+  NL: { name: "Evan Way", email: "evan@integratedstaffing.ca" },
+};
+// hiring: "contract", "direct" or "" (not a hiring message). office: the city picked, or "" for none.
+export function routeContact({ topic = "", hiring = "", office = "" } = {}) {
+  const picked = Object.values(OFFICES).find((o) => o.city === office.replace(/’/g, "'"));
+  // No office picked, or outside Atlantic Canada: the head office's person
+  if (topic === LOOKING_FOR_WORK) return CONTACT_SEEKER_PEOPLE[picked?.province || "NS"];
+  if (!hiring) return null;
+  const place = picked ? { province: picked.province, city: picked.city } : /^outside/i.test(office) ? { outside: true } : null;
+  return route({ audience: "employer", service: hiring, place }).person;
+}
 
 // ---- Who looks after what inside ISL ----------------------------------
 // For "who's in charge of marketing?" and "who do I talk to about partnerships?".

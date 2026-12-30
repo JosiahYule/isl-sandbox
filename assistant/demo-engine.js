@@ -948,7 +948,7 @@ const HANDLES_FR = {
   'New client requests, all of Nova Scotia': 'Nouvelles demandes de clients, toute la Nouvelle-Écosse',
   'Leads our direct hire team, all of Canada': 'Dirige notre équipe d’embauche directe, tout le Canada',
   'New client requests, all of New Brunswick': 'Nouvelles demandes de clients, tout le Nouveau-Brunswick',
-  'New client requests, all of PEI and the rest of Canada': 'Nouvelles demandes de clients, Î.-P.-É. et le reste du Canada',
+  'New client requests, all of PEI, Newfoundland and Labrador and the rest of Canada': 'Nouvelles demandes de clients, Î.-P.-É., Terre-Neuve-et-Labrador et le reste du Canada',
   'New client requests, all of Newfoundland and Labrador': 'Nouvelles demandes de clients, tout Terre-Neuve-et-Labrador',
   'Job seeker questions, Halifax office': 'Questions des chercheurs d’emploi, bureau de Halifax',
 };
@@ -1373,8 +1373,8 @@ export function createEngine({ loadJobs, siteUrl = (path) => SITE.base + path, b
         return { reply: r.person ? L(`${r.person.first} handles new client requests there.`, `${r.person.first} s’occupe des nouvelles demandes de clients dans cette région.`) : L(`${officeName(r.office)} handles those.`, `${officeName(r.office)} s’en occupe.`), contact: toContact(r), choices: ["I'm hiring"], meta: { mode: st.mode } };
       }
       if (spec) return { reply: L('Each office takes requests for its own area: Halifax for Nova Scotia and PEI, Moncton for New Brunswick, and St. John’s for Newfoundland and Labrador. Where’s the work?', 'Chaque bureau reçoit les demandes de sa région : Halifax pour la Nouvelle-Écosse et l’Île-du-Prince-Édouard, Moncton pour le Nouveau-Brunswick, et St. John’s pour Terre-Neuve-et-Labrador. Où se trouve le travail?'), choices: ['Nova Scotia', 'New Brunswick', 'PEI', 'Newfoundland and Labrador'], meta: { mode: 'employer', ask: 'hire-place' } };
-      return { reply: L('It depends on where the work is. Meg looks after Nova Scotia, Kelli New Brunswick, and Chance PEI and the rest of Canada. For Newfoundland and Labrador, our St. John’s office takes requests. Zowie leads permanent searches everywhere. Where’s the work?',
-        'Cela dépend de l’endroit où se trouve le travail. Meg s’occupe de la Nouvelle-Écosse, Kelli du Nouveau-Brunswick, et Chance de l’Île-du-Prince-Édouard et de tout ce qui est hors du Canada atlantique. Pour Terre-Neuve-et-Labrador, notre bureau de St. John’s reçoit les demandes. Zowie dirige les recherches permanentes partout. Où se trouve le travail?'), choices: ['Nova Scotia', 'New Brunswick', 'PEI', 'Newfoundland and Labrador', 'Elsewhere in Canada'], meta: { mode: 'employer', ask: 'hire-place' } };
+      return { reply: L('It depends on where the work is. Meg looks after Nova Scotia, Kelli New Brunswick, and Chance PEI, Newfoundland and Labrador, and the rest of Canada. Zowie leads permanent searches everywhere. Where’s the work?',
+        'Cela dépend de l’endroit où se trouve le travail. Meg s’occupe de la Nouvelle-Écosse, Kelli du Nouveau-Brunswick, et Chance de l’Île-du-Prince-Édouard, de Terre-Neuve-et-Labrador et de tout ce qui est hors du Canada atlantique. Zowie dirige les recherches permanentes partout. Où se trouve le travail?'), choices: ['Nova Scotia', 'New Brunswick', 'PEI', 'Newfoundland and Labrador', 'Elsewhere in Canada'], meta: { mode: 'employer', ask: 'hire-place' } };
     }
     if (duty?.topic === 'jobs') {
       const r = route({ audience: 'seeker', place });
