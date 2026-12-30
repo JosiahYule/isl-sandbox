@@ -45,7 +45,7 @@ export const brand = {
     ink: '#14233a', 'line-strong': '#14233a', 'ink-soft': '#556070',
     // panels (the map's section, light bands) use ISL's neutral grey (tokens.css), not a blue tint
   },
-  assistant: false, // the job assistant chat: PAUSED (see src/brands/isl.js)
+  assistant: false, // no chat on this site (Josiah, December 30, 2026)
   officePages: false,
 };
 

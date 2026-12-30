@@ -15,7 +15,7 @@ const ROOT = new URL('.', import.meta.url).href; // https://josiahyule.github.io
 const COMMON = __COMMON__;                        // shared scripts every page runs (c/*.js)
 const ASSISTANT = __ASSISTANT__;                  // the assistant's folder, or '' when it's off for this brand
 const BRAND = __BRAND__;                          // 'isl', 'as' or 'ads': the chat assistant speaks for this brand
-const CHAT = __CHAT__;                            // the chat's job-alert and miss-log addresses ('' = off)
+const CHAT = __CHAT__;                            // where the chat sends requests, job alerts and misses ('' = off)
 
 const html = document.documentElement;
 const header = document.getElementById('isl-header');
@@ -29,6 +29,7 @@ html.classList.add('isl-site');
 html.dataset.siteRoot = '/'; // pages are on this domain (the chat assistant reads this for its links)
 html.dataset.brand = BRAND;
 if (CHAT.alerts) html.dataset.chatAlerts = CHAT.alerts;
+if (CHAT.requests) html.dataset.chatRequests = CHAT.requests;
 if (CHAT.misses) html.dataset.chatMisses = CHAT.misses;
 
 // 2. Current page and page settings
@@ -160,7 +161,7 @@ async function start() {
   if (page?.dataset.islJs) {
     try { await import(`${ROOT}p/${page.dataset.islPage}.js`); } catch (e) { console.error('[ISL] page script', e); }
   }
-  if (ASSISTANT && page?.dataset.islAssistant !== 'off') {
+  if (ASSISTANT) {
     // The widget first, then demo mode once the widget has loaded (it builds on the widget)
     const w = document.createElement('script');
     w.src = `${ROOT}${ASSISTANT}widget.js`;

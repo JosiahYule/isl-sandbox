@@ -188,8 +188,7 @@ All photos are ISL's own, already on the live site: the team photos from the Abo
 
 The chat bubble in the corner is the ISL job assistant from `assistant/` (the same project as the zip: widget, Supabase backend, tests, README).
 
-- **Right now it runs in demo mode** (`assistant/demo-mode.js`): it reads the visitor's message with simple rules, runs the real search code (`assistant/supabase/functions/_shared/jobs.js`) over a snapshot of 53 real postings, and replies from templates. The matching is real; the conversation is simplified, and the panel says so.
-- **To make it live:** deploy the backend as described in `assistant/README.md`, add `https://josiahyule.github.io` to the allowed origins in `index.ts`, then in `src/layouts/Base.astro` replace the demo-mode script with `data-endpoint="...your function URL..."` on the widget script.
+- **It's the AI version, on ISL only, and switched off until launch.** The switch is `assistant` in `src/brands/isl.js`; the steps are under "Turning the chat on" in `assistant/README.md`.
 - **Edit the originals in `assistant/`.** Before every `dev` and `build`, `scripts/sync-assistant.mjs` copies the files the site needs into `public/assistant/` (which isn't committed).
 - Any button with `data-open-assistant` opens the chat (used on the homepage and the Find work page).
 

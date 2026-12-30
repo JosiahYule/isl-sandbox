@@ -158,7 +158,7 @@ function exportBrand(brand) {
     .replace('__COMMON__', JSON.stringify(common))
     .replace('__ASSISTANT__', JSON.stringify(assistantDir))
     .replace('__BRAND__', JSON.stringify(brand))
-    .replace('__CHAT__', JSON.stringify({ alerts: htmlEl.dataset.chatAlerts || '', misses: htmlEl.dataset.chatMisses || '' })) // the chat's job alerts and miss log, when switched on
+    .replace('__CHAT__', JSON.stringify({ requests: htmlEl.dataset.chatRequests || '', alerts: htmlEl.dataset.chatAlerts || '', misses: htmlEl.dataset.chatMisses || '' })) // where the chat sends requests, job alerts and misses, when switched on
     .replace('__HAS_LEARN__', JSON.stringify(BLOG_BRANDS.includes(brand)))); // the Learn page lists the blog posts
 
   // ---------- Header and footer (Code Injection) ----------
@@ -243,7 +243,6 @@ function exportBrand(brand) {
       'data-isl-live-page': livePage ? '1' : null,
       'data-assistant-mode': html.dataset.assistantMode || null,
       'data-assistant-job': html.dataset.assistantJob || null,
-      'data-isl-assistant': p.scripts.some((s) => s.kind === 'assistant') ? null : 'off',
       'data-footer-offices': doc.querySelector('footer .offices') ? null : 'false',
     };
     const open = '<div ' + Object.entries(attrs).filter(([, v]) => v != null).map(([k, v]) => `${k}="${v}"`).join(' ') + '>';

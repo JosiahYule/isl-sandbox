@@ -20,7 +20,7 @@ Both can also ask what a role pays ("what do forklift operators make in NB?", an
 | `supabase/functions/_shared/insights.js` | Pay on open jobs for a role, the true cost of an employee, and answers from one posting. No AI in here. |
 | `supabase/functions/_shared/pay.js`, `payroll.js`, `jobtext.js` | The same pay, payroll and posting-reading code the website's tools use (the site imports them from here). |
 | `demo-engine.js` | The conversation without AI (rule-based), used until the backend is live. Same search and routing. It understands job seekers, employers, people already working through ISL (pay, T4s, hours, a missed shift, an injury), office and people questions, and who ISL can place (Canadian citizens and permanent residents). Its everyday-word list (`SYNONYMS`) is where to teach it new words. |
-| `demo-mode.js` | Starts the widget in demo mode on the website. |
+| `demo-mode.js` | Starts the widget on the website and connects it to the AI. |
 | `widget/widget.js` | The chat bubble that goes on the website. |
 | `test/` | Tests you can run with Node. `conversation.test.mjs` plays scripted chats through the demo engine. |
 | `supabase/functions/chat-miss/` | Saves a message the chat couldn't understand (contact details stripped by `_shared/redact.js`), so its rules can learn. |
@@ -93,9 +93,20 @@ numbers, taken from the team data (anyone whose title is Response Coordinator), 
 
 Rules are read top to bottom and the first match wins.
 
+## Turning the chat on
+
+ISL only: Accountant Staffing and Administrative Staffing have no chat (decided December 30, 2026).
+
+1. Run "Deploy the forms", so the chat's requests send and the live site is allowed to call it.
+2. Run "Deploy the chat", so it has the current people and pages.
+3. Run "Test the AI chat" (all conversations) and check it meets the bar below.
+4. Check the Claude Console has a monthly spend limit.
+5. Set `assistant: true` in `src/brands/isl.js` and push. The live pages pick it up by themselves, except
+   Privacy and Find work, whose text changes: paste those two blocks again from the kit.
+
 ## Testing the chat (assistant/evals)
 
-The chat is paused on all three sites (`assistant: false` in `src/brands/`) until a version passes this test.
+The chat is off (`assistant: false` in `src/brands/isl.js`) until launch, and must pass this test first.
 
 `assistant/evals/cases.mjs` holds conversations with the outcome each must reach: the request it builds,
 who it routes to, which jobs it shows, what it says. The checks look at what the chat did, not its wording,

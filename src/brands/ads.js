@@ -42,7 +42,7 @@ export const brand = {
     // panels (the map's section, light bands) use ISL's neutral grey (tokens.css), not a blue tint
   },
   logoHeight: 55, // the wordmark is small inside this logo, so it's shown a little taller than ISL's
-  assistant: false, // the job assistant chat: PAUSED (see src/brands/isl.js)
+  assistant: false, // no chat on this site (Josiah, December 30, 2026)
   officePages: false,
 };
 

@@ -35,7 +35,7 @@ function fit(text, max = 160) {
 }
 const description = fit(fullDescription);
 const assistant = (Astro.props.assistant ?? true) && brand.assistant;
-// While the chat is paused, the AI pilot still loads it for testers who open a page with ?pilot
+// While the chat is off, the pilot still loads it for testers who open a page with ?pilot
 // (see assistant/demo-mode.js). Sandbox and ISL only; the public sandbox stays chat-free.
 const pilotOnly = !assistant && (Astro.props.assistant ?? true) && brand.key === 'isl' && !__LIVE__;
 // All assistant imports and its data share a content-versioned folder. This avoids mixing
@@ -85,7 +85,7 @@ const colorVars = brand.colors ? Object.entries(brand.colors).map(([k, v]) => `-
     <Footer offices={footerOffices} />
     <Analytics part="body" />
     <script>import '../scripts/motion.js';</script>
-    <!-- Job assistant: the chat widget, running in demo mode (see assistant/README.md and assistant/demo-mode.js) -->
+    <!-- Job assistant: the chat widget, answered by the AI (see assistant/README.md and assistant/demo-mode.js) -->
     {assistant && <script is:inline defer src={`${assistantRoot}widget.js`}></script>}
     {assistant && <script is:inline type="module" src={`${assistantRoot}demo-mode.js`}></script>}
     {pilotOnly && <script is:inline define:vars={{ root: assistantRoot }}>
