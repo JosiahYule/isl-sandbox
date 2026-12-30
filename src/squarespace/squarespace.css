@@ -54,6 +54,9 @@ body:has(#isl-page [data-hero-under]) #isl-header { background: transparent !imp
    our areas only inherits its font. The same weight here, with our areas' IDs in front, wins inside
    them and nowhere else. SVG text keeps whatever its drawing sets. */
 :is(#isl-header, #isl-page, #isl-footer), :is(#isl-header, #isl-page, #isl-footer) :not(svg, svg *) { font-family: var(--font, 'DM Sans Variable', 'DM Sans', system-ui, sans-serif) !important; }
+/* Except the display face: page titles (.display) and the homepage headline (.hero-title) are in Anton.
+   Without this, the rule above sets them in the wider DM Sans, and long titles run off a phone's screen. */
+:is(#isl-header, #isl-page, #isl-footer) :is(.display, .hero-title), :is(#isl-header, #isl-page, #isl-footer) :is(.display, .hero-title) :not(svg, svg *) { font-family: 'Anton', var(--font, 'DM Sans', sans-serif) !important; }
 
 /* 5. Blog posts. The posts stay Squarespace blog posts (written and edited in Squarespace, their bodies
       built as code blocks with their own styles). These rules restyle only what Squarespace draws around
