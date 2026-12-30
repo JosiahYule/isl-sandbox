@@ -113,7 +113,7 @@ const kinds = [...industryPages.map((i) => i.name), 'Something else'];
   const errFor = (f: Element) => f.closest('.field')?.querySelector<HTMLElement>('.err');
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const errBox = form.querySelector<HTMLElement>('.send-err')!;
-  let started = false, sending = false, done = false;
+  let started = false, sending = false, done = false, lastSaid = '', leadId = '';
 
   // Errors clear as soon as the field is fixed
   required.forEach((f) => f.addEventListener('input', () => {
@@ -142,6 +142,10 @@ const kinds = [...industryPages.map((i) => i.name), 'Something else'];
       sending = true; errBox.hidden = true;
       button.disabled = true; button.textContent = 'Sending…';
       delete data.website;
+      // One reference per referral: trying the same one again can't send it twice
+      const said = JSON.stringify(data);
+      if (said !== lastSaid) { lastSaid = said; leadId = 'lead_' + crypto.randomUUID(); }
+      data.lead_id = leadId;
       try {
         const res = await fetch(endpoint, {
           method: 'POST', signal: AbortSignal.timeout(15000),

@@ -137,6 +137,9 @@ export function routeContact({ topic = "", hiring = "", office = "" } = {}) {
   return route({ audience: "employer", service: hiring, place }).person;
 }
 
+// Who gets a referral of a company that's hiring (Josiah, December 30, 2026)
+export const REFERRAL_PERSON = "chance";
+
 // ---- Who looks after what inside ISL ----------------------------------
 // For "who's in charge of marketing?" and "who do I talk to about partnerships?".
 // Each line: the words people use for a topic, and the team member(s) to show (slugs from the

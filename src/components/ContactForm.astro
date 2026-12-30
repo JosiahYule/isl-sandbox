@@ -4,7 +4,7 @@
 //
 // Sending: when forms.contactEndpoint is set (PUBLIC_ISL_CONTACT_ENDPOINT for ISL, PUBLIC_CONTACT_ENDPOINT
 // for any brand, or the brand file), the form posts its answers there as JSON. ISL's goes to the isl-contact
-// function (assistant/supabase/functions/isl-contact), which emails the right person. A Formspree form address works as it is (https://formspree.io/f/<id>), and
+// function and AS's and ADS's to specialist-contact (assistant/supabase/functions/), which email the right person. A Formspree form address works as it is (https://formspree.io/f/<id>), and
 // emails each message to whoever the form is set up for. With no endpoint it runs as a preview and says
 // nothing was sent, like the referral form.
 import { brand, forms, offices, services } from '../data/site.js';
@@ -27,7 +27,7 @@ const places = [...offices.map((o) => o.city), 'Outside Atlantic Canada'];
       <h2>Send us a message.</h2>
       <p class="lead">Not sure who to contact? We’ll pass it to the right person.</p>
     </div>
-    <form class="form" id="contact-form" data-endpoint={forms.contactEndpoint || undefined} novalidate>
+    <form class="form" id="contact-form" data-endpoint={forms.contactEndpoint || undefined} data-brand={brand.key} novalidate>
       <div class="fields">
         <div class="field">
           <label for="c-first">First name</label>
@@ -128,6 +128,7 @@ const places = [...offices.map((o) => o.city), 'Outside Atlantic Canada'];
         const said = JSON.stringify(data);
         if (said !== lastSaid) { lastSaid = said; leadId = 'lead_' + crypto.randomUUID(); }
         data.lead_id = leadId;
+        data.brand = form.dataset.brand!; // AS and ADS share one sending function
         try {
           const res = await fetch(endpoint, {
             method: 'POST', signal: AbortSignal.timeout(15000),

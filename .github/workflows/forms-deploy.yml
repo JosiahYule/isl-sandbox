@@ -4,7 +4,9 @@
 #
 #   isl-request          ISL's "Tell us who you need" form
 #   isl-contact          ISL's "Send us a message" form
+#   isl-referral         ISL's "Know a company that's hiring?" form
 #   specialist-request   Accountant Staffing's and Administrative Staffing's request form
+#   specialist-contact   and their "Send us a message" form
 #
 # Before the first run:
 #   1. GitHub secret SUPABASE_ACCESS_TOKEN (the same one "Deploy the chat" uses)
@@ -64,7 +66,7 @@ jobs:
             "ALLOWED_ORIGINS=https://josiahyule.github.io,https://www.integratedstaffing.ca,https://integratedstaffing.ca,https://www.accountantstaffing.ca,https://accountantstaffing.ca,https://www.administrativestaffing.ca,https://administrativestaffing.ca"
       - name: Deploy
         run: |
-          for fn in isl-request isl-contact specialist-request; do
+          for fn in isl-request isl-contact isl-referral specialist-request specialist-contact; do
             supabase functions deploy "$fn" --remote="$PROJECT_REF" --yes --no-verify-jwt --use-api --workdir assistant
           done
       # An empty form is refused with "invalid" before anything is sent, which proves the function is up
@@ -78,5 +80,8 @@ jobs:
           }
           check isl-request https://www.integratedstaffing.ca
           check isl-contact https://www.integratedstaffing.ca
+          check isl-referral https://www.integratedstaffing.ca
           check specialist-request https://www.accountantstaffing.ca
           check specialist-request https://www.administrativestaffing.ca
+          check specialist-contact https://www.accountantstaffing.ca
+          check specialist-contact https://www.administrativestaffing.ca
