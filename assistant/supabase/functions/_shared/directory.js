@@ -152,6 +152,16 @@ export const DIRECTORY = [
   "photo": "https://images.squarespace-cdn.com/content/v1/691490c94119776708e69bbe/0bd6add1-06f1-4a63-ace6-538e53b49a0c/Integrated+Staffing+Skylar+Hardwick.jpg?format=300w"
  },
  {
+  "slug": "jemeelah-idris",
+  "name": "Jemeelah Idris",
+  "first": "Jemeelah",
+  "title": "Recruitment Assistant",
+  "province": "PE",
+  "email": "jemeelah@integratedstaffing.ca",
+  "phone": "902-201-4400",
+  "photo": "https://images.squarespace-cdn.com/content/v1/691490c94119776708e69bbe/4bf1c5f2-4989-4155-82af-b4186ed37e51/Jemeelah+I.+Headshot.png?format=300w"
+ },
+ {
   "slug": "shelley-lewis",
   "name": "Shelley Lewis",
   "first": "Shelley",

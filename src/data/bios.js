@@ -97,6 +97,12 @@ export const bios = {
     specialties: [],
     bio: "As Staffing Coordinator and After-Hours Response Coordinator at Integrated Staffing, Skylar brings a strong background in administrative support, customer service, and office coordination. Having started as Office Administrator, she has grown into a role focused on coordinating staffing needs, supporting clients and employees, and ensuring things run smoothly, even after hours.\n\nOriginally from Pictou County, Skylar moved to Halifax in 2014 for university and has called it home ever since. On weekends, you’ll often find her browsing farmer’s markets and thrift stores, searching for trinkets she absolutely doesn’t need but can’t resist.",
   },
+  'jemeelah-idris': {
+    title: 'Recruitment Assistant', province: 'PE', email: 'jemeelah@integratedstaffing.ca', phone: '902-201-4400',
+    linkedin: 'https://www.linkedin.com/in/jemeelah-idris-88b8a61a9/',
+    specialties: [],
+    bio: "Originally from Nigeria, Jemeelah now lives in Charlottetown, PEI, where she works as a Recruitment Assistant with Integrated Staffing. She brings experience in full-cycle recruitment, onboarding, employee relations, and HR operations.\n\nThroughout her career, she has supported high-volume recruitment, collaborated closely with hiring managers, and contributed to streamlining HR processes across various industries. Jemeelah is also committed to continuous professional development and is currently pursuing the Human Resources Management program at Holland College.\n\nWith her experience, passion for supporting people, and strong understanding of Human Resources practices, she is dedicated to creating positive workplace experiences, connecting talented individuals with meaningful opportunities, and helping organizations build strong, productive, and inclusive teams.",
+  },
   'shelley-lewis': {
     title: 'Human Resources Business Partner', province: 'NS', email: 's.lewis@integratedstaffing.ca', phone: '902-471-4010',
     linkedin: 'https://www.linkedin.com/in/shelley-lewis-5779a8136/',

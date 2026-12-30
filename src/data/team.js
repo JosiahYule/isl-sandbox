@@ -29,6 +29,7 @@ const people = [
   { name: 'Nicole Fudge', slug: 'nicole-fudge', role: '', photo: cdn('ef4581bc-24d6-4baf-9720-e7633a7936d1/websized-mdwed_2022_0128_1.jpg') },
   { name: 'Carrie Fullarton', slug: 'carrie-fullarton', role: '', photo: cdn('d54271f1-1eb7-4dfa-8743-5e586e637316/Carrie+F.+Headshot') },
   { name: 'Skylar Hardwick', slug: 'skylar-hardwick', role: '', photo: cdn('0bd6add1-06f1-4a63-ace6-538e53b49a0c/Integrated+Staffing+Skylar+Hardwick.jpg') },
+  { name: 'Jemeelah Idris', slug: 'jemeelah-idris', role: '', photo: cdn('4bf1c5f2-4989-4155-82af-b4186ed37e51/Jemeelah+I.+Headshot.png') },
   { name: 'Shelley Lewis', slug: 'shelley-lewis', role: '', photo: cdn('89e129a9-cf97-4f47-b10a-665fb96c2d83/Screenshot+2025-08-05+111222_0.png') },
   { name: 'James Locke', slug: 'james-locke', role: '', photo: cdn('a4eaa1f0-9a60-49d6-b2d2-d6693431e772/2.png') },
   { name: 'Marine Migliore', slug: 'marine-migliore', role: '', photo: cdn('2dfb87e4-d375-4b85-8268-aa46002c892e/Marine-migliore.jpg') },
