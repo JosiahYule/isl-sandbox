@@ -108,8 +108,7 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
   </section>
 
 
-  {open.length > 0 && (
-    <section class="section" data-isl-live="open">
+    <section class="section" data-isl-live="open" hidden={!open.length}>
       <div class="wrap">
         <div class="section-head section-head--split jh">
           <h2>Open now</h2>
@@ -119,7 +118,6 @@ const metaDescription = describe(3).length <= 160 ? describe(3) : describe(2);
         <p class="aside">Nothing that fits? <a href={links.resume}>Send your resume</a> and we’ll call when something does.</p>
       </div>
     </section>
-  )}
 
 
   <!-- Tools and reading: one row (two tools, two articles), so the end of the page isn't a stack of lists -->

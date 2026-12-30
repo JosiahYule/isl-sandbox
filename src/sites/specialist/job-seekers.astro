@@ -48,7 +48,8 @@ const faq = c.faq.filter(([q]) => /cost me anything|confidentiality|how long wil
 
   <StatementBand title="Why register with us." items={perks} />
 
-  {latest.length > 0 && <section class="section">
+  {/* data-isl-live: Squarespace refreshes this list on every visit. Always here, hidden when nothing's open, so a filled job can't linger */}
+  <section class="section" data-isl-live="open" hidden={!latest.length}>
     <div class="wrap">
       <div class="section-head section-head--split open-head">
         <h2>Open now</h2>
@@ -56,7 +57,7 @@ const faq = c.faq.filter(([q]) => /cost me anything|confidentiality|how long wil
       </div>
       <div class="list">{latest.map((job) => <JobRow job={job} />)}</div>
     </div>
-  </section>}
+  </section>
 
   {resumeCheck && <section class="section section--rule">
     <div class="wrap check">
