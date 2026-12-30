@@ -9,7 +9,7 @@ import { posts } from '../../../data/posts.js';
 import { url } from '../../../lib/url.js';
 
 const fmt = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' });
-const audienceLabel = { employers: 'For employers', 'job seekers': 'For job seekers', everyone: 'Market insights' };
+const audienceLabel = { employers: 'For employers', 'job seekers': 'For job seekers', everyone: 'Market insights', company: 'Company news' };
 const filters = [
   { key: '', label: 'All posts' },
   { key: 'employers', label: 'For employers' },

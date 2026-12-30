@@ -15,9 +15,11 @@ import { BRAND } from '../../data/site.js';
 const moved = [
   ['/job-opportunities', '/find-work/'], // the live sites' menu labels, kept as the new pages' names
   ['/our-team', '/team/'],
+  ['/sister-companies', '/about/'], ['/mood-board', '/'],
+  ['/team-member/jen-chisholm', '/team/'], ['/team-member/skylar-hardwick', '/team/'], // no longer on the team page
   ...(BRAND === 'ads'
     ? [['/about-us', '/about/'], ['/contact-us', '/contact/'], ['/employers-1', '/employers/']] // ADS: and an unlisted copy of Employers
-    : [['/employers1', '/employers/']]), // AS: About and Contact are already /about and /contact; an unlisted copy of Employers
+    : [['/employers1', '/employers/'], ['/happy-holidays', '/']]), // AS: About and Contact are already /about and /contact; an unlisted copy of Employers
 ];
 
 export function GET() {

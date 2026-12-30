@@ -48,7 +48,8 @@ body:has(#isl-page [data-hero-under]) #isl-header { background: transparent !imp
 }
 /* The hidden attribute: undoing everything above would undo it too (browsers treat it the same way) */
 :is(#isl-header, #isl-page, #isl-footer) :where([hidden]:not([hidden="until-found" i])) { display: none; }
-:is(#isl-header, #isl-page, #isl-footer) { text-align: left; letter-spacing: normal; word-spacing: normal; text-transform: none; font-style: normal; pointer-events: auto; visibility: visible; }
+/* (font-weight: Squarespace sets thin body text on ISL's site, which our plain text would otherwise inherit) */
+:is(#isl-header, #isl-page, #isl-footer) { font-weight: 400; text-align: left; letter-spacing: normal; word-spacing: normal; text-transform: none; font-style: normal; pointer-events: auto; visibility: visible; }
 /* The typeface, made to hold: a site's own font rule marked !important (Administrative Staffing's
    Squarespace site has one, which set our text in Arial) beats everything above, because the text in
    our areas only inherits its font. The same weight here, with our areas' IDs in front, wins inside

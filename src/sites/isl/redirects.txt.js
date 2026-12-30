@@ -9,6 +9,7 @@
 // Old job links look like /find-work/job?id=MA8518021108. Netlify can match that ?id= and send
 // each one to the job's own page; Cloudflare ignores query strings and uses the last line instead.
 import { jobs } from '../../data/jobs.js';
+import { team } from '../../data/team.js';
 
 const moved = [
   ['/directhire', '/direct-hire/'],   // older duplicate of the direct hire page
@@ -16,6 +17,14 @@ const moved = [
   ['/mood-board', '/'],               // test pages that were public on the live site
   ['/new-page-1', '/'],
   ['/mock-team-page', '/team/'],
+  ['/sister-companies', '/about/'],
+  ['/happy-holidays', '/'],
+  // Already on the live site (URL Mappings, December 29, 2026): keep them
+  ['/our-team', '/team/'], ['/about-us', '/about/'], ['/job-board', '/find-work/'], ['/job-seekers', '/find-work/'], ['/employers', '/contract/'],
+  ['/sites/default/files/ohs/story.html', '/ohs/'], ['/sites/default/files/ohs/story_html5.html', '/ohs/'],
+  // Each profile's old address (/meg-antonick) -> its page here
+  ...team.map((p) => [`/${p.slug}`, `/team/${p.slug}/`]),
+  ['/nadine-chavarie', '/team/'], ['/steven-fox', '/team/'], // no longer on the team page
 ];
 
 export function GET() {

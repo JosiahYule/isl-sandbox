@@ -1,0 +1,48 @@
+---
+// HEALTH AND SAFETY ORIENTATION  →  /ohs/
+// The way in to the orientation course every contract worker completes. The course itself is a separate
+// site (occupationalhealthsafety.integratedstaffing.ca), so launching or editing this one doesn't touch it.
+// Workers are sent this address, so keep it. It isn't in the menu, as on the old site.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { stockPhoto } from '../../data/photos.js';
+import { bios } from '../../data/bios.js';
+
+const COURSE = 'https://occupationalhealthsafety.integratedstaffing.ca/story.html';
+// The course's own chapters, in order
+const chapters = [
+  ['Rights and responsibilities', 'Your rights, refusing unsafe work, reporting an accident and spotting hazards.'],
+  ['On assignment', 'Getting started, general rules, the substance use policy and protective equipment.'],
+  ['Respect at work', 'Violence, harassment and discrimination, and how to make a complaint.'],
+  ['Hazardous products', 'Reading labels, pictograms and safety data sheets.'],
+];
+const shelley = bios['shelley-lewis']; // health and safety (routing.js DUTIES)
+---
+<Base title="Health and safety orientation" footerOffices={false} description="Start Integrated Staffing’s occupational health and safety orientation, the course contract workers complete before an assignment.">
+  <PageHero photo={{ ...stockPhoto('field-safety'), position: 'center 35%' }} title="Health and safety orientation.">
+    <a class="start" href={COURSE}>Start the orientation</a>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>What it covers</h2></div>
+      <ul class="items">
+        {chapters.map(([t, d]) => <li class="item"><h3>{t}</h3><p>{d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="wrap">
+      <div class="section-head"><h2>Questions?</h2></div>
+      <p class="who">Shelley Lewis, {shelley.title}</p>
+      <p><a href={`tel:+1${shelley.phone.replaceAll('-', '')}`}>{shelley.phone}</a><br /><a href={`mailto:${shelley.email}`}>{shelley.email}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .start { display: inline-block; padding: 1.05rem 2rem; background: var(--accent); color: #fff; font-weight: var(--fw-bold); text-decoration: none; }
+  .start:hover { background: var(--accent-deep); }
+  .who { font-weight: var(--fw-bold); margin-bottom: var(--s2); }
+</style>
