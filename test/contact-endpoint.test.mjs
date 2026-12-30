@@ -44,3 +44,11 @@ test('the message is escaped, replies go to the sender, and bad or failed sends 
   assert.equal(e.sends.length, 1);
   assert.equal((await endpoint(() => new Response('{}', { status: 500 })).handler(req(body))).status, 502);
 });
+
+test('a test from Josiah comes back to him alone and says who it was for', async () => {
+  const e = endpoint();
+  assert.equal((await e.handler(req({ ...body, email: 'Josiah@integratedstaffing.ca', office: 'Moncton' }))).status, 200);
+  assert.deepEqual([...e.sends[0].to], ['josiah@integratedstaffing.ca']);
+  assert.match(e.sends[0].subject, /^\[TEST\] /);
+  assert.match(e.sends[0].text, /Sent to: Julia Parker/);
+});

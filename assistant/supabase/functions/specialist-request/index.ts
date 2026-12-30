@@ -35,6 +35,7 @@ import { specialistRecruiter } from "../_shared/routing.js";
 import { isLeadId, sanitizeAttribution, attributionRows, pagePath, sanitizeMeasurement } from "../_shared/lead-context.js";
 import { readJson, BodyError } from "../_shared/http.js";
 import { createGuard, guardEnv, verifyTurnstile, clientIp } from "../_shared/guard.js";
+import { delivery } from "../_shared/test-send.js";
 
 const RESEND_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM: Record<string, string> = { as: Deno.env.get("REQUEST_FROM_AS") ?? "", ads: Deno.env.get("REQUEST_FROM_ADS") ?? "" };
@@ -148,8 +149,8 @@ Deno.serve(async (req) => {
       signal: AbortSignal.timeout(10000),
       headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json", "Idempotency-Key": "specialist-request/" + leadId },
       body: JSON.stringify({
-        from: FROM[brandKey], to: [to], cc: CC.filter((a) => a !== to), reply_to: f.email,
-        subject: `${brand.name}: ${brand.services[f.service]}, ${f.location}${f.company ? `, ${f.company}` : ""}`,
+        from: FROM[brandKey], reply_to: f.email,
+        ...delivery(f.email, to, CC, `${brand.name}: ${brand.services[f.service]}, ${f.location}${f.company ? `, ${f.company}` : ""}`),
         html, text,
       }),
     });

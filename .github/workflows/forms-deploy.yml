@@ -9,8 +9,8 @@
 # Before the first run:
 #   1. GitHub secret SUPABASE_ACCESS_TOKEN (the same one "Deploy the chat" uses)
 #   2. In the "chatbot" Supabase project (Edge Functions > Secrets): RESEND_API_KEY, a sending key from resend.com
-# After it: add the addresses it prints as GitHub variables (Settings > Secrets and variables > Actions >
-# Variables), then run "Deploy to GitHub Pages". Until then the forms stay in preview and send nothing.
+# The Squarespace pages already have the functions' addresses (src/data/site.js). The sandbox's forms stay a
+# preview. To test a form, use an address in _shared/test-send.js as the sender: only that address gets it.
 name: Deploy the forms
 
 on:
@@ -80,11 +80,3 @@ jobs:
           check isl-contact https://www.integratedstaffing.ca
           check specialist-request https://www.accountantstaffing.ca
           check specialist-request https://www.administrativestaffing.ca
-          {
-            echo "### Add these GitHub variables, then run \"Deploy to GitHub Pages\""
-            echo "| Variable | Value |"; echo "|---|---|"
-            echo "| ISL_REQUEST_ENDPOINT | https://$PROJECT_REF.supabase.co/functions/v1/isl-request |"
-            echo "| ISL_CONTACT_ENDPOINT | https://$PROJECT_REF.supabase.co/functions/v1/isl-contact |"
-            echo "| AS_REQUEST_ENDPOINT | https://$PROJECT_REF.supabase.co/functions/v1/specialist-request |"
-            echo "| ADS_REQUEST_ENDPOINT | https://$PROJECT_REF.supabase.co/functions/v1/specialist-request |"
-          } >> "$GITHUB_STEP_SUMMARY"

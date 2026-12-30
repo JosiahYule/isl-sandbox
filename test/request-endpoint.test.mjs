@@ -66,3 +66,11 @@ test('bots, invalid requests and email-provider failures cannot become accepted 
   const offline = endpoint(() => { throw new Error('offline'); });
   assert.equal((await offline.handler(req(body))).status, 502);
 });
+
+test('a test from Josiah comes back to him alone', async () => {
+  const { handler, sends } = endpoint();
+  await handler(req({ ...body, email: 'josiah@integratedstaffing.ca' }));
+  const mail = JSON.parse(sends[0].options.body);
+  assert.deepEqual([...mail.to], ['josiah@integratedstaffing.ca']); assert.equal(mail.cc.length, 0);
+  assert.match(mail.text, /Routed to: Meg Antonick/);
+});

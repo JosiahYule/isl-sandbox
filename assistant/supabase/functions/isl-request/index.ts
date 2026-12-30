@@ -29,6 +29,7 @@ import { route, placeFrom, provinceName } from "../_shared/routing.js";
 import { isLeadId, sanitizeAttribution, attributionRows, pagePath, sanitizeMeasurement } from "../_shared/lead-context.js";
 import { readJson, BodyError } from "../_shared/http.js";
 import { createGuard, guardEnv, verifyTurnstile, clientIp } from "../_shared/guard.js";
+import { delivery } from "../_shared/test-send.js";
 
 const RESEND_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM = Deno.env.get("REQUEST_FROM") ?? "";
@@ -135,10 +136,8 @@ Deno.serve(async (req) => {
     headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json", "Idempotency-Key": 'isl-request/' + leadId },
     body: JSON.stringify({
       from: FROM,
-      to: [to],
-      cc: CC.filter((a) => a !== to),
+      ...delivery(f.email, to, CC, `${SERVICES[f.service]}: ${f.location}${f.company ? `, ${f.company}` : ""}`),
       reply_to: f.email,
-      subject: `${SERVICES[f.service]}: ${f.location}${f.company ? `, ${f.company}` : ""}`,
       html,
       text,
     }),

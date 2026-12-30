@@ -23,6 +23,7 @@ import { routeContact } from "../_shared/routing.js";
 import { isLeadId, pagePath } from "../_shared/lead-context.js";
 import { readJson, BodyError } from "../_shared/http.js";
 import { createGuard, guardEnv } from "../_shared/guard.js";
+import { delivery } from "../_shared/test-send.js";
 
 const RESEND_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM = Deno.env.get("REQUEST_FROM") ?? "";
@@ -89,7 +90,7 @@ Deno.serve(async (req) => {
       method: "POST",
       signal: AbortSignal.timeout(10000),
       headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json", "Idempotency-Key": "isl-contact/" + leadId },
-      body: JSON.stringify({ from: FROM, to: [to], reply_to: f.email, subject: `Website message: ${f.topic}${f.office ? `, ${f.office}` : ""}`, html, text }),
+      body: JSON.stringify({ from: FROM, reply_to: f.email, ...delivery(f.email, to, [], `Website message: ${f.topic}${f.office ? `, ${f.office}` : ""}`), html, text }),
     });
     const receipt = res.ok ? await res.json().catch(() => null) : null;
     if (typeof receipt?.id !== "string" || !receipt.id) return answer(502, { ok: false, error: "send" });
