@@ -15,6 +15,7 @@
 //   injection-header.html    paste into Settings > Developer tools > Code Injection > Header
 //   injection-footer.html    paste into Code Injection > Footer (our header and footer)
 //   blocks/<page>.html       one code block per page
+//   live-jobs.js             AS and ADS: reads the open jobs from Tracker RMS on every visit (src/squarespace/live-jobs.js)
 //   live/                    fresh job counts and job lists, which isl.js swaps into pasted pages
 //   kit.html                 the build kit: every page with its address, title, description and code block
 //
@@ -26,6 +27,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, rmSync, 
 import { join, relative, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { buildSync } from 'esbuild';
 
 // Brands whose blog lives at /learn on the live site (src/data/posts.js lists their articles)
 const BLOG_BRANDS = ['isl', 'as'];
@@ -88,6 +90,10 @@ function exportBrand(brand) {
     return name === 'href' || name === 'action' || name.startsWith('data-') ? pageLink(v) : v;
   };
   function rewriteTree(root) {
+    // Job and people links inside a page's data (the resume check's list of jobs) go to the filled-in pages too
+    root.querySelectorAll('script[type="application/json"]').forEach((s) => {
+      s.textContent = s.textContent.replace(/"(\/(?:find-work|team)\/[^"/]+)\/"/g, (m, link) => (filledIn[link] ? JSON.stringify(filledIn[link]) : m));
+    });
     for (const el of [root, ...root.querySelectorAll('*')]) {
       for (const attr of [...(el.attributes || [])]) {
         if (attr.name === 'srcset') {
@@ -160,6 +166,9 @@ function exportBrand(brand) {
     .replace('__BRAND__', JSON.stringify(brand))
     .replace('__CHAT__', JSON.stringify({ requests: htmlEl.dataset.chatRequests || '', alerts: htmlEl.dataset.chatAlerts || '', misses: htmlEl.dataset.chatMisses || '' })) // where the chat sends requests, job alerts and misses, when switched on
     .replace('__HAS_LEARN__', JSON.stringify(BLOG_BRANDS.includes(brand)))); // the Learn page lists the blog posts
+
+  // AS and ADS: the open jobs, straight from Tracker RMS (loaded by isl.js)
+  if (brand !== 'isl') buildSync({ entryPoints: ['src/squarespace/live-jobs.js'], outfile: `${OUT}/live-jobs.js`, bundle: true, format: 'esm', minify: true, target: 'es2022', logLevel: 'warning' });
 
   // ---------- Header and footer (Code Injection) ----------
   // Taken from the 404 page, where no menu item is current; isl.js marks the current page.
@@ -275,7 +284,8 @@ function exportBrand(brand) {
   writeFileSync(`${OUT}/live/counts.json`, JSON.stringify(counts));
   // Every open job's address on the brand's own site. scripts/notify-google-jobs.mjs compares this
   // with the last published copy and tells Google which jobs are new and which have closed.
-  const jobUrls = pages.filter((p) => p.tpl?.kind === 'job').map((p) => ({ id: p.tpl.value, url: `${DOMAINS[brand]}${TEMPLATES.job.path}?${TEMPLATES.job.param}=${encodeURIComponent(p.tpl.value)}` }));
+  const jobUrls = pages.filter((p) => p.tpl?.kind === 'job' && p.tpl.value !== 'MOULD') // (the mould isn't a job: [slug].astro)
+    .map((p) => ({ id: p.tpl.value, url: `${DOMAINS[brand]}${TEMPLATES.job.path}?${TEMPLATES.job.param}=${encodeURIComponent(p.tpl.value)}` }));
   writeFileSync(`${OUT}/live/jobs.json`, JSON.stringify({ brand, jobs: jobUrls }, null, 1));
   writeFileSync(`${OUT}/kit.json`, JSON.stringify({ brand, name: NAMES[brand], generated: new Date().toISOString(), pages: kit }, null, 1));
   writeFileSync(`${OUT}/kit.html`, kitPage(brand, ASSETS));

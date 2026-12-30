@@ -4,6 +4,7 @@
 import '@fontsource-variable/dm-sans/opsz.css';   // DM Sans, the brand face of all three sites, self-hosted
 // The Latin file is the one every page needs first, so it's requested before the CSS asks for it
 import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-opsz-normal.woff2?url';
+import { fit, pageTitle } from '../lib/page-head.js';
 import '@fontsource/anton/latin-400.css'; // Anton, ISL's display face (page titles); only downloaded where it's used
 import '../styles/global.css';
 import Header from '../components/Header.astro';
@@ -26,13 +27,6 @@ import { resolve } from 'node:path';
 const { title, description: fullDescription = brand.scope, assistantMode, assistantJob, footerOffices = true, schema, live = false } = Astro.props;
 // Search results and link previews show about 160 characters. A longer description (some are built from
 // page copy) is cut at the last full sentence that fits, or else at a word, so it never stops mid-word.
-function fit(text, max = 160) {
-  const t = String(text).replace(/\s+/g, ' ').trim();
-  if (t.length <= max) return t;
-  const sentence = t.slice(0, max).match(/^.*[.!?](?=\s|$)/)?.[0];
-  if (sentence && sentence.length >= 80) return sentence;
-  return t.slice(0, max - 1).replace(/\s+\S*$/, '').replace(/[,;:]$/, '') + '…';
-}
 const description = fit(fullDescription);
 const assistant = (Astro.props.assistant ?? true) && brand.assistant;
 // While the chat is off, the pilot still loads it for testers who open a page with ?pilot
@@ -47,8 +41,7 @@ const heroSrc = typeof images.hero === 'string' ? images.hero : images.hero.src;
 const shareImage = new URL(sized(heroSrc, 1500), Astro.site).href; // the saved copy once there is one (src/lib/img.js)
 // The brand goes after the page title when the two fit in 65 characters, about what Google shows before it
 // cuts a title short; a longer page title (a long job title, an industry page) stands alone (Dec 18, 2026)
-const withBrand = title && `${title} | ${brand.name}`;
-const fullTitle = title ? (withBrand.length <= 65 ? withBrand : title) : `${brand.name} | ${brand.titleTail}`;
+const fullTitle = title ? pageTitle(title, brand.name) : `${brand.name} | ${brand.titleTail}`;
 // The brand's colours (src/brands/): any design token from tokens.css, by name.
 // ISL's are the defaults in tokens.css, so it sets none.
 const colorVars = brand.colors ? Object.entries(brand.colors).map(([k, v]) => `--${k}:${v}`).join(';') : undefined;

@@ -2,25 +2,15 @@
 // JOB ROW: one real posting. The coloured edge says contract (near-black) or permanent (ISL blue).
 // The title opens the job's page here (/find-work/<slug>/); Apply goes straight to the application.
 import { areas } from '../data/areas.js';
-import { provinces } from '../data/jobs.js';
-import { payHourly } from '../lib/pay-hourly.js';
+import { rowParts } from '../lib/job-listing.js';
 const { job } = Astro.props;
 // Pay only when the posting has it; otherwise the cell stays empty (it keeps the columns lined up).
 const payText = job.pay || '';
-const posted = job.posted
-  ? new Date(job.posted + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })
-  : '';
-const where = [job.city, job.province].filter(Boolean).join(', ');
-const field = [job.category, job.subcategory].filter(Boolean).join(', ');
-// What the search reads. Besides the posting itself: the office area the town is in, so "Halifax"
-// also finds Dartmouth, Bedford and Timberlea (the feed names the town, and most of the Halifax
-// area's jobs are listed under one of them), and the province's full name, so "Nova Scotia" works.
-const areaLabel = areas.find((a) => a.key === job.area)?.label ?? '';
-const searchable = [job.title, field, job.city, areaLabel, job.province, provinces[job.province], job.province === 'PE' && 'PEI', job.description || job.snippet].filter(Boolean).join(' ');
+const { where, posted, payHour, search } = rowParts(job, areas);
 ---
 <article class:list={['job', `job--${job.type}`]} data-job-id={job.id}
-  data-type={job.type} data-province={job.province} data-area={job.area} data-industry={job.industry} data-pay-hour={payHourly(job.pay) ?? undefined}
-  data-search={searchable}>
+  data-type={job.type} data-province={job.province} data-area={job.area} data-industry={job.industry} data-pay-hour={payHour ?? undefined}
+  data-search={search}>
   <div class="main">
     <h3><a href={job.url}>{job.title}</a></h3>
     <p class="where">{where}</p>

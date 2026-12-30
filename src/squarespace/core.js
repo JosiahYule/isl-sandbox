@@ -7,7 +7,8 @@
 //      keyboard and screen reader users meet it first. It already shows at the top: it's fixed there.
 //   2. Marks the current page in the menus, and applies the page's settings (data-* on #isl-page).
 //   3. Brings job counts and job lists up to date. Code blocks are a snapshot of the day they were
-//      pasted; the build on GitHub refreshes these hourly (live/), so open jobs never go stale.
+//      pasted. AS and ADS read Tracker RMS on every visit (live-jobs.js). ISL, and any visit when
+//      Tracker doesn't answer, uses the copy the build on GitHub refreshes hourly (live/).
 //   4. Runs the shared scripts (menus, entrance effects, analytics), then the page's own script.
 //   5. Starts the chat assistant.
 
@@ -81,13 +82,20 @@ const fetchText = (url, ms = 4000) => {
     .finally(() => clearTimeout(timer));
 };
 
+// AS and ADS: the open jobs, straight from Tracker (null when it can't be reached, and always for ISL).
+// Asked for only where the page shows jobs or counts, and started now so it runs alongside the rest.
+const liveJobs = BRAND === 'isl' ? Promise.resolve(null)
+  : import(`${ROOT}live-jobs.js`).then((m) => m.load(ROOT, BRAND)).catch(() => null);
+
 // Counts are plain text, so they update whenever they arrive. Job lists are swapped in before the
 // page's script runs, so the script works on the fresh list.
 function refreshCounts() {
   if (!document.querySelector('[data-isl-count]')) return;
-  fetchText(`${ROOT}live/counts.json`).then((t) => {
+  Promise.all([fetchText(`${ROOT}live/counts.json`), liveJobs]).then(([t, live]) => {
     let counts = null;
-    try { counts = JSON.parse(t); } catch { return; }
+    try { counts = JSON.parse(t); } catch { /* the live counts may still have come */ }
+    if (!counts && !live) return;
+    counts = { ...counts, ...live?.counts };
     document.querySelectorAll('[data-isl-count]').forEach((el) => {
       const n = counts[el.dataset.islCount];
       if (n == null) return;
@@ -101,6 +109,7 @@ function refreshCounts() {
 
 async function refreshLists() {
   if (page?.dataset.islTemplate) return showTemplate();
+  const showsJobs = page?.querySelector('[data-isl-live], #job-terms');
   // A page built entirely from changing data (a tool): replaced whole with the latest version
   if (page?.dataset.islLivePage) {
     const fresh = await fetchText(`${ROOT}live/${page.dataset.islPage}.html`);
@@ -118,6 +127,9 @@ async function refreshLists() {
       if (next && (next.dataset.islLive === el.dataset.islLive || next.dataset.islWas === el.dataset.islLive)) el.replaceWith(next);
     }),
   ]);
+  if (!showsJobs) return;
+  const live = await liveJobs;
+  try { live?.fillLists(page); } catch (e) { console.error('[ISL] live jobs', e); }
 }
 
 // The pages that fill themselves in from the address: the job page (/find-work/job?id=...) and the
@@ -126,29 +138,36 @@ async function refreshLists() {
 async function showTemplate() {
   const value = new URLSearchParams(location.search).get(page.dataset.islParam) || '';
   const status = page.querySelector('[data-isl-status]');
-  const fresh = /^[\w-]+$/.test(value) ? await fetchText(`${ROOT}live/${page.dataset.islTemplate}/${value}.html`) : null;
-  if (!fresh) {
+  let live = page.dataset.islTemplate === 'job' ? await liveJobs : null;
+  let shown = null; // { content, title, description, assistantJob, data }
+  if (live) {
+    // Tracker answered, so it has the last word: a job it no longer lists has been filled
+    try { shown = live.jobTemplate(value); } catch (e) { console.error('[ISL] live job', e); live = null; } // the saved copy, then
+  }
+  if (!live) {
+    const fresh = /^[\w-]+$/.test(value) ? await fetchText(`${ROOT}live/${page.dataset.islTemplate}/${value}.html`) : null;
+    if (fresh) {
+      const holder = document.createElement('div');
+      holder.innerHTML = fresh;
+      const t = holder.querySelector('template');
+      shown = { content: t.content.cloneNode(true), title: t.dataset.title, description: t.dataset.description, assistantJob: t.dataset.assistantJob,
+        data: [...holder.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent) };
+    }
+  }
+  if (!shown) {
     if (status) status.textContent = page.dataset.islMissing;
     page.dataset.islJs = ''; // nothing for the page's script to work on
     return;
   }
-  const holder = document.createElement('div');
-  holder.innerHTML = fresh;
-  const t = holder.querySelector('template');
   page.innerHTML = '';
-  page.append(t.content.cloneNode(true));
-  if (t.dataset.assistantJob) html.dataset.assistantJob = t.dataset.assistantJob;
-  document.title = t.dataset.title;
+  page.append(shown.content);
+  if (shown.assistantJob) html.dataset.assistantJob = shown.assistantJob;
+  document.title = shown.title;
   const meta = (sel, make) => document.head.querySelector(sel) || document.head.appendChild(make());
-  meta('meta[name="description"]', () => Object.assign(document.createElement('meta'), { name: 'description' })).content = t.dataset.description;
+  meta('meta[name="description"]', () => Object.assign(document.createElement('meta'), { name: 'description' })).content = shown.description;
   meta('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' })).href = `${location.origin}${location.pathname}?${page.dataset.islParam}=${value}`;
   // Search-engine data (a script added like this is read, not run)
-  holder.querySelectorAll('script[type="application/ld+json"]').forEach((s) => {
-    const d = document.createElement('script');
-    d.type = 'application/ld+json';
-    d.textContent = s.textContent;
-    document.head.append(d);
-  });
+  for (const text of shown.data) document.head.append(Object.assign(document.createElement('script'), { type: 'application/ld+json', textContent: text }));
 }
 
 // 4 and 5. Shared scripts, the page's script, then the assistant

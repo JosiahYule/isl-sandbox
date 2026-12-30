@@ -16,31 +16,29 @@ import Button from '../../components/Button.astro';
 import JobRow from '../../components/JobRow.astro';
 import { jobs, provinces } from '../../data/jobs.js';
 import { areas } from '../../data/areas.js';
-import { brand, offices, provinceOffice, field, links } from '../../data/site.js';
-import { jobBlocks, payFromBlocks, PAY_LABEL } from '../../lib/jobtext.js';
+import { brand, offices, provinceOffice, field, links, services } from '../../data/site.js';
+import { jobPage, officeFor, tel } from '../../lib/job-page.js';
+import { htmlJson } from '../../lib/html-json.js';
 import { url } from '../../lib/url.js';
 import { asset } from '../../lib/img.js';
 import { route, placeFrom } from '../../../assistant/supabase/functions/_shared/routing.js';
 
+// THE MOULD (AS and ADS on Squarespace only): one made-up job, never listed anywhere. The live sites read
+// Tracker on every visit, and src/squarespace/live-jobs.js fills this page's layout with the real job, so
+// a job posted a minute ago has a page. It also means the job page is always built, even with nothing open.
 export function getStaticPaths() {
-  return jobs.map((job) => ({ params: { slug: job.slug }, props: { job } }));
+  const mould = typeof __SQ__ !== 'undefined' && __SQ__ && provinceOffice ? [{
+    mould: true, id: 'MOULD', slug: 'mould', title: 'Job', employment: 'Permanent', type: 'direct', typeLabel: services.direct.jobLabel,
+    city: 'Halifax', province: 'NS', area: 'halifax', industry: '', pay: '$1 to $2/year', payNote: 'Note', posted: '2026-01-01', category: '', snippet: 'Job.',
+    description: 'Text.', viewUrl: '/', applyUrl: 'https://example.com/', url: url('/find-work/mould/'),
+  }] : [];
+  return [...jobs, ...mould].map((job) => ({ params: { slug: job.slug }, props: { job } }));
 }
 
 const { job } = Astro.props;
-// Pay: the feed's figure, so the card matches the job board. When the feed has none, use the
-// posting's own "Pay:" line instead, and take that line out of the description so it isn't said twice.
-// (When both exist, the posting's line stays in the description: it often adds "+ benefits" and the like.)
-const parsed = jobBlocks(job.description, job.title);
-const fromText = job.pay ? '' : payFromBlocks(parsed);
-const pay = job.pay || fromText;
-const blocks = !fromText ? parsed : parsed
-  .map((b) => (b.type === 'details' ? { ...b, items: b.items.filter((i) => !PAY_LABEL.test(i.label)) } : b))
-  .filter((b) => b.type !== 'details' || b.items.length);
-const where = [job.city, job.province].filter(Boolean).join(', ');
-// No pay line unless the posting has a rate
-const payText = pay || '';
-const longDate = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' });
-const area = areas.find((a) => a.key === job.area);
+const page = jobPage(job, job.mould ? [job, { ...job, id: 'MOULD-ROW' }] : jobs, { areas, brand: { name: brand.name, since: brand.since, siteUrl: brand.siteUrl, logoUrl: new URL(asset(brand.logo), Astro.site).href } });
+const { blocks, pay, payText, where, longDate, more, moreLabel, metaDescription, schema } = page;
+const moreHref = url(page.moreHref);
 
 // Who a job seeker can ask about this posting.
 // ISL: the chatbot's routing (a named person, or the office that covers the town).
@@ -53,64 +51,12 @@ function askFor() {
       ? [person, also].filter(Boolean).map(card)
       : [{ name: `Our ${office.city} office`, phone: office.phone, href: url(`/offices/${office.key}/`) }];
   }
-  const o = offices.find((x) => x.city === provinceOffice[job.province]) ?? offices[0];
-  return [{ name: `Our ${o.city} office`, phone: o.phone, href: url('/contact/') }];
+  return [{ ...officeFor(job, { offices, provinceOffice }), href: url('/contact/') }];
 }
 const ask = askFor();
-const tel = (n) => `tel:+1${n.replace(/\D/g, '')}`;
 
-// More jobs: same office area first, then the same province, newest first
-const others = jobs.filter((j) => j.id !== job.id);
-const near = (area ? others.filter((j) => j.area === job.area) : []).concat(others.filter((j) => j.province === job.province && (!area || j.area !== job.area)));
-const more = near.slice(0, 4);
-const moreLabel = area ? `More jobs near ${area.label}` : `More jobs in ${provinces[job.province] || job.province}`;
-const moreHref = area ? url(`/find-work/?area=${area.key}`) : url(`/find-work/?province=${job.province}`);
-
-// The search-result description (Dec 18, 2026): the job's own summary when it says enough; otherwise the type,
-// title, place and pay, then the summary unless it only repeats them ("Permanent role in Halifax, NS.")
-const generic = /^(permanent|temporary|temp to perm)[^.]* role in /i.test(job.snippet);
-const metaCore = `${job.typeLabel} job: ${job.title}, ${where}${payText ? `, ${payText}` : ''}.${generic ? '' : ` ${job.snippet}`}`;
-const metaFull = metaCore.length >= 70 ? metaCore : `${metaCore} Apply through ${brand.name}${brand.since ? `, recruiting in Atlantic Canada since ${brand.since}` : ''}.`;
-const metaDescription = job.snippet.length >= 90 && !generic ? job.snippet
-  : metaFull.length <= 160 ? metaFull : metaFull.slice(0, 159).replace(/\s+\S*$/, '') + '…';
-
-// Structured data (schema.org JobPosting). Pay is only included when it's a clear hourly or yearly figure.
-function salary(pay) {
-  const m = String(pay).match(/^\$([\d,.]+)(?: to \$([\d,.]+))?\/(hour|year)$/);
-  if (!m) return undefined;
-  const n = (s) => Number(s.replace(/,/g, ''));
-  const [min, max] = [n(m[1]), m[2] ? n(m[2]) : undefined];
-  if (m[3] === 'year' && min < 1000) return undefined; // a range like "$55 to $65,000" is a typo in the feed
-  return { '@type': 'MonetaryAmount', currency: 'CAD', value: { '@type': 'QuantitativeValue', unitText: m[3].toUpperCase(), ...(max ? { minValue: min, maxValue: max } : { value: min }) } };
-}
-// The description Google shows is built from the same blocks as the page, so it leaves out what the
-// page leaves out: tracking codes ("INT001"), hashtags and the standard closing (the referral bonus).
-// Google accepts simple HTML here (paragraphs, lists, bold).
-const escHtml = (t) => String(t).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
-const schemaDescription = blocks.map((b) => (
-  b.type === 'heading' ? `<p><strong>${escHtml(b.text)}</strong></p>`
-  : b.type === 'list' ? `<ul>${b.items.map((i) => `<li>${escHtml(i)}</li>`).join('')}</ul>`
-  : b.type === 'details' ? b.items.map((i) => `<p><strong>${escHtml(i.label)}:</strong> ${escHtml(i.value)}</p>`).join('')
-  : `<p>${escHtml(b.text)}</p>`
-)).join('');
-// Part-time roles say so (Google lets job seekers filter by it). There's no closing date
-// (validThrough) because the feed has none: a closed job leaves the site, and Google is told
-// (scripts/notify-google-jobs.mjs).
-const partTime = /\bpart[\s-]*time\b/i.test(`${job.title} ${job.note || ''} ${job.employment || ''}`);
-const schema = {
-  '@context': 'https://schema.org', '@type': 'JobPosting',
-  title: job.title,
-  description: schemaDescription,
-  identifier: { '@type': 'PropertyValue', name: brand.name, value: job.id },
-  datePosted: job.posted,
-  employmentType: job.type === 'direct' ? (partTime ? 'PART_TIME' : 'FULL_TIME') : (partTime ? ['TEMPORARY', 'PART_TIME'] : 'TEMPORARY'),
-  hiringOrganization: { '@type': 'Organization', name: brand.name, sameAs: brand.siteUrl, logo: new URL(asset(brand.logo), Astro.site).href },
-  jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: job.city, addressRegion: job.province, addressCountry: 'CA' } },
-  baseSalary: salary(job.pay),
-  directApply: false,
-};
 ---
-<Base title={`${job.title}, ${where}`} description={metaDescription} assistantMode="seeker" assistantJob={job.id} schema={blocks.length ? schema : undefined}>
+<Base title={`${job.title}, ${where}`} description={metaDescription} assistantMode="seeker" assistantJob={job.id} schema={schema}>
   <article class="jp" data-job-id={job.id}>
     <header class="wrap jp-head">
       <a class="back" href={url('/find-work/')}>All jobs</a>
@@ -139,13 +85,13 @@ const schema = {
       </aside>
 
       <div class="body">
-        {/* AS and ADS sample jobs carry no description yet: point to the full posting instead */}
-        {blocks.length === 0 && (
+        {/* No description in the feed. On AS and ADS the posting is this very page, so the office fills in the rest */}
+        {blocks.length === 0 && (provinceOffice ? <p>Call us for the full description of this role.</p> : (
           <div class="nodesc">
-            <p>The full description of this {job.typeLabel.toLowerCase()} {field ? `${field.short} ` : ''}role is on the posting.</p>
+            <p>The full description of this {job.typeLabel.toLowerCase()} role is on the posting.</p>
             <p><a href={job.viewUrl}>Read the full posting</a></p>
           </div>
-        )}
+        ))}
         {blocks.map((b) => (
           b.type === 'heading' ? <h2>{b.text}</h2>
           : b.type === 'list' ? <ul>{b.items.map((i) => <li>{i}</li>)}</ul>
@@ -176,6 +122,11 @@ const schema = {
       </div>
     </section>
   )}
+  {/* What live-jobs.js needs to know about the brand */}
+  {job.mould && <script type="application/json" data-live-config set:html={htmlJson({
+    areas: areas.map(({ key, label, towns }) => ({ key, label, towns })), offices: offices.map(({ city, phone }) => ({ city, phone })), provinceOffice,
+    labels: { direct: services.direct.jobLabel, contract: services.contract.jobLabel }, field: field.short,
+    brand: { name: brand.name, since: brand.since, siteUrl: brand.siteUrl, logoUrl: new URL(asset(brand.logo), Astro.site).href } })} />}
   <CtaBand title="Don’t see the right role?" text="Send your resume and we’ll contact you when something fits." href={links.resume} label="Send your resume" people={false} secondary={{ href: '/hire/', label: 'Hiring? Request talent' }} />
 </Base>
 

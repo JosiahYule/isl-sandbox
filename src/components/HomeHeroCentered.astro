@@ -11,17 +11,13 @@
 // <HomeHeroCentered photo={{ src, position }} lines={['Workers in hours.', 'Hires that stay.']} lead={['First sentence.', 'Second.']} latest={jobs} />
 import '@fontsource/anton/latin-400.css';
 import Photo from './Photo.astro';
-import { jobs, provinces } from '../data/jobs.js';
+import { jobs } from '../data/jobs.js';
+import { placesIn, shortTitle } from '../lib/job-listing.js';
 import { url } from '../lib/url.js';
 import { brand } from '../data/site.js';
 const { photo, lines, lead, latest = [], long = false, intro = null } = Astro.props;
-// Postings often carry the client or a code after a dash ("Construction Manager - NB Power"): the row
-// shows the job, the posting has the rest
-const shortTitle = (t) => String(t).split(/\s+[-–—]\s*|\s*[-–—]\s+/)[0].replace(/\s*\/\s*/g, ' / ').trim();
-// The places with open jobs right now, busiest first, for the search's second box
-const places = [...new Set(jobs.map((j) => j.province).filter(Boolean))]
-  .map((code) => ({ code, label: provinces[code] || code, n: jobs.filter((j) => j.province === code).length }))
-  .sort((a, b) => b.n - a.n);
+// The places with open jobs right now, for the search's second box
+const places = placesIn(jobs);
 // The count is said only when it's worth saying ("All 3 jobs" reads as an empty board)
 const sayCount = jobs.length >= 10;
 ---
