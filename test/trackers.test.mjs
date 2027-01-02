@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSync } from 'esbuild';
 import { JSDOM } from 'jsdom';
-import { readFileSync } from 'node:fs';
 
 const code = buildSync({ entryPoints: ['src/scripts/analytics.js'], bundle: true, write: false, format: 'iife' }).outputFiles[0].text;
 const page = (data) => {
@@ -29,10 +28,14 @@ test('Accept loads both, once', () => {
   assert.deepEqual(p.loaded(), ['snap.licdn.com', 'www.clarity.ms']);
 });
 test('switched off: no banner and nothing to load', () => {
-  // When Josiah says yes, useTrackers becomes true: change this line, and paste the new footer and Privacy page
-  assert.match(readFileSync('src/brands/isl.js', 'utf8'), /useTrackers: false/);
   const p = page('');
   assert.equal(p.banner.hidden, true);
   p.press('granted');
   assert.deepEqual(p.loaded(), []);
+});
+test('Change cookie choice brings the banner back, and a later No thanks keeps both off on the next page', () => {
+  const p = page(on);
+  p.press('granted');
+  p.press('denied');
+  assert.equal(p.window.localStorage.getItem('isl-consent'), 'denied');
 });

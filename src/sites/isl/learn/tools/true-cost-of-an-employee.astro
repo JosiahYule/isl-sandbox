@@ -24,7 +24,7 @@ const h = hoursOf(r);
 const n0 = (v) => Math.round(v).toLocaleString('en-CA');
 const provinces = Object.entries(RATES.provinces);
 const pct = (v) => `${(v * 100).toFixed(1)}%`;
-// Rates in the explanation keep their real precision: 5.95%, not 5.9%
+// Rates in the explanation keep their real precision: 5.75%, not 5.8%
 const rate = (v) => `${Number((v * 100).toFixed(3))}%`;
 ---
 <Base title="True cost of an employee" description="What each hour worked really costs an Atlantic Canadian employer once CPP, EI, workers' comp, vacation pay and paid holidays are added." assistantMode="employer">

@@ -30,7 +30,8 @@ const liveContact = LIVE_FORMS ? FORMS + (BRAND === 'isl' ? 'isl-contact' : 'spe
 const liveReferral = LIVE_FORMS && BRAND === 'isl' ? FORMS + 'isl-referral' : '';
 const endpoints = { isl: import.meta.env.PUBLIC_ISL_REQUEST_ENDPOINT, as: import.meta.env.PUBLIC_AS_REQUEST_ENDPOINT, ads: import.meta.env.PUBLIC_ADS_REQUEST_ENDPOINT };
 export const analytics = { ...current.analytics, ga4: ga4[BRAND] || current.analytics?.ga4 || '',
-  clarity: current.analytics?.useTrackers ? current.analytics.clarity || '' : '', linkedin: current.analytics?.useTrackers ? current.analytics.linkedin || '' : '' };
+  // On Squarespace only: the sandbox's visits would mix into the real numbers
+  clarity: LIVE_FORMS && current.analytics?.useTrackers ? current.analytics.clarity || '' : '', linkedin: LIVE_FORMS && current.analytics?.useTrackers ? current.analytics.linkedin || '' : '' };
 export const forms = { ...current.forms, requestEndpoint: endpoints[BRAND] || current.forms?.requestEndpoint || liveRequest, referralEndpoint: (BRAND === 'isl' && import.meta.env.PUBLIC_ISL_REFERRAL_ENDPOINT) || current.forms?.referralEndpoint || liveReferral,
   // The contact page's message form (ISL's own function, or one address for any brand; a Formspree address works as it is)
   contactEndpoint: (BRAND === 'isl' && import.meta.env.PUBLIC_ISL_CONTACT_ENDPOINT) || import.meta.env.PUBLIC_CONTACT_ENDPOINT || current.forms?.contactEndpoint || liveContact,

@@ -302,7 +302,7 @@ function exportBrand(brand) {
     .map((l) => l.trim().split(/\s+/)).filter((t) => t.length === 3 && t[0].startsWith('/') && !t.some((x) => x.includes('=')) && t[0] !== TEMPLATES.job.path)
     .map(([from, to, code]) => `${from} -> ${pageLink(to)} ${code}`);
   // The blog moved from /learn to /blog (the new Learn page took /learn): forward every old post
-  if (BLOG_BRANDS.includes(brand)) mappings.push('/learn/[name] -> /blog/[name] 301');
+  if (BLOG_BRANDS.includes(brand)) mappings.push('/learn/tag/[name] -> /blog/tag/[name] 301', '/learn/category/[name] -> /blog/category/[name] 301', '/learn/[name] -> /blog/[name] 301');
   writeFileSync(`${OUT}/url-mappings.txt`, mappings.join('\n') + '\n');
   for (const f of ['sitemap.xml', 'robots.txt', '_headers', '_redirects', 'favicon.svg']) rmSync(`${OUT}/${f}`, { force: true });
   if (PUBLISH) cpSync(OUT, `dist/sq/${brand}`, { recursive: true });

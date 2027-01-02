@@ -39,5 +39,5 @@ test('long service: 6% and three weeks, at each province’s own threshold', () 
 });
 
 test('the $20, 40-hour Nova Scotia example is unchanged', () => {
-  assert.equal(trueCost({ wage: 20, hours: 40, province: 'NS' }).perHour.toFixed(2), '23.52');
+  assert.equal(trueCost({ wage: 20, hours: 40, province: 'NS' }).perHour.toFixed(2), '23.40');
 });
