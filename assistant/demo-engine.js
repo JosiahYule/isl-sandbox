@@ -929,7 +929,7 @@ const ROLE_FR = {
   'security guard': ['agent de sécurité', 'agents de sécurité'], landscaper: ['paysagiste', 'paysagistes'], 'farm worker': ['ouvrier agricole', 'ouvriers agricoles'],
   mover: ['déménageur', 'déménageurs'], worker: ['travailleur', 'travailleurs'],
 };
-// Money, the French way: "$23.52" -> "23,52 $", "$18 to $20/hour" -> "18 $ à 20 $/heure"
+// Money, the French way: "$23.40" -> "23,52 $", "$18 to $20/hour" -> "18 $ à 20 $/heure"
 const frMoney = (s) => String(s || '')
   .replace(/\$\s?(\d{1,3}(?:,\d{3})*(?:\.\d+)?)/g, (m, n) => n.replace(/,/g, ' ').replace('.', ',') + ' $')
   .replace(/\/hour\b/g, '/heure').replace(/\/year\b/g, '/an').replace(/\s(per|an|a|\/)\s?(hour|hr)\b/gi, '/heure').replace(/\s(per|a)\s(year|annum)\b/gi, '/an').replace(/ to /g, ' à ');

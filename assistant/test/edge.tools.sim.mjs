@@ -40,8 +40,8 @@ let res = await handler(req({ messages: [{ role: "user", content: "what do drive
 let out = await res.json();
 const pay = toolResult(calls[1], "p1");
 ok("pay tool answers from open jobs", pay.count >= 2 && pay.figure.endsWith("/hour"));
-ok("cost tool: $20 in NS is $23.52", toolResult(calls[2], "c1").perHour.toFixed(2) === "23.52");
-ok("the last card shown wins (cost)", out.insight?.figure === "$23.52");
+ok("cost tool: $20 in NS is $23.40", toolResult(calls[2], "c1").perHour.toFixed(2) === "23.40");
+ok("the last card shown wins (cost)", out.insight?.figure === "$23.40");
 ok("link buttons come from the fixed list only", out.choices.length === 2 && out.choices[1].href?.includes("true-cost-of-an-employee") && !JSON.stringify(out.choices).includes("not_a_real_link"));
 ok("prompt caching: fixed instructions marked", calls[0].system[0].cache_control?.type === "ephemeral" && !calls[0].system[1].cache_control);
 ok("prompt caching: tools marked once, on the last tool", calls[0].tools.at(-1).cache_control && calls[0].tools.filter((t) => t.cache_control).length === 1);

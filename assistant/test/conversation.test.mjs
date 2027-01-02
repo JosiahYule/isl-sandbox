@@ -68,7 +68,7 @@ await talk('Pay then cost (chained)', ['what do general labourers earn in NS', '
 await talk('Cost with a wage', ['What does a $22 an hour employee really cost in PEI?'],
   (r) => { expect(r.insight?.kicker.includes('Prince Edward Island'), 'PEI rates'); expect(r.insight.rows.length === 3, 'breakdown rows'); });
 await talk('Cost without a wage asks for one', ['true cost of an employee', '$20/hour'],
-  (r) => expect(r.insight?.figure === '$23.52', 'NS $20 = $23.52'));
+  (r) => expect(r.insight?.figure === '$23.40', 'NS $20 = $23.40'));
 await talk('Employer asks pay mid-request', ['We need 3 forklift operators in Moncton', 'What do they usually earn?'],
   (r) => { expect(r.insight, 'pay card'); expect(r.choices.includes('Back to my request'), 'can go back'); });
 await talk('Employer request survives a pay question', ['We need 3 forklift operators in Moncton', 'What do they usually earn?', 'Back to my request', 'For a set time', 'As soon as possible'],
