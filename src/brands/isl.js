@@ -137,9 +137,9 @@ export const reviews = {
 // clarity, linkedin: the two trackers ISL's old site loaded for everyone (Microsoft Clarity records how pages are
 // used; LinkedIn's tag measures ads). useTrackers: true loads them, only after a visitor presses Accept, and the
 // banner and the Privacy page then say so. Josiah said yes on Jan 1, 2027.
-// squarespaceGa: Google Analytics is also switched on in ISL's Squarespace settings (G-BPFVCPZYXG), where it runs
-// for everyone without asking; the Privacy page has to say so. If that's ever moved to ga4 here, set this to false.
-export const analytics = { ga4: '', clarity: 'z05v89ptu1', linkedin: '10533961', useTrackers: true, squarespaceGa: true };
+// ga4: Google Analytics also waits for Accept (Josiah, Jan 1, 2027). Squarespace's own Google Analytics setting
+// (Settings > Developer Tools > External API Keys) must be empty on ISL, or it counts everyone, twice.
+export const analytics = { ga4: 'G-BPFVCPZYXG', clarity: 'z05v89ptu1', linkedin: '10533961', useTrackers: true };
 
 // Forms: the deployed isl-request function's URL (assistant/supabase/functions/isl-request).
 // Empty = the request form shows its confirmation but sends nothing (the sandbox preview).

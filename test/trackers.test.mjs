@@ -39,3 +39,11 @@ test('Change cookie choice brings the banner back, and a later No thanks keeps b
   p.press('denied');
   assert.equal(p.window.localStorage.getItem('isl-consent'), 'denied');
 });
+test('Google Analytics waits for Accept with the other two', () => {
+  const { window } = new JSDOM('<!doctype html><head></head><body><div data-analytics-config data-ga4="G-BPFVCPZYXG" data-clarity="z05v89ptu1" data-linkedin="10533961" data-brand="isl" data-site-root="/"></div><div data-consent hidden><button data-consent-choice="granted">Accept</button><button data-consent-choice="denied">No</button></div></body>', { url: 'https://www.integratedstaffing.ca/', runScripts: 'outside-only' });
+  window.eval(code);
+  const hosts = () => [...window.document.querySelectorAll('script[src]')].map((s) => new URL(s.src).host).sort();
+  assert.deepEqual(hosts(), []);
+  window.document.querySelector('[data-consent-choice="granted"]').click();
+  assert.deepEqual(hosts(), ['snap.licdn.com', 'www.clarity.ms', 'www.googletagmanager.com']);
+});
